@@ -3,6 +3,7 @@ package fi.dy.masa.malilib.mixin.render;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import net.minecraft.client.MinecraftClient;
@@ -12,19 +13,22 @@ import net.minecraft.util.profiler.Profiler;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.malilib.event.RenderEventHandler;
+import fi.dy.masa.malilib.util.IWorldRenderer;
 
 @Mixin(value = WorldRenderer.class)
-public abstract class MixinWorldRenderer
+public abstract class MixinWorldRenderer implements IWorldRenderer
 {
     @Shadow @Final private MinecraftClient client;
     @Shadow @Final private DefaultFramebufferSet framebufferSet;
     @Shadow @Final private BufferBuilderStorage bufferBuilders;
 
+    @Unique private @Nullable RenderTickCounter tracker;
     //@Unique private PostEffectProcessor postEffects = null;
     //@Unique private int width;
     //@Unique private int height;
@@ -88,6 +92,7 @@ public abstract class MixinWorldRenderer
                                                  @Local FrameGraphBuilder frameGraphBuilder)
                                                  //@Local(ordinal = 0) int i, @Local(ordinal = 1) int j, @Local PostEffectProcessor postEffectProcessor)
     {
+        this.tracker = tickCounter;
         ((RenderEventHandler) RenderEventHandler.getInstance()).runRenderWorldPreWeather(positionMatrix, projectionMatrix, this.client, frameGraphBuilder, this.framebufferSet, frustum, camera, this.bufferBuilders, profiler);
 
         /*
@@ -101,6 +106,7 @@ public abstract class MixinWorldRenderer
          */
     }
 
+	// 'addLateDebugPass' clears the Depth Texture
     @Inject(method = "render",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/render/WorldRenderer;renderLateDebug(Lnet/minecraft/client/render/FrameGraphBuilder;Lnet/minecraft/util/math/Vec3d;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V",
@@ -111,6 +117,7 @@ public abstract class MixinWorldRenderer
                                            @Local Frustum frustum,
                                            @Local FrameGraphBuilder frameGraphBuilder)
     {
+        this.tracker = tickCounter;
         ((RenderEventHandler) RenderEventHandler.getInstance()).runRenderWorldLast(positionMatrix, projectionMatrix, this.client, frameGraphBuilder, this.framebufferSet, frustum, camera, this.bufferBuilders, profiler);
 
         /*
@@ -147,4 +154,10 @@ public abstract class MixinWorldRenderer
 //            this.client.options.getGraphicsMode().setValue(GraphicsMode.FANCY);
 //        }
 //    }
+
+    @Override
+    public @Nullable RenderTickCounter malilib_getDeltaTracker()
+    {
+        return this.tracker;
+    }
 }

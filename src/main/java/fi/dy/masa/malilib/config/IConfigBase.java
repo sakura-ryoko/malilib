@@ -4,6 +4,8 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import com.google.gson.JsonElement;
 
+import net.minecraft.text.MutableText;
+
 public interface IConfigBase
 {
     /**
@@ -53,6 +55,15 @@ public interface IConfigBase
     @Nullable
     String getComment();
 
+	/**
+	 * Returns the comment displayed when hovering over the config name in the config GUI.
+	 * Newlines can be added with "\n". Can be null if there is no comment for this config.
+	 *
+	 * @return the comment, or null if no comment has been set
+	 */
+	@Nullable
+	default MutableText getCommentComponent() { return null; }
+
     /**
      * Returns the "pretty name" for this config.
      * This is used in the possible toggle messages.
@@ -85,6 +96,27 @@ public interface IConfigBase
     void setPrettyName(String prettyName);
     void setTranslatedName(String translatedName);
     void setComment(String comment);
+
+    /**
+     * Return if something has recently changed
+     * @return (True|False)
+     */
+    boolean isDirty();
+
+    /**
+     * Marks this as "dirty", ie, something has changed; and signals that onValueChanged() should be triggered.
+     */
+    void markDirty();
+
+    /**
+     * Marks this as "clean", after the onValueChanged() has been triggered.
+     */
+    void markClean();
+
+    /**
+     * Runs the test to see if the Config is marked dirty, and make it clean.
+     */
+    void checkIfClean();
 
     /**
      * Set the value of this config option from a JSON element (is possible)

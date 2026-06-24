@@ -116,6 +116,26 @@ public abstract class WidgetContainer extends WidgetBase
     }
 
     @Override
+    public boolean onMouseDragged(double mouseX, double mouseY, int mouseButton, double dragXAmount, double dragYAmount)
+    {
+        if (this.isMouseOver((int) mouseX, (int) mouseY))
+        {
+            if (this.subWidgets.isEmpty() == false)
+            {
+                for (WidgetBase widget : this.subWidgets)
+                {
+                    if (widget.onMouseDragged(mouseX, mouseY, mouseButton, dragXAmount, dragYAmount))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return this.onMouseDraggedImpl(mouseX, mouseY, mouseButton, dragXAmount, dragYAmount);
+        }
+        return false;
+    }
+
+    @Override
     public boolean onKeyTyped(int keyCode, int scanCode, int modifiers)
     {
         boolean handled = false;

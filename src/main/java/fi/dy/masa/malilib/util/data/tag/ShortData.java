@@ -7,9 +7,9 @@ import java.util.Optional;
 
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.util.SizeTracker;
+import fi.dy.masa.malilib.util.data.tag.util.SizeTrackerException;
 
-public class ShortData extends BaseData
-        implements NumberData
+public class ShortData extends BaseData implements NumberData
 {
     public static final String TAG_NAME = "TAG_Short";
 
@@ -40,20 +40,50 @@ public class ShortData extends BaseData
     }
 
     @Override
+    public boolean isEmpty()
+    {
+        return false;
+    }
+
+    @Override
+    public int sizeInBytes()
+    {
+        return Short.BYTES;
+    }
+
+    @Override
     public Optional<Number> asNumber()
     {
         return Optional.of(this.value);
     }
 
     @Override
-    public void write(DataOutput output) throws IOException
+    public void write(DataOutput output) throws IOException, SizeTrackerException
     {
         output.writeShort(this.value);
     }
 
-    public static ShortData read(DataInput input, int depth, SizeTracker sizeTracker) throws IOException
+    public static ShortData read(DataInput input, int depth, SizeTracker sizeTracker)
+            throws IOException, SizeTrackerException
     {
-        sizeTracker.increment(2);
+        sizeTracker.increment(Short.BYTES);
         return new ShortData(input.readShort());
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || this.getClass() != o.getClass()) { return false; }
+
+        ShortData other = (ShortData) o;
+
+        return this.value == other.value;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return this.value;
     }
 }

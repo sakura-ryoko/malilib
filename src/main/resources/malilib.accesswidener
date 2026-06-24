@@ -1,4 +1,4 @@
-accessWidener v1 named
+accessWidener v2 named
 accessible method net/minecraft/client/gl/RenderPipelines register (Lcom/mojang/blaze3d/pipeline/RenderPipeline;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
 accessible field net/minecraft/client/gl/RenderPipelines PIPELINES Ljava/util/Map;
 accessible field net/minecraft/client/gl/RenderPipelines TRANSFORMS_AND_PROJECTION_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
@@ -23,3 +23,5 @@ accessible field net/minecraft/client/gl/RenderPipelines RENDERTYPE_OUTLINE_SNIP
 accessible field net/minecraft/client/gl/RenderPipelines POST_EFFECT_PROCESSOR_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
 accessible class net/minecraft/client/gui/DrawContext$ScissorStack
 accessible field net/minecraft/client/gui/DrawContext scissorStack Lnet/minecraft/client/gui/DrawContext$ScissorStack;
+accessible method net/minecraft/client/gui/widget/EditBoxWidget <init> (Lnet/minecraft/client/font/TextRenderer;IIIILnet/minecraft/text/Text;Lnet/minecraft/text/Text;IZIZZ)V
+accessible method net/minecraft/client/gui/widget/TextFieldWidget getMaxLength ()I

@@ -16,6 +16,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.util.Identifier;
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.network.status.NetworkStateTracker;
 
 /**
  * Interface for ClientPlayHandler, for downstream mods.
@@ -29,6 +30,7 @@ public interface IPluginClientPlayHandler<T extends CustomPayload> extends Clien
     int TO_CLIENT = 4;
     int FROM_CLIENT = 5;
     int BOTH_CLIENT = 6;
+    int MAX_FAILURES = 2;
 
     /**
      * Returns your HANDLER's CHANNEL ID
@@ -188,7 +190,9 @@ public interface IPluginClientPlayHandler<T extends CustomPayload> extends Clien
      */
     default boolean sendPlayPayload(@Nonnull T payload)
     {
-        if (payload.getId().id().equals(this.getPayloadChannel()) && this.isPlayRegistered(this.getPayloadChannel()))
+        if (payload.getId().id().equals(this.getPayloadChannel()) &&
+            this.isPlayRegistered(this.getPayloadChannel()) &&
+            this.checkFailures())
         {
             if (ClientPlayNetworking.canSend(payload.getId()))
             {
@@ -212,7 +216,9 @@ public interface IPluginClientPlayHandler<T extends CustomPayload> extends Clien
      */
     default boolean sendPlayPayload(@Nonnull ClientPlayNetworkHandler handler, @Nonnull T payload)
     {
-        if (payload.getId().id().equals(this.getPayloadChannel()) && this.isPlayRegistered(this.getPayloadChannel()))
+        if (payload.getId().id().equals(this.getPayloadChannel()) &&
+            this.isPlayRegistered(this.getPayloadChannel()) &&
+            this.checkFailures())
         {
             Packet<?> packet = new CustomPayloadC2SPacket(payload);
 
@@ -229,4 +235,26 @@ public interface IPluginClientPlayHandler<T extends CustomPayload> extends Clien
 
         return false;
     }
+
+    /**
+     * Max Failures
+     * @return -
+     */
+    default int maxFailures() { return MAX_FAILURES; }
+
+    /**
+     * Tick the Failure Counter
+     */
+    void tickFailures();
+
+    /**
+     * Return if it is safe to proceed processing packets.
+     * @return True for safe; False for unsafe.
+     */
+    boolean checkFailures();
+
+    /**
+     * Network State Tracker for storing basic status messages; and channel locking.
+     */
+    NetworkStateTracker tracker();
 }

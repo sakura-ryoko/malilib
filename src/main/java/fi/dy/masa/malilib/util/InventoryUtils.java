@@ -2,23 +2,31 @@ package fi.dy.masa.malilib.util;
 
 import java.util.Iterator;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.apache.commons.lang3.math.Fraction;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.ApiStatus;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.CrafterBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.command.argument.ItemStringReader;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
@@ -31,6 +39,7 @@ import net.minecraft.inventory.*;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -38,20 +47,35 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.screen.ScreenHandler;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.screen.*;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.world.World;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibConfigs;
+import fi.dy.masa.malilib.compat.carpet.CarpetCompat;
 import fi.dy.masa.malilib.mixin.entity.IMixinPlayerEntity;
+import fi.dy.masa.malilib.mixin.menu.*;
 import fi.dy.masa.malilib.render.InventoryOverlay;
+import fi.dy.masa.malilib.render.InventoryOverlaySlot;
+import fi.dy.masa.malilib.render.InventoryOverlayType;
+import fi.dy.masa.malilib.util.data.Color4f;
+import fi.dy.masa.malilib.util.data.Constants;
+import fi.dy.masa.malilib.util.data.DataEntityUtils;
+import fi.dy.masa.malilib.util.data.tag.BaseData;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.ListData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
+import fi.dy.masa.malilib.util.data.tag.util.DataOps;
 import fi.dy.masa.malilib.util.log.AnsiLogger;
 import fi.dy.masa.malilib.util.nbt.NbtEntityUtils;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
@@ -197,7 +221,53 @@ public class InventoryUtils
         return true;
     }
 
-    /**
+	/**
+	 * Same as above, but still intended to compare CompoundData
+	 *
+	 * @param tag1        (CompoundData tag1)
+	 * @param tag2        (CompoundData tag2)
+	 * @param ignoredKeys (Keys to ignore) [OPTIONAL]
+	 * @return (result)
+	 */
+	@ApiStatus.Experimental
+	public static boolean areDataEqualIgnoreKeys(@Nonnull CompoundData tag1, @Nonnull CompoundData tag2, @Nullable Set<String> ignoredKeys)
+	{
+		Set<String> keys1;
+		Set<String> keys2;
+
+		keys1 = tag1.getKeys();
+		keys2 = tag2.getKeys();
+
+		if (ignoredKeys != null)
+		{
+			keys1.removeAll(ignoredKeys);
+			keys2.removeAll(ignoredKeys);
+		}
+
+		if (!Objects.equals(keys1, keys2))
+		{
+			return false;
+		}
+
+		for (String key : keys1)
+		{
+			Optional<BaseData> data1 = tag1.getData(key);
+			Optional<BaseData> data2 = tag2.getData(key);
+
+			if (!data1.isPresent() || !data2.isPresent())
+			{
+				return false;
+			}
+			else if (!Objects.equals(data1.get(), data2.get()))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
      * Swaps the stack from the slot <b>slotNum</b> to the given hotbar slot <b>hotbarSlot</b>
      *
      * @param container ()
@@ -333,31 +403,50 @@ public class InventoryUtils
      * @param pos ()
      * @return ()
      */
+    @SuppressWarnings("deprecation")
     @Nullable
     public static Inventory getInventory(World world, BlockPos pos)
     {
-        @SuppressWarnings("deprecation")
         boolean isLoaded = world.isChunkLoaded(pos);
-
-        if (isLoaded == false)
-        {
-            return null;
-        }
+        if (isLoaded == false) { return null; }
 
         // The method in World now checks that the caller is from the same thread...
         BlockEntity te = world.getWorldChunk(pos).getBlockEntity(pos);
 
+	    if (te instanceof LootableInventory rc && rc.getLootTable() != null) { return NbtInventory.LOOTABLE_INVENTORY; }
         if (te instanceof Inventory inv)
         {
-            BlockState state = world.getBlockState(pos);
+	        BlockState state = world.getBlockState(pos);
+	        Pair<BlockPos, BlockState> barrelAdj = getCarpetTISLargeBarrel(world, pos, state);
 
-            if (state.getBlock() instanceof ChestBlock && te instanceof ChestBlockEntity)
+	        // Add "largeBarrel" logic only if Carpet-TIS is installed.
+	        if (barrelAdj != null)
+	        {
+		        BlockPos posAdj = barrelAdj.getLeft();
+		        BlockState stateAdj = barrelAdj.getRight();
+		        // Just recycling "ChestType" here.  Negative Axis Direction == First Side.
+		        ChestType type = state.get(BarrelBlock.FACING).getDirection() == Direction.AxisDirection.NEGATIVE ? ChestType.RIGHT : ChestType.LEFT;
+		        BlockEntity te2 = world.getChunk(posAdj).getBlockEntity(posAdj);
+
+		        if (state.getBlock() == stateAdj.getBlock() && te2 instanceof Inventory inv2)
+		        {
+			        Inventory invRight = type == ChestType.RIGHT ? inv : inv2;
+			        Inventory invLeft = type == ChestType.RIGHT ? inv2 : inv;
+			        inv = new DoubleInventory(invRight, invLeft);
+		        }
+	        }
+            else if (state.contains(ChestBlock.CHEST_TYPE) && state.contains(ChestBlock.FACING))
             {
                 ChestType type = state.get(ChestBlock.CHEST_TYPE);
 
                 if (type != ChestType.SINGLE)
                 {
-                    BlockPos posAdj = pos.offset(ChestBlock.getFacing(state));
+                    Direction facing = state.get(ChestBlock.FACING);
+                    Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+//                Direction offsetDir = ChestBlock.getFacing(state);
+                    BlockPos posAdj = pos.offset(offsetDir).toImmutable();
+//				BlockPos posAdj = ChestBlock.getPosInFrontOf(pos, state);
+
                     @SuppressWarnings("deprecation")
                     boolean isLoadedAdj = world.isChunkLoaded(posAdj);
 
@@ -386,6 +475,105 @@ public class InventoryUtils
         return null;
     }
 
+    @SuppressWarnings("deprecation")
+    public static @Nullable Pair<BlockPos, BlockState> getAdjacentPosition(World world, BlockPos pos)
+    {
+        boolean isLoaded = world.isChunkLoaded(pos);
+        if (!isLoaded) { return null; }
+        BlockState state = world.getBlockState(pos);
+        Pair<BlockPos, BlockState> barrelAdj = getCarpetTISLargeBarrel(world, pos, state);
+
+        if (barrelAdj != null)
+        {
+            return barrelAdj;
+        }
+        else if (state.contains(ChestBlock.CHEST_TYPE) && state.contains(ChestBlock.FACING))
+        {
+            ChestType type = state.get(ChestBlock.CHEST_TYPE);
+
+            if (type != ChestType.SINGLE)
+            {
+                Direction facing = state.get(ChestBlock.FACING);
+				Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+//                Direction offsetDir = ChestBlock.getFacing(state);
+                BlockPos posAdj = pos.offset(offsetDir).toImmutable();
+//				BlockPos posAdj = ChestBlock.getPosInFrontOf(pos, state);
+
+                boolean isLoadedAdj = world.isChunkLoaded(posAdj);
+
+                if (isLoadedAdj)
+                {
+                    BlockState stateAdj = world.getBlockState(posAdj);
+                    return Pair.of(posAdj, stateAdj);
+                }
+            }
+        }
+
+        return null;
+    }
+
+	/**
+	 * Attempt to support the Carpet-TIS Large Barrel.
+	 * @param world -
+	 * @param pos -
+	 * @param state -
+	 * @return -
+	 */
+	@SuppressWarnings("deprecation")
+	public static @Nullable Pair<BlockPos, BlockState> getCarpetTISLargeBarrel(World world, BlockPos pos, BlockState state)
+	{
+		// The logic is that the "Bottom" of the Barrel's needs to connect.
+		// MaLiLibFabricData.ALL_MOD_VERSIONS.containsKey(ModIds.carpetTis) &&
+		if (MaLiLibConfigs.Generic.ENABLE_LARGE_BARREL_PREVIEW.getBooleanValue() ||
+			(CarpetCompat.isCarpetTisLoaded && checkCarpetTisLargeBarrelRule()))
+		{
+			if (state.getBlock() instanceof BarrelBlock && state.contains(BarrelBlock.FACING))
+			{
+				Direction facing = state.get(BarrelBlock.FACING);
+				BlockPos posAdj = pos.offset(facing.getOpposite()).toImmutable();
+
+				if (world.isChunkLoaded(posAdj))
+				{
+					BlockState stateAdj = world.getBlockState(posAdj);
+
+					if (stateAdj.getBlock() instanceof BarrelBlock)
+					{
+						Direction facingAdj = stateAdj.get(BarrelBlock.FACING);
+
+						if (facingAdj.equals(facing.getOpposite()))
+						{
+							return Pair.of(posAdj, stateAdj);
+						}
+					}
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private static boolean checkCarpetTisLargeBarrelRule()
+	{
+		if (CarpetCompat.isCarpetTisLoaded)
+		{
+			try
+			{
+				Boolean rule = (Boolean) CarpetCompat.getCarpetTisRuleValue("largeBarrel");
+
+				if (rule != null)
+				{
+					return rule;
+				}
+			}
+			catch (Exception e)
+			{
+				return false;
+			}
+		}
+
+		return false;
+	}
+
     /**
      * Checks if the given Shulker Box (or other storage item with the
      * same NBT data structure) currently contains any items.
@@ -405,415 +593,873 @@ public class InventoryUtils
         return false;
     }
 
-    /**
-     * Returns item represented as NBT if the ItemStack has NBT Items present.
-     *
-     * @param stack ()
-     * @param registry ()
-     * @return ()
-     */
-    public static @Nullable NbtCompound stackHasNbtItems(ItemStack stack, @Nonnull DynamicRegistryManager registry)
-    {
-        if (stack.isEmpty() == false)
-        {
-            NbtCompound nbt = (NbtCompound) ItemStack.CODEC.encodeStart(registry.getOps(NbtOps.INSTANCE), stack).getOrThrow();
+	/**
+	 * Returns item represented as NBT if the ItemStack has NBT Items present.
+	 *
+	 * @param stack    ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static @Nullable NbtCompound stackHasNbtItems(ItemStack stack, @Nonnull DynamicRegistryManager registry)
+	{
+		if (stack.isEmpty() == false)
+		{
+			NbtCompound nbt = toNbtOrEmpty(stack, registry);
 
-            if (hasNbtItems(nbt))
-            {
-                return nbt;
-            }
-        }
+			if (hasNbtItems(nbt))
+			{
+				return nbt;
+			}
+		}
 
-        return null;
-    }
+		return null;
+	}
 
-    /**
-     * Checks if the given NBT currently contains any items, using the NBT Items[] interface.
-     *
-     * @param nbt ()
-     * @return ()
-     */
-    public static boolean hasNbtItems(NbtCompound nbt)
-    {
-        if (nbt.contains(NbtKeys.ITEMS))
-        {
-            NbtList tagList = nbt.getListOrEmpty(NbtKeys.ITEMS);
-            return !tagList.isEmpty();
-        }
-        else if (nbt.contains(NbtKeys.INVENTORY))
-        {
-            NbtList tagList = nbt.getListOrEmpty(NbtKeys.INVENTORY);
-            return !tagList.isEmpty();
-        }
-        else if (nbt.contains(NbtKeys.ENDER_ITEMS))
-        {
-            NbtList tagList = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
-            return !tagList.isEmpty();
-        }
-        else if (nbt.contains(NbtKeys.ITEM))
-        {
-            return true;
-        }
-        else if (nbt.contains(NbtKeys.ITEM_2))
-        {
-            return true;
-        }
-        else if (nbt.contains(NbtKeys.BOOK))
-        {
-            return true;
-        }
-        else return nbt.contains(NbtKeys.RECORD);
-    }
+	/**
+	 * Returns item represented as Data Tag if the ItemStack has NBT Items present.
+	 *
+	 * @param stack ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static @Nullable CompoundData stackHasDataItems(ItemStack stack, @Nonnull DynamicRegistryManager registry)
+	{
+		if (!stack.isEmpty())
+		{
+			CompoundData data = toDataOrEmpty(stack, registry);
 
-    /**
-     * Returns the list of items currently stored in the given NBT Items[] interface.
-     * Does not keep empty slots.
-     *
-     * @param nbt The item holding the inventory contents
-     * @return ()
-     */
-    public static DefaultedList<ItemStack> getNbtItems(@Nonnull NbtCompound nbt)
-    {
-        MinecraftClient mc = MinecraftClient.getInstance();
+			if (hasDataItems(data))
+			{
+				return data;
+			}
+		}
 
-        if (mc.world == null)
-        {
-            return DefaultedList.of();
-        }
+		return null;
+	}
 
-        return getNbtItems(nbt, -1, mc.world.getRegistryManager());
-    }
+	/**
+	 * Checks if the given NBT currently contains any items.
+	 *
+	 * @param nbt ()
+	 * @return ()
+	 */
+	public static boolean hasNbtItems(NbtCompound nbt)
+	{
+		if (nbt.contains(NbtKeys.ITEMS))
+		{
+			NbtList tagList = nbt.getListOrEmpty(NbtKeys.ITEMS);
+			return !tagList.isEmpty();
+		}
+		else if (nbt.contains(NbtKeys.INVENTORY))
+		{
+			NbtList tagList = nbt.getListOrEmpty(NbtKeys.INVENTORY);
+			return !tagList.isEmpty();
+		}
+		else if (nbt.contains(NbtKeys.ENDER_ITEMS))
+		{
+			NbtList tagList = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
+			return !tagList.isEmpty();
+		}
+		else if (nbt.contains(NbtKeys.ITEM))
+		{
+			return true;
+		}
+		else if (nbt.contains(NbtKeys.ITEM_2))
+		{
+			return true;
+		}
+		else if (nbt.contains(NbtKeys.BOOK))
+		{
+			return true;
+		}
+		else
+		{
+			return nbt.contains(NbtKeys.RECORD);
+		}
+	}
 
-    /**
-     * Returns the list of items currently stored in the given NBT Items[] interface.
-     * Preserves empty slots, unless the "Inventory" interface is used.
-     *
-     * @param nbt       The tag holding the inventory contents
-     * @param slotCount the maximum number of slots, and thus also the size of the list to create
-     * @param registry  the Dynamic Registry object
-     * @return ()
-     */
-    public static DefaultedList<ItemStack> getNbtItems(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
-    {
-        if (slotCount > NbtInventory.MAX_SIZE)
-        {
-            slotCount = NbtInventory.MAX_SIZE;
-        }
+	/**
+	 * Checks if the given Data Tag currently contains any items.
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static boolean hasDataItems(CompoundData data)
+	{
+		if (data.contains(NbtKeys.ITEMS, Constants.NBT.TAG_LIST))
+		{
+			ListData tagList = data.getList(NbtKeys.ITEMS);
+			return tagList != null && !tagList.isEmpty();
+		}
+		else if (data.contains(NbtKeys.INVENTORY, Constants.NBT.TAG_LIST))
+		{
+			ListData tagList = data.getList(NbtKeys.INVENTORY);
+			return tagList != null && !tagList.isEmpty();
+		}
+		else if (data.contains(NbtKeys.ENDER_ITEMS, Constants.NBT.TAG_LIST))
+		{
+			ListData tagList = data.getList(NbtKeys.ENDER_ITEMS);
+			return tagList != null && !tagList.isEmpty();
+		}
+		else if (data.contains(NbtKeys.ITEM, Constants.NBT.TAG_COMPOUND))
+		{
+			return true;
+		}
+		else if (data.contains(NbtKeys.ITEM_2, Constants.NBT.TAG_COMPOUND))
+		{
+			return true;
+		}
+		else if (data.contains(NbtKeys.BOOK, Constants.NBT.TAG_COMPOUND))
+		{
+			return true;
+		}
+		else return data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND);
+	}
 
-        // Most Common Tag --> NbtElement.LIST_TYPE ???
-        if (nbt.contains(NbtKeys.ITEMS))
-        {
-            NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
+	/**
+	 * Returns the list of items currently stored in the given NBT Items[] interface.
+	 * Does not keep empty slots.
+	 *
+	 * @param nbt The item holding the inventory contents
+	 * @return ()
+	 */
+	public static DefaultedList<ItemStack> getNbtItems(@Nonnull NbtCompound nbt)
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
 
-            if (slotCount < 0)
-            {
-                // Uses slots
-                slotCount = list.size();
-            }
+		if (mc.world == null)
+		{
+			return DefaultedList.of();
+		}
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
+		return getNbtItems(nbt, -1, mc.world.getRegistryManager());
+	}
 
-            NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
+	/**
+	 * Returns the list of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param nbt       The tag holding the inventory contents
+	 * @param slotCount the maximum number of slots, and thus also the size of the list to create
+	 * @param registry  the Dynamic Registry object
+	 * @return ()
+	 */
+	public static DefaultedList<ItemStack> getNbtItems(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return DefaultedList.of();
-            }
+		// Most Common Tag --> NbtElement.LIST_TYPE ???
+		if (nbt.contains(NbtKeys.ITEMS))
+		{
+			NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
 
-            return nbtInv.toVanillaList(slotCount);
-        }
-        // A few Entities use this
-        else if (nbt.contains(NbtKeys.INVENTORY))
-        {
-            InventoryOverlay.InventoryRenderType type = InventoryOverlay.getInventoryType(nbt);
-            boolean isPlayer = type == InventoryOverlay.InventoryRenderType.PLAYER;
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = list.size();
+			}
 
-            NbtList list = nbt.getListOrEmpty(NbtKeys.INVENTORY);
-            if (slotCount < 0)
-            {
-                // Doesn't use slots
-                slotCount = list.size();
-            }
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
+			NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
 
-            NbtInventory nbtInv = NbtInventory.fromNbtList(list, !isPlayer, registry);
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return DefaultedList.of();
-            }
-            
-            return nbtInv.toVanillaList(slotCount);
-        }
-        // Ender Chest
-        else if (nbt.contains(NbtKeys.ENDER_ITEMS))
-        {
-            NbtList list = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		// A few Entities use this
+		else if (nbt.contains(NbtKeys.INVENTORY))
+		{
+			InventoryOverlay.InventoryRenderType type = InventoryOverlay.getInventoryType(nbt);
+			boolean isPlayer = type == InventoryOverlay.InventoryRenderType.PLAYER;
+			NbtList list = nbt.getListOrEmpty(NbtKeys.INVENTORY);
+			boolean noSlotId = list.isEmpty() ? !isPlayer : !nbtInventoryHasSlots(list);
 
-            if (slotCount < 0)
-            {
-                // Uses slots
-                slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
-            }
+			if (slotCount < 0)
+			{
+				// Doesn't use slots
+				slotCount = list.size();
+			}
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-            NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
+			NbtInventory nbtInv = NbtInventory.fromNbtList(list, noSlotId, registry);
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return DefaultedList.of();
-            }
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
 
-            return nbtInv.toVanillaList(slotCount);
-        }
-        else if (nbt.contains(NbtKeys.ITEM))
-        {
-            // item (DecoratedPot, ItemEntity)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
-            DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		// Ender Chest
+		else if (nbt.contains(NbtKeys.ENDER_ITEMS))
+		{
+			NbtList list = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
 
-            return items;
-        }
-        else if (nbt.contains(NbtKeys.ITEM_2))
-        {
-            // Item (ItemFrame)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM_2));
-            DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
+			}
 
-            return items;
-        }
-        else if (nbt.contains(NbtKeys.BOOK))
-        {
-            // Book (Lectern)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.BOOK));
-            DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-            return items;
-        }
-        else if (nbt.contains(NbtKeys.RECORD))
-        {
-            // RecordItem (Jukebox)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.RECORD));
-            DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+			NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
 
-            return items;
-        }
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
 
-        return DefaultedList.of();
-    }
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		else if (nbt.contains(NbtKeys.ITEM))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
 
-    /**
-     * Returns Inventory of items currently stored in the given NBT Items[] interface.
-     * Preserves empty slots, unless the "Inventory" interface is used.
-     *
-     * @param nbt     The tag holding the inventory contents
-     * @return ()
-     */
-    public static Inventory getNbtInventory(@Nonnull NbtCompound nbt)
-    {
-        if (MinecraftClient.getInstance().world == null)
-        {
-            return null;
-        }
+			return items;
+		}
+		else if (nbt.contains(NbtKeys.ITEM_2))
+		{
+			// Item (ItemFrame)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM_2));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
 
-        return getNbtInventory(nbt, -1, MinecraftClient.getInstance().world.getRegistryManager());
-    }
+			return items;
+		}
+		else if (nbt.contains(NbtKeys.BOOK))
+		{
+			// Book (Lectern)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.BOOK));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
 
-    /**
-     * Returns Inventory of items currently stored in the given NBT Items[] interface.
-     * Preserves empty slots, unless the "Inventory" interface is used.
-     *
-     * @param nbt       The tag holding the inventory contents
-     * @param slotCount the maximum number of slots, and thus also the size of the list to create
-     * @param registry  The Dynamic Registry object
-     * @return ()
-     */
-    public static Inventory getNbtInventory(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
-    {
-        if (slotCount > NbtInventory.MAX_SIZE)
-        {
-            slotCount = NbtInventory.MAX_SIZE;
-        }
+			return items;
+		}
+		else if (nbt.contains(NbtKeys.RECORD))
+		{
+			// RecordItem (Jukebox)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.RECORD));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
 
-        if (nbt.contains(NbtKeys.ITEMS))
-        {
-            // Standard 'Items' tag for most Block Entities --
-            // -- Furnace, Brewing Stand, Shulker Box, Crafter, Barrel, Chest, Dispenser, Hopper, Bookshelf, Campfire
-            if (slotCount < 0)
-            {
-                // Uses slots
-                NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
-                slotCount = list.size();
-            }
+			return items;
+		}
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
+		return DefaultedList.of();
+	}
+
+	/**
+	 * Returns the list of items currently stored in the given NBT Items[] interface.
+	 * Does not keep empty slots.
+	 *
+	 * @param data The item holding the inventory contents
+	 * @return ()
+	 */
+	public static DefaultedList<ItemStack> getDataItems(@Nonnull CompoundData data)
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
+
+		if (mc.world == null)
+		{
+			return DefaultedList.of();
+		}
+
+		return getDataItems(data, -1, mc.world.getRegistryManager());
+	}
+
+	/**
+	 * Returns the list of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param data       The tag holding the inventory contents
+	 * @param slotCount the maximum number of slots, and thus also the size of the list to create
+	 * @param registry  the Dynamic Registry object
+	 * @return ()
+	 */
+	public static DefaultedList<ItemStack> getDataItems(@Nonnull CompoundData data, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
+
+		// Most Common Tag --> NbtElement.LIST_TYPE ???
+		if (data.contains(NbtKeys.ITEMS, Constants.NBT.TAG_LIST))
+		{
+			ListData list = data.getList(NbtKeys.ITEMS);
+
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = list.size();
+			}
+
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
+
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, false, registry);
+
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
+
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		// A few Entities use this
+		else if (data.contains(NbtKeys.INVENTORY, Constants.NBT.TAG_LIST))
+		{
+			InventoryOverlayType type = InventoryOverlay.getInventoryTypeNew(data);
+			boolean isPlayer = type == InventoryOverlayType.PLAYER;
+			ListData list = data.getList(NbtKeys.INVENTORY);
+			boolean noSlotId = list.isEmpty() ? !isPlayer : !dataInventoryHasSlots(list);
+
+			if (slotCount < 0)
+			{
+				// Doesn't use slots
+				slotCount = list.size();
+			}
+
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
+
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, noSlotId, registry);
+
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
+
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		// Ender Chest
+		else if (data.contains(NbtKeys.ENDER_ITEMS, Constants.NBT.TAG_LIST))
+		{
+			ListData list = data.getList(NbtKeys.ENDER_ITEMS);
+
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
+			}
+
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
+
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, false, registry);
+
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return DefaultedList.of();
+			}
+
+			return nbtInv.sorted().toVanillaList(slotCount);
+		}
+		else if (data.contains(NbtKeys.ITEM, Constants.NBT.TAG_COMPOUND))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
+
+			return items;
+		}
+		else if (data.contains(NbtKeys.ITEM_2, Constants.NBT.TAG_COMPOUND))
+		{
+			// Item (ItemFrame)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM_2));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
+
+			return items;
+		}
+		else if (data.contains(NbtKeys.BOOK, Constants.NBT.TAG_COMPOUND))
+		{
+			// Book (Lectern)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.BOOK));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
+
+			return items;
+		}
+		else if (data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND))
+		{
+			// RecordItem (Jukebox)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.RECORD));
+			DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+			items.set(0, entry);
+
+			return items;
+		}
+
+		return DefaultedList.of();
+	}
+
+	/**
+	 * Returns Inventory of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param nbt The tag holding the inventory contents
+	 * @return ()
+	 */
+	public static Inventory getNbtInventory(@Nonnull NbtCompound nbt)
+	{
+		if (MinecraftClient.getInstance().world == null)
+		{
+			return null;
+		}
+
+		return getNbtInventory(nbt, -1, MinecraftClient.getInstance().world.getRegistryManager());
+	}
+
+	/**
+	 * Returns Inventory of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param data     The tag holding the inventory contents
+	 * @return ()
+	 */
+	public static Inventory getDataInventory(@Nonnull CompoundData data)
+	{
+		if (MinecraftClient.getInstance().world == null)
+		{
+			return null;
+		}
+
+		return getDataInventory(data, -1, MinecraftClient.getInstance().world.getRegistryManager());
+	}
+
+	/**
+	 * Returns Inventory of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param nbt       The tag holding the inventory contents
+	 * @param slotCount the maximum number of slots, and thus also the size of the list to create
+	 * @param registry  The Dynamic Registry object
+	 * @return ()
+	 */
+	public static Inventory getNbtInventory(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
+
+		if (nbt.contains(NbtKeys.ITEMS))
+		{
+			// Standard 'Items' tag for most Block Entities --
+			// -- Furnace, Brewing Stand, Shulker Box, Crafter, Barrel, Chest, Dispenser, Hopper, Bookshelf, Campfire
+			if (slotCount < 0)
+			{
+				// Uses slots
+				NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
+				slotCount = list.size();
+			}
+
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
 			NbtInventory nbtInv = NbtInventory.fromNbt(nbt, NbtKeys.ITEMS, false, registry);
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return null;
-            }
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return null;
+			}
 
-            return nbtInv.toInventory(slotCount);
-        }
-        else if (nbt.contains(NbtKeys.INVENTORY))
-        {
-            InventoryOverlay.InventoryRenderType type = InventoryOverlay.getInventoryType(nbt);
-            boolean isPlayer = type == InventoryOverlay.InventoryRenderType.PLAYER;
+			return nbtInv.sorted().toInventory(slotCount);
+		}
+		else if (nbt.contains(NbtKeys.INVENTORY))
+		{
+			InventoryOverlay.InventoryRenderType type = InventoryOverlay.getInventoryType(nbt);
+			boolean isPlayer = type == InventoryOverlay.InventoryRenderType.PLAYER;
+			NbtList list = nbt.getListOrEmpty(NbtKeys.INVENTORY);
+			boolean noSlotId = list.isEmpty() ? !isPlayer : !nbtInventoryHasSlots(list);
 
-            // Entities use this (Piglin, Villager, a few others)
-            if (slotCount < 0)
-            {
-                NbtList list = nbt.getListOrEmpty(NbtKeys.INVENTORY);
-                // Doesn't use slots
-                slotCount = list.size();
-            }
+			// Entities use this (Piglin, Villager, a few others)
+			if (slotCount < 0)
+			{
+				// Doesn't use slots
+				slotCount = list.size();
+			}
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-            // "Inventory" tags might not include Slot ID's, but a Player will.
-            NbtInventory nbtInv = NbtInventory.fromNbt(nbt, NbtKeys.INVENTORY, !isPlayer, registry);
+			// "Inventory" tags might not include Slot ID's, but a Player will.
+			NbtInventory nbtInv = NbtInventory.fromNbt(nbt, NbtKeys.INVENTORY, noSlotId, registry);
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return null;
-            }
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return null;
+			}
 
-            return nbtInv.toInventory(slotCount);
-        }
-        else if (nbt.contains(NbtKeys.ENDER_ITEMS))
-        {
-            // Ender Chest
-            NbtList list = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
+			return nbtInv.sorted().toInventory(slotCount);
+		}
+		else if (nbt.contains(NbtKeys.ENDER_ITEMS))
+		{
+			// Ender Chest
+			NbtList list = nbt.getListOrEmpty(NbtKeys.ENDER_ITEMS);
 
-            if (slotCount < 0)
-            {
-                // Uses slots
-                slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
-            }
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
+			}
 
-            slotCount = NbtInventory.getAdjustedSize(slotCount);
-            NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
+			NbtInventory nbtInv = NbtInventory.fromNbtList(list, false, registry);
 
-            if (nbtInv == null || nbtInv.isEmpty())
-            {
-                return null;
-            }
+			if (nbtInv == null || nbtInv.isEmpty())
+			{
+				return null;
+			}
 
-            return nbtInv.toInventory(Math.max(slotCount, NbtInventory.DEFAULT_SIZE));
-        }
-        else if (nbt.contains(NbtKeys.ITEM))
-        {
-            // item (DecoratedPot, ItemEntity)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, entry.copy());
+			return nbtInv.sorted().toInventory(Math.max(slotCount, NbtInventory.DEFAULT_SIZE));
+		}
+		else if (nbt.contains(NbtKeys.ITEM))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
 
-            return inv;
-        }
-        else if (nbt.contains(NbtKeys.ITEM_2))
-        {
-            // Item (Item Frame)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM_2));
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, entry.copy());
+			return inv;
+		}
+		else if (nbt.contains(NbtKeys.ITEM_2))
+		{
+			// Item (Item Frame)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM_2));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
 
-            return inv;
-        }
-        else if (nbt.contains(NbtKeys.BOOK))
-        {
-            // Book (Lectern)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.BOOK));
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, entry.copy());
+			return inv;
+		}
+		else if (nbt.contains(NbtKeys.BOOK))
+		{
+			// Book (Lectern)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.BOOK));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
 
-            return inv;
-        }
-        else if (nbt.contains(NbtKeys.RECORD))
-        {
-            // RecordItem (Jukebox)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.RECORD));
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, entry.copy());
+			return inv;
+		}
+		else if (nbt.contains(NbtKeys.RECORD))
+		{
+			// RecordItem (Jukebox)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.RECORD));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
 
-            return inv;
-        }
+			return inv;
+		}
 
-        return null;
-    }
+		return null;
+	}
 
-    /**
-     * Executes the "Inventory Display Horse Fix" (Saddle Offset) for NBT-based Displays.
-     *
-     * @param nbt ()
-     * @param slotCount ()
-     * @param registry ()
-     * @return ()
-     */
-    public static Inventory getNbtInventoryHorseFix(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
-    {
-        DefaultedList<ItemStack> horseEquipment = NbtEntityUtils.getHorseEquipmentFromNbt(nbt, registry);
+	/**
+	 * Returns Inventory of items currently stored in the given NBT Items[] interface.
+	 * Preserves empty slots, unless the "Inventory" interface is used.
+	 *
+	 * @param data       The tag holding the inventory contents
+	 * @param slotCount the maximum number of slots, and thus also the size of the list to create
+	 * @param registry  The Dynamic Registry object
+	 * @return ()
+	 */
+	public static Inventory getDataInventory(@Nonnull CompoundData data, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
 
-        if (slotCount > NbtInventory.MAX_SIZE)
-        {
-            slotCount = NbtInventory.MAX_SIZE;
-        }
+		final int origSize = slotCount;
 
-        // Shift inv ahead by 1 slot for horses (1.21 only)
-        if (nbt.contains(NbtKeys.ITEMS))
-        {
-            if (slotCount < 0)
-            {
-                NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
-                slotCount = list.size();
-            }
+		if (data.contains(NbtKeys.LOOT_TABLE, Constants.NBT.TAG_COMPOUND)) { return NbtInventory.LOOTABLE_INVENTORY; }
+		if (data.contains(NbtKeys.ITEMS, Constants.NBT.TAG_LIST))
+		{
+			// Standard 'Items' tag for most Block Entities --
+			// -- Furnace, Brewing Stand, Shulker Box, Crafter, Barrel, Chest, Dispenser, Hopper, Bookshelf, Campfire
+			ListData list = data.getList(NbtKeys.ITEMS);
 
-            SimpleInventory inv = new SimpleInventory(slotCount + 1);
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = list.size();
+			}
 
-            inv.setStack(0, horseEquipment.getLast());
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-            NbtInventory nbtInv = NbtInventory.fromNbt(nbt, NbtKeys.ITEMS, false, registry);
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, false, registry);
 
-            // Chested Horse
-            if (nbtInv != null && !nbtInv.isEmpty())
-            {
-                DefaultedList<ItemStack> items = nbtInv.toVanillaList(slotCount + 1);
+//			if (nbtInv == null) //  || (nbtInv.isEmpty() && origSize < 1)
+//			{
+//				return null;
+//			}
 
-                for (int i = 0; i < slotCount; i++)
-                {
-                    inv.setStack(i + 1, items.get(i));
-                }
-            }
+			if (origSize > 0 && nbtInv.size() < origSize)
+			{
+				nbtInv = nbtInv.ensureSize(origSize).sorted();
+			}
 
-            return inv;
-        }
-        // Saddled only fix
-        else if (!horseEquipment.getLast().isEmpty())
-        {
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, horseEquipment.getLast().copy());
+			return nbtInv.sorted().toInventory(slotCount);
+		}
+		else if (data.contains(NbtKeys.INVENTORY, Constants.NBT.TAG_LIST))
+		{
+			InventoryOverlayType type = InventoryOverlay.getInventoryTypeNew(data);
+			boolean isPlayer = type == InventoryOverlayType.PLAYER;
+			ListData list = data.getList(NbtKeys.INVENTORY);
+			boolean noSlotId = list.isEmpty() ? !isPlayer : !dataInventoryHasSlots(list);
 
-            return inv;
-        }
-        else if (nbt.contains(NbtKeys.ITEM))
-        {
-            // item (DecoratedPot, ItemEntity)
-            ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
-            SimpleInventory inv = new SimpleInventory(1);
-            inv.setStack(0, entry.copy());
+			// Entities use this (Piglin, Villager, a few others)
+			if (slotCount < 0)
+			{
+				// Doesn't use slots
+				slotCount = list.size();
+			}
 
-            return inv;
-        }
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
 
-        return null;
-    }
+			// "Inventory" tags might not include Slot ID's, but a Player will.
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, noSlotId, registry);
+
+//			if (nbtInv == null)  //  || (nbtInv.isEmpty() && origSize < 1)
+//			{
+//				return null;
+//			}
+
+			if (origSize > 0 && nbtInv.size() < origSize)
+			{
+				nbtInv = nbtInv.ensureSize(origSize).sorted();
+			}
+
+			return nbtInv.sorted().toInventory(slotCount);
+		}
+		else if (data.contains(NbtKeys.ENDER_ITEMS, Constants.NBT.TAG_LIST))
+		{
+			// Ender Chest
+			ListData list = data.getList(NbtKeys.ENDER_ITEMS);
+
+			if (slotCount < 0)
+			{
+				// Uses slots
+				slotCount = Math.max(list.size(), NbtInventory.DEFAULT_SIZE);
+			}
+
+			slotCount = NbtInventory.getAdjustedSize(slotCount);
+			NbtInventory nbtInv = NbtInventory.fromDataList(list, false, registry);
+
+//			if (nbtInv == null) //  || (nbtInv.isEmpty() && origSize < 1)
+//			{
+//				return null;
+//			}
+
+			if (origSize > 0 && nbtInv.size() < origSize)
+			{
+				nbtInv = nbtInv.ensureSize(origSize).sorted();
+			}
+
+			return nbtInv.sorted().toInventory(Math.max(slotCount, NbtInventory.DEFAULT_SIZE));
+		}
+		else if (data.contains(NbtKeys.ITEM, Constants.NBT.TAG_COMPOUND))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+		else if (data.contains(NbtKeys.ITEM_2, Constants.NBT.TAG_COMPOUND))
+		{
+			// Item (Item Frame)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM_2));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+		else if (data.contains(NbtKeys.BOOK, Constants.NBT.TAG_COMPOUND))
+		{
+			// Book (Lectern)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.BOOK));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+		else if (data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND))
+		{
+			// RecordItem (Jukebox)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.RECORD));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+
+		return null;
+	}
+
+	private static boolean nbtInventoryHasSlots(@Nonnull NbtList list)
+	{
+		for (int i = 0; i < list.size(); i++)
+		{
+			NbtCompound entry = list.getCompoundOrEmpty(i);
+			if (entry.contains(NbtKeys.SLOT)) { return true; }
+		}
+
+		return false;
+	}
+
+	private static boolean dataInventoryHasSlots(@Nonnull ListData list)
+	{
+		for (int i = 0; i < list.size(); i++)
+		{
+			CompoundData entry = list.getCompoundAt(i);
+			if (entry.contains(NbtKeys.SLOT, Constants.NBT.TAG_BYTE)) { return true; }
+		}
+
+		return false;
+	}
+
+	/**
+	 * Executes the "Inventory Display Horse Fix" (Saddle Offset) for NBT-based Displays.
+	 *
+	 * @param nbt       ()
+	 * @param slotCount ()
+	 * @param registry  ()
+	 * @return ()
+	 */
+	public static Inventory getNbtInventoryHorseFix(@Nonnull NbtCompound nbt, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		DefaultedList<ItemStack> horseEquipment = NbtEntityUtils.getHorseEquipmentFromNbt(nbt, registry);
+
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
+
+		// Shift inv ahead by 1 slot for horses (1.21 only)
+		if (nbt.contains(NbtKeys.ITEMS))
+		{
+			if (slotCount < 0)
+			{
+				NbtList list = nbt.getListOrEmpty(NbtKeys.ITEMS);
+				slotCount = list.size();
+			}
+
+			SimpleInventory inv = new SimpleInventory(slotCount + 1);
+
+			inv.setStack(0, horseEquipment.getLast());
+
+			NbtInventory nbtInv = NbtInventory.fromNbt(nbt, NbtKeys.ITEMS, false, registry);
+
+			// Chested Horse
+			if (nbtInv != null && !nbtInv.isEmpty())
+			{
+				DefaultedList<ItemStack> items = nbtInv.sorted().toVanillaList(slotCount + 1);
+
+				for (int i = 0; i < slotCount; i++)
+				{
+					inv.setStack(i + 1, items.get(i));
+				}
+			}
+
+			return inv;
+		}
+		// Saddled only fix
+		else if (!horseEquipment.getLast().isEmpty())
+		{
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, horseEquipment.getLast().copy());
+
+			return inv;
+		}
+		else if (nbt.contains(NbtKeys.ITEM))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Executes the "Inventory Display Horse Fix" (Saddle Offset) for NBT-based Displays.
+	 *
+	 * @param data ()
+	 * @param slotCount ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static Inventory getDataInventoryHorseFix(@Nonnull CompoundData data, int slotCount, @Nonnull DynamicRegistryManager registry)
+	{
+		DefaultedList<ItemStack> horseEquipment = DataEntityUtils.getHorseEquipment(data, registry);
+
+		if (slotCount > NbtInventory.MAX_SIZE)
+		{
+			slotCount = NbtInventory.MAX_SIZE;
+		}
+
+		// Shift inv ahead by 1 slot for horses (1.21 only)
+		if (data.contains(NbtKeys.ITEMS, Constants.NBT.TAG_LIST))
+		{
+			if (slotCount < 0)
+			{
+				ListData list = data.getList(NbtKeys.ITEMS);
+				slotCount = list.size();
+			}
+
+			SimpleInventory inv = new SimpleInventory(slotCount + 1);
+
+			inv.setStack(0, horseEquipment.getLast());
+
+			NbtInventory nbtInv = NbtInventory.fromData(data, NbtKeys.ITEMS, false, registry);
+
+			// Chested Horse
+			if (nbtInv != null && !nbtInv.isEmpty())
+			{
+				DefaultedList<ItemStack> items = nbtInv.sorted().toVanillaList(slotCount + 1);
+
+				for (int i = 0; i < slotCount; i++)
+				{
+					inv.setStack(i + 1, items.get(i));
+				}
+			}
+
+			return inv;
+		}
+		// Saddled only fix
+		else if (!horseEquipment.getLast().isEmpty())
+		{
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, horseEquipment.getLast().copy());
+
+			return inv;
+		}
+		else if (data.contains(NbtKeys.ITEM, Constants.NBT.TAG_COMPOUND))
+		{
+			// item (DecoratedPot, ItemEntity)
+			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM));
+			SimpleInventory inv = new SimpleInventory(1);
+			inv.setStack(0, entry.copy());
+
+			return inv;
+		}
+
+		return null;
+	}
 
     @Nullable
     public static EnderChestInventory getPlayerEnderItems(PlayerEntity player)
@@ -826,8 +1472,8 @@ public class InventoryUtils
         return null;
     }
 
-    @Nullable
-    public static EnderChestInventory getPlayerEnderItemsFromNbt(@Nonnull NbtCompound nbt, @Nonnull DynamicRegistryManager registry)
+	@Nullable
+	public static EnderChestInventory getPlayerEnderItemsFromNbt(@Nonnull NbtCompound nbt, @Nonnull DynamicRegistryManager registry)
     {
         if (nbt.contains(NbtKeys.ENDER_ITEMS))
         {
@@ -842,6 +1488,25 @@ public class InventoryUtils
         return null;
     }
 
+	@Nullable
+	public static EnderChestInventory getPlayerEnderItemsFromData(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry)
+	{
+//		LOGGER.debug("getPlayerEnderItemsFromData: containsList({}) : containsLeinient({})", data.contains(NbtKeys.ENDER_ITEMS, Constants.NBT.TAG_LIST), data.containsLenient(NbtKeys.ENDER_ITEMS));
+		if (data.contains(NbtKeys.ENDER_ITEMS, Constants.NBT.TAG_LIST))
+		{
+			EnderChestInventory inv = new EnderChestInventory();
+			NbtView view = NbtView.getReader(data, registry);
+
+			inv.readData(view.getReader().getTypedListView(NbtKeys.ENDER_ITEMS, StackWithSlot.CODEC));
+
+//			LOGGER.debug("getPlayerEnderItemsFromData: inv [{}]", inv.size());
+			return inv;
+		}
+
+//		LOGGER.debug("getPlayerEnderItemsFromData: inv: [NULL]");
+		return null;
+	}
+
     public static DefaultedList<ItemStack> getSellingItemsFromNbt(@Nonnull NbtCompound nbt, @Nonnull DynamicRegistryManager registry)
     {
         TradeOfferList offers = NbtEntityUtils.getTradeOffersFromNbt(nbt, registry);
@@ -854,7 +1519,19 @@ public class InventoryUtils
         return DefaultedList.of();
     }
 
-    public static DefaultedList<ItemStack> getSellingItems(@Nonnull TradeOfferList offers)
+	public static DefaultedList<ItemStack> getSellingItemsFromData(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry)
+	{
+		TradeOfferList offers = DataEntityUtils.getTradeOffers(data, registry);
+
+		if (offers != null)
+		{
+			return getSellingItems(offers);
+		}
+
+		return DefaultedList.of();
+	}
+
+	public static DefaultedList<ItemStack> getSellingItems(@Nonnull TradeOfferList offers)
     {
         if (!offers.isEmpty())
         {
@@ -932,6 +1609,20 @@ public class InventoryUtils
             else
             {
                 slotCount = Math.min(slotCount, 256);
+            }
+
+            // Fix slotCount for obvious items
+            if ((stackIn.isIn(ItemTags.SHULKER_BOXES) ||
+                stackIn.isOf(Items.CHEST) || stackIn.isOf(Items.TRAPPED_CHEST) ||
+//                stackIn.isIn(ItemTags.COPPER_CHESTS) ||
+                stackIn.isOf(Items.BARREL)) &&
+                slotCount < NbtInventory.DEFAULT_SIZE)
+            {
+                slotCount = NbtInventory.DEFAULT_SIZE;
+            }
+            else if (stackIn.isOf(Items.CRAFTER) && slotCount < CrafterBlockEntity.GRID_SIZE)
+            {
+                slotCount = CrafterBlockEntity.GRID_SIZE;
             }
 
             DefaultedList<ItemStack> items = DefaultedList.ofSize(slotCount);
@@ -1374,6 +2065,29 @@ public class InventoryUtils
     }
 
 	/**
+	 * Get the Data Tag out of a Stored Block Entity contained within an Item Stack.
+	 *
+	 * @param stack ()
+	 * @return ()
+	 */
+	public static CompoundData getStoredBlockEntityDataTag(ItemStack stack)
+	{
+		if (stack.contains(DataComponentTypes.BLOCK_ENTITY_DATA))
+		{
+//			TypedEntityData<BlockEntityType<?>> component = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+			NbtComponent component = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+
+			if (component != null)
+			{
+//				return DataConverterNbt.fromVanillaCompound(component.copyNbtWithoutId());
+                return DataConverterNbt.fromVanillaCompound(component.copyNbt());
+			}
+		}
+
+		return new CompoundData();
+	}
+
+	/**
 	 * Return an item stack from NBT, or Empty
 	 * @param tag ()
 	 * @return ()
@@ -1389,6 +2103,23 @@ public class InventoryUtils
 
         return ItemStack.EMPTY;
     }
+
+	/**
+	 * Return an item stack from Data Tag, or Empty
+	 * @param data ()
+	 * @return ()
+	 */
+	public static ItemStack fromDataOrEmpty(@Nullable CompoundData data)
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
+
+		if (mc.world != null)
+		{
+			return fromDataOrEmpty(mc.world.getRegistryManager(), data);
+		}
+
+		return ItemStack.EMPTY;
+	}
 
 	/**
 	 * Return an item stack from an NBT key
@@ -1407,6 +2138,24 @@ public class InventoryUtils
 
         return ItemStack.EMPTY;
     }
+
+	/**
+	 * Return an item stack from a Data Tag key
+	 * @param data ()
+	 * @param key ()
+	 * @return ()
+	 */
+	public static ItemStack getStackCodec(@Nonnull CompoundData data, String key)
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
+
+		if (mc.world != null)
+		{
+			return getStackCodec(data, mc.world.getRegistryManager(), key);
+		}
+
+		return ItemStack.EMPTY;
+	}
 
 	/**
 	 * Insert an item stack into NBT using a key
@@ -1428,6 +2177,25 @@ public class InventoryUtils
     }
 
 	/**
+	 * Insert an item stack into Data Tag using a key
+	 * @param data ()
+	 * @param stack ()
+	 * @param key ()
+	 * @return ()
+	 */
+	public static CompoundData putStackCodec(@Nonnull CompoundData data, @Nonnull ItemStack stack, String key)
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
+
+		if (mc.world != null)
+		{
+			return putStackCodec(data, mc.world.getRegistryManager(), stack, key);
+		}
+
+		return new CompoundData();
+	}
+
+	/**
 	 * Return an item stack from NBT, or Empty
 	 * @param tag ()
 	 * @param registry ()
@@ -1444,6 +2212,44 @@ public class InventoryUtils
     }
 
 	/**
+	 * Return an item stack from Data Tag, or Empty
+	 * @param tag ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static ItemStack fromDataOrEmpty(@Nonnull DynamicRegistryManager registry, @Nullable CompoundData tag)
+	{
+		if (tag == null)
+		{
+			return ItemStack.EMPTY;
+		}
+
+		return ItemStack.CODEC.parse(registry.getOps(NbtOps.INSTANCE), DataConverterNbt.toVanillaCompound(tag)).resultOrPartial().orElse(ItemStack.EMPTY);
+	}
+
+	/**
+	 * Return a new NBT from an item stack
+	 * @param stack ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static NbtCompound toNbtOrEmpty(@Nonnull ItemStack stack, @Nonnull DynamicRegistryManager registry)
+	{
+		return (NbtCompound) ItemStack.CODEC.encodeStart(registry.getOps(NbtOps.INSTANCE), stack).resultOrPartial().orElse(new NbtCompound());
+	}
+
+	/**
+	 * Return a new Data Tag from an item stack
+	 * @param stack ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static CompoundData toDataOrEmpty(@Nonnull ItemStack stack, @Nonnull DynamicRegistryManager registry)
+	{
+		return DataConverterNbt.fromVanillaCompound((NbtCompound) ItemStack.CODEC.encodeStart(registry.getOps(NbtOps.INSTANCE), stack).resultOrPartial().orElse(new NbtCompound()));
+	}
+
+	/**
 	 * Return an item stack from an NBT key
 	 * @param nbt ()
 	 * @param registry ()
@@ -1454,6 +2260,18 @@ public class InventoryUtils
     {
         return nbt.get(key, ItemStack.CODEC, registry.getOps(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
     }
+
+	/**
+	 * Return an item stack from a Data Tag key
+	 * @param data ()
+	 * @param registry ()
+	 * @param key ()
+	 * @return ()
+	 */
+	public static ItemStack getStackCodec(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry, String key)
+	{
+		return data.getCodec(key, ItemStack.CODEC, registry.getOps(DataOps.INSTANCE)).orElse(ItemStack.EMPTY);
+	}
 
 	/**
 	 * Insert an item stack into NBT using a key
@@ -1468,4 +2286,305 @@ public class InventoryUtils
         nbt.put(key, ItemStack.CODEC, registry.getOps(NbtOps.INSTANCE), stack);
         return nbt;
     }
+
+	/**
+	 * Insert an item stack into Data Tag using a key
+	 * @param data ()
+	 * @param registry ()
+	 * @param stack ()
+	 * @param key ()
+	 * @return ()
+	 */
+	public static CompoundData putStackCodec(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry, @Nonnull ItemStack stack, String key)
+	{
+		return data.putCodec(key, ItemStack.CODEC, registry.getOps(DataOps.INSTANCE), stack);
+	}
+
+	/**
+	 * Return the {@link Hand} defined by the Slot config.
+	 * If the config is set to 'ANY', then pick whichever hand is empty first; such that:<br>
+	 * - If Both hands are Empty, return the Main Hand.<br>
+	 * - If One Hand is Empty and not the other; use that Hand.<br>
+	 * - If both hands are full, then return the Main Hand.
+	 *
+	 * @param slot      The {@link HandSlot} configuration.  If this is null, then the "Any" Hand Slot logic applies.
+	 * @return          The {@link Hand} associated with the {@link HandSlot} value, or the Main Hand.
+	 */
+	public static Hand getHandSlot(@Nullable HandSlot slot)
+	{
+		if (slot == null)
+		{
+			slot = HandSlot.ANY;
+		}
+
+		MinecraftClient mc = MinecraftClient.getInstance();
+		ClientPlayerEntity player = mc.player;
+		if (player == null) return slot.getHand();
+
+		if (slot.getHand() == null)
+		{
+			return player.getOffHandStack().isEmpty()
+			       ? (player.getMainHandStack().isEmpty() ? Hand.MAIN_HAND : Hand.OFF_HAND)
+			       : Hand.MAIN_HAND;
+		}
+
+		return slot.getHand();
+	}
+
+	/**
+	 * Returns the Container object from any Compatible Menu Type.
+	 * @param menu -
+	 * @return -
+	 */
+	@Nullable
+	public static Inventory getMenuAsContainer(@Nonnull ScreenHandler menu)
+	{
+		return switch (menu)
+		{
+			case GenericContainerScreenHandler cm -> cm.getInventory();
+			case Generic3x3ContainerScreenHandler dm -> ((IMixinGeneric3x3ContainerScreenHandler) dm).malilib_getDispenser();
+			case CrafterScreenHandler cm -> cm.getInputInventory();
+			case AbstractFurnaceScreenHandler fm -> ((IMixinAbstractFurnaceScreenHandler) fm).malilib_getContainer();
+			case BrewingStandScreenHandler bm -> ((IMixinBrewingStandScreenHandler) bm).malilib_getBrewingStand();
+			case HopperScreenHandler hm -> ((IMixinHopperScreenHandler) hm).malilib_getHopper();
+			case LecternScreenHandler lm -> ((IMixinLecternScreenHandler) lm).malilib_getLectern();
+			case ShulkerBoxScreenHandler sbm -> ((IMixinShulkerBoxScreenHandler) sbm).malilib_getContainer();
+			default -> null;
+		};
+	}
+
+	/**
+	 * Return an Item List from a slotted Menu Screen.<br>
+	 * This should Ignore the Player Inventory; by only checking the containerSize.
+	 * The First slot refers to the "top most" container on the screen; meaning it will be
+	 * the actual containerSize; because each "Slot" actually holds a copy of the entire Inventory; but
+	 * checking each slot by slot number; is the correct way to get a copy of the Container's inventory.
+	 * @param slots As obtained from an {@link ScreenHandler}, synced by the Server.
+	 * @return Return a slotted {@link DefaultedList} of items
+	 */
+	public static DefaultedList<ItemStack> getItemsFromSlots(@Nonnull final DefaultedList<Slot> slots)
+	{
+		final int containerSize = slots.getFirst().inventory.size();
+
+		if (containerSize < 1 || containerSize > NbtInventory.MAX_SIZE)
+		{
+			return DefaultedList.of();
+		}
+
+		DefaultedList<ItemStack> list = DefaultedList.ofSize(containerSize, ItemStack.EMPTY);
+
+		for (int i = 0; i < containerSize; i++)
+		{
+			// Don't crash if the slots *happen* to be smaller than containerSize
+			if (slots.size() > i)
+			{
+				Slot slot = slots.get(i);
+
+				if (slot.getIndex() == slot.id ||
+					slot.getIndex() > containerSize)
+				{
+					if (slot.hasStack() && !slot.isEnabled())
+					{
+						list.set(i, slot.getStack().copy());
+					}
+					else
+					{
+						list.set(i, ItemStack.EMPTY);
+					}
+				}
+			}
+			else
+			{
+				list.set(i, ItemStack.EMPTY);
+			}
+		}
+
+		return list;
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv)
+	{
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv, @Nonnull Set<Integer> disabledSlots)
+	{
+		return getSlotsFromContainer(inv, disabledSlots, Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	{
+		return getSlotsFromContainer(inv, Set.of(), bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	{
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, fgSlots, fgColor, fgBorder, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	{
+		return getSlotsFromContainer(inv, disabledSlots, bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	/**
+	 * Build a List of InventoryOverlaySlot's with locked slots, or Highlight Colors
+	 * @param inv The Container
+	 * @param disabledSlots Any Locked Slots
+	 * @param bgSlots Any Slots that needs a Background Highlight
+	 * @param bgColor The Color to use for the Background Highlight
+	 * @param bgBorder Display a colored Border
+	 * @param bgBorderColor Optional Border color
+	 * @param fgSlots Any Slots that needs a Foreground Highlight
+	 * @param fgColor The Color to use for the Foreground Highlight
+	 * @param fgBorder Display a colored Border
+	 * @param fgBorderColor Optional Border color
+	 * @return -
+	 */
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Inventory inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder, @Nullable Color4f bgBorderColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder, @Nullable Color4f fgBorderColor)
+	{
+		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+		for (int i = 0; i < inv.size(); i++)
+		{
+			InventoryOverlaySlot result;
+			ItemStack stack = inv.getStack(i);
+
+			if (disabledSlots.contains(i))
+			{
+				result = InventoryOverlaySlot.LOCKED;
+			}
+			else if (stack.isEmpty())
+			{
+				result = InventoryOverlaySlot.EMPTY;
+			}
+			else
+			{
+				result = InventoryOverlaySlot.item(stack.copy());
+			}
+
+			if (bgSlots.contains(i))
+			{
+				if (bgBorder)
+				{
+					result = result.withBorderedBackground(bgColor, bgBorderColor);
+				}
+				else
+				{
+					result = result.withBackground(bgColor);
+				}
+			}
+
+			if (fgSlots.contains(i))
+			{
+				if (fgBorder)
+				{
+					result = result.withBorderedForeground(fgColor, fgBorderColor);
+				}
+				else
+				{
+					result = result.withForeground(fgColor);
+				}
+			}
+
+			builder.add(result);
+		}
+
+		return builder.build();
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull DefaultedList<ItemStack> inv)
+	{
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull DefaultedList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots)
+	{
+		return getSlotsFromInventory(inv, disabledSlots, Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull DefaultedList<ItemStack> inv,
+	                                                                        @Nonnull Set<Integer> fgSlots, @Nonnull Color4f fgColor, boolean fgBorder)
+	{
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, fgSlots, fgColor, fgBorder, null);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull DefaultedList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, @Nonnull Color4f bgColor)
+	{
+		return getSlotsFromInventory(inv, disabledSlots, bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
+	}
+
+	/**
+	 * Build a List of InventoryOverlaySlot's with locked slots, or Highlight Colors
+	 * @param inv The Inventory
+	 * @param disabledSlots Any Locked Slots
+	 * @param bgSlots Any Slots that needs a Background Highlight
+	 * @param bgColor The Color to use for the Background Highlight
+	 * @param bgBorder Display a colored Border
+	 * @param bgBorderColor Optional Border color
+	 * @param fgSlots Any Slots that needs a Foreground Highlight
+	 * @param fgColor The Color to use for the Foreground Highlight
+	 * @param fgBorder Display a colored Border
+	 * @param fgBorderColor Optional Border color
+	 * @return -
+	 */
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull DefaultedList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder, @Nullable Color4f bgBorderColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder, @Nullable Color4f fgBorderColor)
+	{
+		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+		for (int i = 0; i < inv.size(); i++)
+		{
+			InventoryOverlaySlot result;
+			ItemStack stack = inv.get(i);
+
+			if (disabledSlots.contains(i))
+			{
+				result = InventoryOverlaySlot.LOCKED;
+			}
+			else if (stack.isEmpty())
+			{
+				result = InventoryOverlaySlot.EMPTY;
+			}
+			else
+			{
+				result = InventoryOverlaySlot.item(stack.copy());
+			}
+
+			if (bgSlots.contains(i))
+			{
+				if (bgBorder)
+				{
+					result = result.withBorderedBackground(bgColor, bgBorderColor);
+				}
+				else
+				{
+					result = result.withBackground(bgColor);
+				}
+			}
+
+			if (fgSlots.contains(i))
+			{
+				if (fgBorder)
+				{
+					result = result.withBorderedForeground(fgColor, fgBorderColor);
+				}
+				else
+				{
+					result = result.withForeground(fgColor);
+				}
+			}
+
+			builder.add(result);
+		}
+
+		return builder.build();
+	}
 }

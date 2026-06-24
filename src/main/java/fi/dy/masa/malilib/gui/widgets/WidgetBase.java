@@ -111,6 +111,20 @@ public abstract class WidgetBase
     {
     }
 
+    public boolean onMouseDragged(double mouseX, double mouseY, int mouseButton, double dragXAmount, double dragYAmount)
+    {
+        if (this.isMouseOver((int) mouseX, (int) mouseY))
+        {
+            return this.onMouseDraggedImpl(mouseX, mouseY, mouseButton, dragXAmount, dragYAmount);
+        }
+        return false;
+    }
+    
+    public boolean onMouseDraggedImpl(double mouseX, double mouseY, int mouseButton, double dragXAmount, double dragYAmount)
+    {
+        return false;
+    }
+
     public boolean onMouseScrolled(int mouseX, int mouseY, double horizontalAmount, double verticalAmount)
     {
         if (this.isMouseOver(mouseX, mouseY))

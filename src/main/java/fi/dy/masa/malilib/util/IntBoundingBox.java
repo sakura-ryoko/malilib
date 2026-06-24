@@ -16,6 +16,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
+/**
+ * See {@link fi.dy.masa.malilib.util.position.IntBoundingBox}
+ */
 public class IntBoundingBox
 {
     public static final Codec<IntBoundingBox> CODEC = RecordCodecBuilder.create(
@@ -224,5 +227,36 @@ public class IntBoundingBox
                this.minX == other.minX &&
                this.minY == other.minY &&
                this.minZ == other.minZ;
+    }
+
+    // Future Compat
+    public int minX()
+    {
+        return this.minX;
+    }
+
+    public int minY()
+    {
+        return this.minY;
+    }
+
+    public int minZ()
+    {
+        return this.minZ;
+    }
+
+    public int maxX()
+    {
+        return this.maxX;
+    }
+
+    public int maxY()
+    {
+        return this.maxY;
+    }
+
+    public int maxZ()
+    {
+        return this.maxZ;
     }
 }

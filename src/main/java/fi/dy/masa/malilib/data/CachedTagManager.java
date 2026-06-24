@@ -18,7 +18,7 @@ public class CachedTagManager
     public static final CachedTagKey GLAZED_TERRACOTTA_BLOCKS_KEY = new CachedTagKey(MaLiLibReference.MOD_ID, "glazed_terracotta_blocks");
     public static final CachedTagKey SCULK_BLOCKS_KEY             = new CachedTagKey(MaLiLibReference.MOD_ID, "sculk_blocks");
     public static final CachedTagKey REPLACEABLE_BLOCKS_KEY       = new CachedTagKey(MaLiLibReference.MOD_ID, "replaceable_blocks");
-//    public static final CachedTagKey ORE_BLOCKS_KEY               = new CachedTagKey(MaLiLibReference.MOD_ID, "ore_blocks");
+    public static final CachedTagKey ORE_BLOCKS_KEY               = new CachedTagKey(MaLiLibReference.MOD_ID, "ore_blocks");
 
     public static List<CachedTagKey> getKeys()
     {
@@ -30,7 +30,7 @@ public class CachedTagManager
         list.add(GLAZED_TERRACOTTA_BLOCKS_KEY);
         list.add(SCULK_BLOCKS_KEY);
         list.add(REPLACEABLE_BLOCKS_KEY);
-//        list.add(ORE_BLOCKS_KEY);
+        list.add(ORE_BLOCKS_KEY);
 
         return list;
     }
@@ -45,7 +45,7 @@ public class CachedTagManager
         CachedBlockTags.getInstance().build(GLAZED_TERRACOTTA_BLOCKS_KEY, buildGlazedTerracottaCache());
         CachedBlockTags.getInstance().build(SCULK_BLOCKS_KEY, buildSculkCache());
         CachedBlockTags.getInstance().build(REPLACEABLE_BLOCKS_KEY, buildReplaceableCache());
-//        CachedBlockTags.getInstance().build(ORE_BLOCKS_KEY, buildOreCache());
+        CachedBlockTags.getInstance().build(ORE_BLOCKS_KEY, buildOreCache());
 	}
 
     private static void clearCache()
@@ -56,7 +56,7 @@ public class CachedTagManager
         CachedBlockTags.getInstance().clearEntry(GLAZED_TERRACOTTA_BLOCKS_KEY);
         CachedBlockTags.getInstance().clearEntry(SCULK_BLOCKS_KEY);
         CachedBlockTags.getInstance().clearEntry(REPLACEABLE_BLOCKS_KEY);
-//        CachedBlockTags.getInstance().clearEntry(ORE_BLOCKS_KEY);
+        CachedBlockTags.getInstance().clearEntry(ORE_BLOCKS_KEY);
 	}
 
     private static List<String> buildAllCoralFansCache()
@@ -189,6 +189,7 @@ public class CachedTagManager
         list.add("#"+BlockTags.FENCES.id().toString());
         list.add("#"+BlockTags.FLOWER_POTS.id().toString());
         list.add("#"+BlockTags.FLOWERS.id().toString());
+        list.add("#"+BlockTags.IMPERMEABLE.id().toString());
         list.add("#"+BlockTags.LEAVES.id().toString());
         list.add("#"+BlockTags.LOGS.id().toString());
         list.add("#"+BlockTags.PLANKS.id().toString());
@@ -205,7 +206,6 @@ public class CachedTagManager
         list.add("#"+BlockTags.WALLS.id().toString());
         list.add("#"+BlockTags.WOOL.id().toString());
         list.add("#"+BlockTags.WOOL_CARPETS.id().toString());
-        list.add("#"+BlockTags.IMPERMEABLE.id().toString());
 
         return list;
     }

@@ -1,5 +1,6 @@
 package fi.dy.masa.malilib.util.position;
 
+import javax.annotation.Nonnull;
 import io.netty.buffer.ByteBuf;
 import org.joml.Vector3f;
 
@@ -102,5 +103,10 @@ public class Vec3f
     public String toString()
     {
         return "Vec3f{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
+    }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
     }
 }

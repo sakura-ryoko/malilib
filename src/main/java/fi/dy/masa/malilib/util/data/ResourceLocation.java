@@ -16,6 +16,7 @@ import net.minecraft.util.Identifier;
  * -
  * Post-ReWrite code
  */
+@Deprecated(forRemoval = true)
 public class ResourceLocation
 {
     public static final Codec<ResourceLocation> CODEC = RecordCodecBuilder.create(
@@ -87,7 +88,7 @@ public class ResourceLocation
 
     public String toTranslationKey()
     {
-        return this.id.getNamespace()+"."+this.id.getPath();
+        return this.id.getNamespace() + "." + this.id.getPath();
     }
 
     @Override

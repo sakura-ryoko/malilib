@@ -104,7 +104,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
     {
         String labelReset = StringUtils.translate("malilib.gui.button.reset.caps");
         ButtonGeneric resetButton = new ButtonGeneric(x, y, -1, 20, labelReset);
-        resetButton.setEnabled(!textField.getText().equals(this.defaultValue));
+        resetButton.setEnabled(!textField.getText().equals(this.defaultValue.toString()));
 
         return resetButton;
     }
@@ -134,6 +134,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
             {
                 list.set(this.listIndex, value);
                 this.lastAppliedValue = value.toString();
+                config.markDirty();
                 config.setModified();
             }
         }
@@ -145,6 +146,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
         final int size = list.size();
         int index = this.listIndex < 0 ? size : (Math.min(this.listIndex, size));
         list.add(index, Color4f.ZERO);
+        this.parent.getConfig().markDirty();
         this.parent.getConfig().setModified();
         this.parent.refreshEntries();
         this.parent.markConfigsModified();
@@ -158,6 +160,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
         if (this.listIndex >= 0 && this.listIndex < size)
         {
             list.remove(this.listIndex);
+            this.parent.getConfig().markDirty();
             this.parent.getConfig().setModified();
             this.parent.refreshEntries();
             this.parent.markConfigsModified();
@@ -186,6 +189,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
 
             if (index2 >= 0)
             {
+                this.parent.getConfig().markDirty();
                 this.parent.getConfig().setModified();
                 this.parent.markConfigsModified();
                 this.parent.applyPendingModifications();
@@ -209,7 +213,6 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
     public void render(DrawContext drawContext, int mouseX, int mouseY, boolean selected)
     {
         super.render(drawContext, mouseX, mouseY, selected);
-//        RenderUtils.color(1f, 1f, 1f, 1f);
 
         if (this.isOdd)
         {
@@ -245,17 +248,9 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
         }
     }
 
-    private static class ListenerResetConfig implements IButtonActionListener
+    private record ListenerResetConfig(ButtonGeneric buttonReset, WidgetColorListEditEntry parent)
+            implements IButtonActionListener
     {
-        private final WidgetColorListEditEntry parent;
-        private final ButtonGeneric buttonReset;
-
-        public ListenerResetConfig(ButtonGeneric buttonReset, WidgetColorListEditEntry parent)
-        {
-            this.buttonReset = buttonReset;
-            this.parent = parent;
-        }
-
         @Override
         public void actionPerformedWithButton(ButtonBase button, int mouseButton)
         {
@@ -266,17 +261,9 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
         }
     }
 
-    private static class ListenerListActions implements IButtonActionListener
+    private record ListenerListActions(ButtonType type, WidgetColorListEditEntry parent)
+            implements IButtonActionListener
     {
-        private final ButtonType type;
-        private final WidgetColorListEditEntry parent;
-
-        public ListenerListActions(ButtonType type, WidgetColorListEditEntry parent)
-        {
-            this.type = type;
-            this.parent = parent;
-        }
-
         @Override
         public void actionPerformedWithButton(ButtonBase button, int mouseButton)
         {
@@ -297,10 +284,10 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
 
     private enum ButtonType
     {
-        ADD(MaLiLibIcons.PLUS, "malilib.gui.button.hovertext.add"),
-        REMOVE(MaLiLibIcons.MINUS, "malilib.gui.button.hovertext.remove"),
-        MOVE_UP(MaLiLibIcons.ARROW_UP, "malilib.gui.button.hovertext.move_up"),
-        MOVE_DOWN(MaLiLibIcons.ARROW_DOWN, "malilib.gui.button.hovertext.move_down");
+        ADD         (MaLiLibIcons.PLUS,         "malilib.gui.button.hovertext.add"),
+        REMOVE      (MaLiLibIcons.MINUS,        "malilib.gui.button.hovertext.remove"),
+        MOVE_UP     (MaLiLibIcons.ARROW_UP,     "malilib.gui.button.hovertext.move_up"),
+        MOVE_DOWN   (MaLiLibIcons.ARROW_DOWN,   "malilib.gui.button.hovertext.move_down");
 
         private final MaLiLibIcons icon;
         private final String hoverTextkey;

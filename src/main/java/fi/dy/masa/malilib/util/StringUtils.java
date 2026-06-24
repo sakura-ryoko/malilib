@@ -1,12 +1,10 @@
 package fi.dy.masa.malilib.util;
 
 import java.io.File;
+import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -25,6 +23,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -35,10 +34,21 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
+import fi.dy.masa.malilib.MaLiLibFabricData;
+import fi.dy.masa.malilib.MaLiLibReference;
+import org.jetbrains.annotations.NotNull;
 
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibConfigs;
 import fi.dy.masa.malilib.gui.LeftRight;
+import fi.dy.masa.malilib.registry.Registry;
+import fi.dy.masa.malilib.util.i18n.i18nManager;
+import fi.dy.masa.malilib.util.i18n.i18nMode;
 import fi.dy.masa.malilib.util.time.DurationFormat;
 
 /**
@@ -76,12 +86,17 @@ public class StringUtils
 
     public static String getModVersionString(String modId)
     {
-        for (net.fabricmc.loader.api.ModContainer container : net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods())
+//        for (net.fabricmc.loader.api.ModContainer container : net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods())
+//        {
+//            if (container.getMetadata().getId().equals(modId))
+//            {
+//                return container.getMetadata().getVersion().getFriendlyString();
+//            }
+//        }
+
+        if (MaLiLibFabricData.ALL_MOD_VERSIONS.containsKey(modId))
         {
-            if (container.getMetadata().getId().equals(modId))
-            {
-                return container.getMetadata().getVersion().getFriendlyString();
-            }
+            return MaLiLibFabricData.ALL_MOD_VERSIONS.get(modId);
         }
 
         return "?";
@@ -568,12 +583,24 @@ public class StringUtils
     @Nullable
     public static String getWorldOrServerNameOrDefault(String defaultStr)
     {
-        String name = getWorldOrServerName();
+        return getWorldOrServerNameOrDefault(defaultStr, false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerNameOrDefault(String defaultStr, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
         return name != null ? name : defaultStr;
     }
 
     @Nullable
     public static String getWorldOrServerName()
+    {
+        return getWorldOrServerName(false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerName(boolean useSocketAddress)
     {
         MinecraftClient mc = MinecraftClient.getInstance();
 
@@ -593,6 +620,9 @@ public class StringUtils
         }
         else
         {
+            ClientPlayNetworkHandler handler = mc.getNetworkHandler();
+            ClientConnection connection = handler != null ? handler.getConnection() : null;
+
             if (mc.getCurrentServerEntry() != null && mc.getCurrentServerEntry().isRealm())
             {
                 if (MaLiLibConfigs.Generic.REALMS_COMMON_CONFIG.getBooleanValue())
@@ -601,9 +631,6 @@ public class StringUtils
                 }
                 else
                 {
-                    ClientPlayNetworkHandler handler = mc.getNetworkHandler();
-                    ClientConnection connection = handler != null ? handler.getConnection() : null;
-
                     if (connection != null)
                     {
                         return "realms_" + stringifyAddress(connection.getAddress());
@@ -611,11 +638,30 @@ public class StringUtils
                 }
             }
 
+            // This version can stringify Unicode / Chinese character's to their IDN counterparts; but then loses the original name.
+            if (useSocketAddress && connection != null &&
+                connection.getAddress() instanceof InetSocketAddress inet)
+            {
+                try
+                {
+                    return FileNameUtils.sanitizeServerAddress(inet.getHostString(), true)
+                            + (inet.getPort() == 25565 ? "" : "_" + inet.getPort());
+                }
+                catch (Exception ignored) {}
+            }
+
             ServerInfo server = mc.getCurrentServerEntry();
 
             if (server != null)
             {
-                return server.address.replace(':', '_');
+                try
+                {
+                    // We skip validation in case they are using a Non-Latin character set.
+                    return FileNameUtils.generateSafeFileName(
+                            FileNameUtils.sanitizeServerAddress(server.address, false).replace(':', '_')
+                    );
+                }
+                catch (Exception ignored) {}
             }
 
             return "multiplayer_fallback";
@@ -635,7 +681,12 @@ public class StringUtils
      */
     public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName)
     {
-        String name = getWorldOrServerName();
+        return getStorageFileName(globalData, prefix, suffix, defaultName, false);
+    }
+
+    public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
 
         if (name != null)
         {
@@ -754,19 +805,41 @@ public class StringUtils
                 MaLiLib.LOGGER.info("Translation key: {}", translationKey);
             }
 
-            /*
             if (MaLiLibConfigs.Generic.TRANSLATION_OVERRIDES.getBooleanValue())
             {
-                String translation = Registry.TRANSLATION_OVERRIDE_MANAGER.getOverriddenTranslation(translationKey, args);
+                // Post-Rewrite's Translation Overrides
+                /*
+                    String translation = Registry.TRANSLATION_OVERRIDE_MANAGER.getOverriddenTranslation(translationKey, args);
 
-                if (translation != null)
+                    if (translation != null)
+                    {
+                        return translation;
+                    }
+                 */
+
+                // Sorry, I wrote my own; :shrug:
+                Optional<i18nManager> opt = Registry.TRANSLATION_OVERRIDE_MANAGER.scanForTranslationKey(translationKey);
+
+                if (opt.isPresent())
                 {
-                    return translation;
+                    i18nManager manager = opt.get();
+                    Optional<i18nMode> mode = Registry.TRANSLATION_OVERRIDE_MANAGER.getLanguageMode(manager.getModId());
+
+                    if (mode.isPresent())
+                    {
+                        i18nMode modeEntry = mode.get();
+
+                        if (modeEntry == i18nMode.OFF)
+                        {
+                            return translateWrapper(translationKey, args);
+                        }
+                    }
+
+                    return manager.translate(translationKey, args);
                 }
             }
-             */
 
-            return net.minecraft.client.resource.language.I18n.translate(translationKey, args);
+            return translateWrapper(translationKey, args);
         }
         catch (Exception e)
         {
@@ -774,16 +847,53 @@ public class StringUtils
         }
     }
 
+    private static String translateWrapper(String translationKey, Object... args)
+    {
+//        return I18n.get(translationKey, args);
+        // fixme -- Someone is changing our `%.f` formatters all to `%s` ...
+        final String result = I18n.translate(translationKey, args);
+
+//        System.out.printf("KEY: %s\n", translationKey);
+//        System.out.printf("RESULT: %s\n", result);
+
+        try
+        {
+            return String.format(Locale.ROOT, result, args);
+        }
+        catch (Exception e)
+        {
+            return "Format Error:" + result;
+        }
+    }
+
     public static Text translateAsText(String translationKey, Object... args)
     {
+        if (MaLiLibConfigs.Generic.TRANSLATION_OVERRIDES.getBooleanValue())
+        {
+            Optional<i18nManager> opt = Registry.TRANSLATION_OVERRIDE_MANAGER.scanForTranslationKey(translationKey);
+
+            if (opt.isPresent())
+            {
+                return opt.get().translateAsText(translationKey, args);
+            }
+        }
+
         return Text.of(translate(translationKey, args));
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableText translateable(String translationKey)
     {
         return Text.translatable(translationKey);
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableText translateable(String translationKey, Object... args)
     {
         return Text.translatable(translationKey, args);
@@ -796,7 +906,18 @@ public class StringUtils
      */
     public static boolean hasTranslation(String translationKey)
     {
-        return net.minecraft.client.resource.language.I18n.hasTranslation(translationKey);
+        if (MaLiLibConfigs.Generic.TRANSLATION_OVERRIDES.getBooleanValue())
+        {
+            Optional<i18nManager> opt = Registry.TRANSLATION_OVERRIDE_MANAGER.scanForTranslationKey(translationKey);
+
+            if (opt.isPresent())
+            {
+                return true;
+            }
+        }
+
+        return I18n.hasTranslation(translationKey);
+//        return Language.getInstance().has(translationKey);
     }
 
     /**
@@ -879,5 +1000,26 @@ public class StringUtils
             MaLiLib.LOGGER.error("legacyTextSerializer: Failed to convert JSON to MutableText; {}", err.getLocalizedMessage());
             return null;
         }
+    }
+
+    /**
+     * Return if the given CharSequence is blank
+     * @param cs -
+     * @return -
+     */
+    public static boolean isBlank(final CharSequence cs)
+    {
+        final int strLen = cs == null ? 0 : cs.length();
+        if (strLen == 0) { return true; }
+
+        for (int i = 0; i < strLen; i++)
+        {
+            if (!Character.isWhitespace(cs.charAt(i)))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -5,7 +5,11 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 import org.joml.Matrix3x2fStack;
+import com.google.common.collect.ImmutableList;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.NotNull;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.block.*;
@@ -19,6 +23,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.WolfEntity;
@@ -29,10 +34,7 @@ import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.BundleItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.item.*;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -44,11 +46,20 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
+import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.WorldUtils;
+import fi.dy.masa.malilib.util.data.Color4f;
+import fi.dy.masa.malilib.util.data.Constants;
+import fi.dy.masa.malilib.util.data.DataBlockUtils;
+import fi.dy.masa.malilib.util.data.DataEntityUtils;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.ListData;
 import fi.dy.masa.malilib.util.game.IEntityOwnedInventory;
 import fi.dy.masa.malilib.util.log.AnsiLogger;
 import fi.dy.masa.malilib.util.nbt.NbtBlockUtils;
@@ -78,9 +89,11 @@ public class InventoryOverlay
     public static final Identifier TEXTURE_EMPTY_HORSE_ARMOR = Identifier.ofVanilla("container/slot/horse_armor");
     public static final Identifier TEXTURE_EMPTY_LLAMA_ARMOR = Identifier.ofVanilla("container/slot/llama_armor");
     public static final Identifier TEXTURE_EMPTY_SADDLE      = Identifier.ofVanilla("container/slot/saddle");
+
     // Brewer Slots (1.21.4+)
     public static final Identifier TEXTURE_EMPTY_BREWER_FUEL = Identifier.ofVanilla("container/slot/brewing_fuel");
     public static final Identifier TEXTURE_EMPTY_POTION      = Identifier.ofVanilla("container/slot/potion");
+
     // Other Misc Empty Slots (1.21.4+)
     public static final Identifier TEXTURE_EMPTY_SLOT_AMETHYST   = Identifier.ofVanilla("container/slot/amethyst_shard");
     public static final Identifier TEXTURE_EMPTY_SLOT_AXE        = Identifier.ofVanilla("container/slot/axe");
@@ -276,6 +289,122 @@ public class InventoryOverlay
 //        catch (Exception ignored) { }
     }
 
+	@ApiStatus.Experimental
+	public static void renderInventoryBackgroundNew(DrawContext context, InventoryOverlayType type, int x, int y, int slotsPerRow, int totalSlots, MinecraftClient mc)
+	{
+		renderInventoryBackgroundNew(context, type, x, y, slotsPerRow, totalSlots, -1, mc);
+	}
+
+	@ApiStatus.Experimental
+	public static void renderInventoryBackgroundNew(DrawContext context, InventoryOverlayType type, int x, int y, int slotsPerRow, int totalSlots, int color, MinecraftClient mc)
+	{
+		if (type == InventoryOverlayType.FURNACE)
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_FURNACE);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y     ,   0,   0,   4,  64, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  4, y     ,  84,   0,  92,   4, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y + 64,   0, 162,  92,   4, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 92, y +  4, 172, 102,   4,  64, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  4, y +  4,  52,  13,  88,  60, color); // middle
+		}
+		else if (type == InventoryOverlayType.BREWING_STAND)
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_BREWING_STAND);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y     ,   0,   0,   4,  68, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +   4, y     ,  63,   0, 113,   4, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y + 68,   0, 162, 113,   4, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 113, y +  4, 172,  98,   4,  68, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +   4, y +  4,  13,  13, 109,  64, color); // middle
+		}
+		else if (type == InventoryOverlayType.CRAFTER)
+		{
+			// We just hack in the Dispenser Texture, so it displays right.  Easy.
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_DISPENSER);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y     ,   0,   0,   7,  61, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y     , 115,   0,  61,   7, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y + 61,   0, 159,  61,   7, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 61, y +  7, 169, 105,   7,  61, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y +  7,  61,  16,  54,  54, color); // middle
+		}
+		else if (type == InventoryOverlayType.DISPENSER)
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_DISPENSER);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y     ,   0,   0,   7,  61, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y     , 115,   0,  61,   7, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y + 61,   0, 159,  61,   7, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 61, y +  7, 169, 105,   7,  61, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y +  7,  61,  16,  54,  54, color); // middle
+		}
+		else if (type == InventoryOverlayType.HOPPER)
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_HOPPER);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y     ,   0,   0,   7,  25, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +   7, y     ,  79,   0,  97,   7, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y + 25,   0, 126,  97,   7, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  97, y +  7, 169, 108,   7,  25, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +   7, y +  7,  43,  19,  90,  18, color); // middle
+		}
+		// Most likely a Villager, or possibly a Llama
+		else if (type == InventoryOverlayType.VILLAGER)
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_DOUBLE_CHEST);
+			if (gpuTextureView == null) return;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y     ,   0,   0,   7,  79, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y     , 133,   0,  43,   7, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x     , y + 79,   0, 215,  43,   7, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 43, y +  7, 169, 143,   7,  79, color); // right (bottom)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +  7, y +  7,   7,  17,  36,  72, color); // 2x4 slots
+		}
+		else if (type == InventoryOverlayType.FIXED_27)
+		{
+			renderInventoryBackground27(x, y, color, mc, context);
+		}
+		else if (type == InventoryOverlayType.FIXED_54)
+		{
+			renderInventoryBackground54(x, y, color, mc, context);
+		}
+		else
+		{
+			GpuTextureView gpuTextureView = RenderUtils.bindGpuTextureView(TEXTURE_DOUBLE_CHEST);
+			if (gpuTextureView == null) return;
+
+			// Draw the slot backgrounds according to how many slots there actually are
+			int rows = (int) (Math.ceil((double) totalSlots / (double) slotsPerRow));
+			int bgw = Math.min(totalSlots, slotsPerRow) * 18 + 7;
+			int bgh = rows * 18 + 7;
+
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y      ,         0,         0,   7, bgh, color); // left (top)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x +   7, y      , 176 - bgw,         0, bgw,   7, color); // top (right)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x      , y + bgh,         0,       215, bgw,   7, color); // bottom (left)
+			RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + bgw, y +   7,       169, 222 - bgh,   7, bgh, color); // right (bottom)
+
+			for (int row = 0; row < rows; row++)
+			{
+				int rowLen = MathHelper.clamp(totalSlots - (row * slotsPerRow), 1, slotsPerRow);
+				RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + 7, y + row * 18 + 7, 7, 17, rowLen * 18, 18, color);
+
+				// Render the background for the last non-existing slots on the last row,
+				// in two strips of the background texture from the double chest texture's top part.
+				if (rows > 1 && rowLen < slotsPerRow)
+				{
+					RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + rowLen * 18 + 7, y + row * 18 +  7, 7, 3, (slotsPerRow - rowLen) * 18, 9, color);
+					RenderUtils.drawTexturedRectBatched(context, gpuTextureView, x + rowLen * 18 + 7, y + row * 18 + 16, 7, 3, (slotsPerRow - rowLen) * 18, 9, color);
+				}
+			}
+		}
+	}
+
     public static void renderInventoryBackground27(int x, int y, int color, MinecraftClient mc, DrawContext context)
     {
 //        VertexConsumer buffer = RenderUtils.bindGuiTexture(TEXTURE_SINGLE_CHEST, context);
@@ -318,13 +447,34 @@ public class InventoryOverlay
         {
             renderLlamaArmorBackgroundSlots(drawContext, inv, x, y);
         }
-        else if (type == InventoryRenderType.WOLF || type == InventoryRenderType.HAPPY_GHAST)
+        else if (type == InventoryRenderType.WOLF || type == InventoryRenderType.HAPPY_GHAST || type == InventoryRenderType.COPPER_GOLEM)
         {
             renderWolfArmorBackgroundSlots(drawContext, inv, x, y);
         }
     }
 
-    public static void renderBrewerBackgroundSlots(DrawContext drawContext, Inventory inv, int x, int y)
+	@ApiStatus.Experimental
+	public static void renderInventoryBackgroundSlotsNew(DrawContext drawContext, InventoryOverlayType type, Inventory inv, int x, int y)
+	{
+		if (type == InventoryOverlayType.BREWING_STAND)
+		{
+			renderBrewerBackgroundSlots(drawContext, inv, x, y);
+		}
+		else if (type == InventoryOverlayType.HORSE)
+		{
+			renderHorseArmorBackgroundSlots(drawContext, inv, x, y);
+		}
+		else if (type == InventoryOverlayType.LLAMA)
+		{
+			renderLlamaArmorBackgroundSlots(drawContext, inv, x, y);
+		}
+		else if (type == InventoryOverlayType.WOLF || type == InventoryOverlayType.HAPPY_GHAST || type == InventoryOverlayType.COPPER_GOLEM)
+		{
+			renderWolfArmorBackgroundSlots(drawContext, inv, x, y);
+		}
+	}
+
+	public static void renderBrewerBackgroundSlots(DrawContext drawContext, Inventory inv, int x, int y)
     {
         renderBrewerBackgroundSlots(drawContext, inv, x, y, 0.9f, 0, 0);
     }
@@ -499,6 +649,21 @@ public class InventoryOverlay
         {
             return InventoryRenderType.HOPPER;
         }
+        else if (inv instanceof ChiseledBookshelfBlockEntity)
+        {
+            return InventoryRenderType.BOOKSHELF;
+        }
+        // todo 1.21.10+
+//        else if (inv instanceof ShelfBlockEntity)
+//        {
+//            return InventoryRenderType.WALL_SHELF;
+//        }
+		else if (inv instanceof SimpleInventory sc)
+        {
+	        return (sc.size() == 54) ? InventoryRenderType.FIXED_54 :
+	               (sc.size() == 27) ? InventoryRenderType.FIXED_27 :
+	               InventoryRenderType.GENERIC;
+        }
         else if (inv instanceof PlayerInventory)
         {
             return InventoryRenderType.PLAYER;
@@ -513,6 +678,11 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.WOLF;
             }
+            // todo 1.21.10+
+//			else if (inventory.malilib$getEntityOwner() instanceof CopperGolemEntity)
+//			{
+//				return InventoryRenderType.COPPER_GOLEM;
+//			}
             else if (inventory.malilib$getEntityOwner() instanceof AbstractHorseEntity)
             {
                 return InventoryRenderType.HORSE;
@@ -521,12 +691,116 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.VILLAGER;
             }
+            else if (inventory.malilib$getEntityOwner() instanceof PillagerEntity)
+            {
+                return InventoryRenderType.VILLAGER;
+            }
         }
 
         return InventoryRenderType.GENERIC;
     }
 
-    public static InventoryRenderType getInventoryType(ItemStack stack)
+	@ApiStatus.Experimental
+	public static InventoryOverlayType getInventoryTypeNew(@Nullable Inventory inv)
+	{
+		if (inv == null)
+		{
+			return InventoryOverlayType.GENERIC;
+		}
+
+		if (inv instanceof ShulkerBoxBlockEntity)
+		{
+			return InventoryOverlayType.FIXED_27;
+		}
+		else if (inv instanceof DoubleInventory)
+		{
+			return InventoryOverlayType.FIXED_54;
+		}
+		else if (inv instanceof AbstractChestBoatEntity)
+		{
+			return InventoryOverlayType.FIXED_27;
+		}
+		else if (inv instanceof ChestMinecartEntity)
+		{
+			return InventoryOverlayType.FIXED_27;
+		}
+		else if (inv instanceof AbstractFurnaceBlockEntity)
+		{
+			return InventoryOverlayType.FURNACE;
+		}
+		else if (inv instanceof BrewingStandBlockEntity)
+		{
+			return InventoryOverlayType.BREWING_STAND;
+		}
+		else if (inv instanceof CrafterBlockEntity)
+		{
+			return InventoryOverlayType.CRAFTER;
+		}
+		else if (inv instanceof DispenserBlockEntity)
+		{
+			// this includes the Dropper as a subclass
+			return InventoryOverlayType.DISPENSER;
+		}
+		else if (inv instanceof HopperBlockEntity)
+		{
+			return InventoryOverlayType.HOPPER;
+		}
+		else if (inv instanceof HopperMinecartEntity)
+		{
+			return InventoryOverlayType.HOPPER;
+		}
+		else if (inv instanceof ChiseledBookshelfBlockEntity)
+		{
+			return InventoryOverlayType.BOOKSHELF;
+		}
+        // todo 1.21.10+
+//		else if (inv instanceof ShelfBlockEntity)
+//		{
+//			return InventoryOverlayType.WALL_SHELF;
+//		}
+		else if (inv instanceof SimpleInventory sc)
+		{
+			return (sc.size() == 54) ? InventoryOverlayType.FIXED_54 :
+			       (sc.size() == 27) ? InventoryOverlayType.FIXED_27 :
+			       InventoryOverlayType.GENERIC;
+		}
+		else if (inv instanceof PlayerInventory)
+		{
+			return InventoryOverlayType.PLAYER;
+		}
+		else if (inv instanceof IEntityOwnedInventory inventory)
+		{
+			if (inventory.malilib$getEntityOwner() instanceof LlamaEntity)
+			{
+				return InventoryOverlayType.LLAMA;
+			}
+			else if (inventory.malilib$getEntityOwner() instanceof WolfEntity)
+			{
+				return InventoryOverlayType.WOLF;
+			}
+            // todo 1.21.10+
+//			else if (inventory.malilib$getEntityOwner() instanceof CopperGolemEntity)
+//			{
+//				return InventoryOverlayType.COPPER_GOLEM;
+//			}
+			else if (inventory.malilib$getEntityOwner() instanceof AbstractHorseEntity)
+			{
+				return InventoryOverlayType.HORSE;
+			}
+			else if (inventory.malilib$getEntityOwner() instanceof PiglinEntity)
+			{
+				return InventoryOverlayType.VILLAGER;
+			}
+            else if (inventory.malilib$getEntityOwner() instanceof PillagerEntity)
+            {
+                return InventoryOverlayType.VILLAGER;
+            }
+		}
+
+		return InventoryOverlayType.GENERIC;
+	}
+
+	public static InventoryRenderType getInventoryType(ItemStack stack)
     {
         Item item = stack.getItem();
         ContainerComponent container = stack.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
@@ -543,6 +817,10 @@ public class InventoryOverlay
                 if (size >= 0 && size <= 27)
                 {
                     return InventoryRenderType.FIXED_27;
+                }
+                else if (size == 36)
+                {
+	                return InventoryRenderType.PLAYER;
                 }
                 else if (size > 27 && size <= 54)
                 {
@@ -581,6 +859,11 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.BOOKSHELF;
             }
+            // todo 1.21.10+
+//            else if (block instanceof ShelfBlock)
+//            {
+//                return InventoryRenderType.WALL_SHELF;
+//            }
             else if (block instanceof EnderChestBlock)
             {
                 return InventoryRenderType.ENDER_CHEST;
@@ -594,7 +877,85 @@ public class InventoryOverlay
         return InventoryRenderType.GENERIC;
     }
 
-    /**
+	@ApiStatus.Experimental
+	public static InventoryOverlayType getInventoryTypeNew(ItemStack stack)
+	{
+		Item item = stack.getItem();
+		ContainerComponent container = stack.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
+
+		if (item instanceof BlockItem)
+		{
+			Block block = ((BlockItem) item).getBlock();
+
+			if (block instanceof ShulkerBoxBlock || block instanceof ChestBlock || block instanceof BarrelBlock)
+			{
+				final int size = ((IMixinContainerComponent) (Object) container).malilib_getStacks().size();
+
+				// For "Double Inventory" Barrels, etc.
+				if (size >= 0 && size <= 27)
+				{
+					return InventoryOverlayType.FIXED_27;
+				}
+				else if (size == 36)
+				{
+					return InventoryOverlayType.PLAYER;
+				}
+				else if (size > 27 && size <= 54)
+				{
+					return InventoryOverlayType.FIXED_54;
+				}
+				else if (size > 54 && size < 256)
+				{
+					return InventoryOverlayType.GENERIC;
+				}
+			}
+			else if (block instanceof AbstractFurnaceBlock)
+			{
+				return InventoryOverlayType.FURNACE;
+			}
+			else if (block instanceof DispenserBlock) // this includes the Dropper as a sub class
+			{
+				return InventoryOverlayType.DISPENSER;
+			}
+			else if (block instanceof HopperBlock)
+			{
+				return InventoryOverlayType.HOPPER;
+			}
+			else if (block instanceof BrewingStandBlock)
+			{
+				return InventoryOverlayType.BREWING_STAND;
+			}
+			else if (block instanceof CrafterBlock)
+			{
+				return InventoryOverlayType.CRAFTER;
+			}
+			else if (block instanceof DecoratedPotBlock || block instanceof JukeboxBlock || block instanceof LecternBlock)
+			{
+				return InventoryOverlayType.SINGLE_ITEM;
+			}
+			else if (block instanceof ChiseledBookshelfBlock)
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
+            // todo 1.21.10+
+//			else if (block instanceof ShelfBlock)
+//			{
+//				return InventoryOverlayType.WALL_SHELF;
+//			}
+			else if (block instanceof EnderChestBlock)
+			{
+				return InventoryOverlayType.ENDER_CHEST;
+			}
+		}
+		else if (item instanceof BundleItem)
+		{
+			return InventoryOverlayType.BUNDLE;
+		}
+
+		return InventoryOverlayType.GENERIC;
+	}
+
+	/**
      * Attempts to get the Inventory Type based on raw NBT tags.
      * @param nbt
      * @return
@@ -617,6 +978,23 @@ public class InventoryOverlay
                     if (list.size() > 27)
                     {
                         return InventoryRenderType.FIXED_54;
+                    }
+                    else
+                    {
+	                    int highSlot = -1;
+	                    for (int i = 0; i < list.size(); i++)
+	                    {
+		                    NbtCompound tag = list.getCompoundOrEmpty(i);
+		                    int entry = tag.getByte(NbtKeys.SLOT, (byte) 0) & 0xFF;
+		                    if (entry >  highSlot)
+		                    {
+			                    highSlot = entry;
+		                    }
+	                    }
+	                    if (highSlot > 27)
+	                    {
+		                    return InventoryRenderType.FIXED_54;
+	                    }
                     }
                 }
 
@@ -655,6 +1033,11 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.BOOKSHELF;
             }
+            // todo 1.21.10+
+//            else if (blockType.equals(BlockEntityType.SHELF))
+//            {
+//                return InventoryRenderType.WALL_SHELF;
+//            }
             else if (blockType.equals(BlockEntityType.ENDER_CHEST))
             {
                 return InventoryRenderType.ENDER_CHEST;
@@ -675,6 +1058,7 @@ public class InventoryOverlay
                 entityType.equals(EntityType.MANGROVE_CHEST_BOAT) ||
                 entityType.equals(EntityType.OAK_CHEST_BOAT) ||
                 entityType.equals(EntityType.PALE_OAK_CHEST_BOAT) ||
+//                entityType.equals(EntityType.POPLAR_CHEST_BOAT) ||
                 entityType.equals(EntityType.SPRUCE_CHEST_BOAT))
             {
                 return InventoryRenderType.FIXED_27;
@@ -688,15 +1072,21 @@ public class InventoryOverlay
                      entityType.equals(EntityType.MULE) ||
                      entityType.equals(EntityType.CAMEL) ||
                      entityType.equals(EntityType.SKELETON_HORSE) ||
+//                     entityType.equals(EntityType.CAMEL_HUSK) ||
                      entityType.equals(EntityType.ZOMBIE_HORSE))
             {
                 return InventoryRenderType.HORSE;
             }
             else if (entityType.equals(EntityType.LLAMA) ||
-                entityType.equals(EntityType.TRADER_LLAMA))
+                     entityType.equals(EntityType.TRADER_LLAMA))
             {
                 return InventoryRenderType.LLAMA;
             }
+//            else if (entityType.equals(EntityType.NAUTILUS) ||
+//                     entityType.equals(EntityType.ZOMBIE_NAUTILUS))
+//            {
+//                return InventoryRenderType.NAUTILUS;
+//            }
             else if (entityType.equals(EntityType.WOLF))
             {
                 return InventoryRenderType.WOLF;
@@ -705,6 +1095,11 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.HAPPY_GHAST;
             }
+            // todo 1.21.10+
+//			else if (entityType.equals(EntityType.COPPER_GOLEM))
+//			{
+//				return InventoryRenderType.COPPER_GOLEM;
+//			}
             else if (entityType.equals(EntityType.VILLAGER) ||
                      entityType.equals(EntityType.ALLAY) ||
                      entityType.equals(EntityType.PILLAGER) ||
@@ -731,6 +1126,178 @@ public class InventoryOverlay
         return InventoryRenderType.GENERIC;
     }
 
+	/**
+	 * Attempts to get the Inventory Type based on raw NBT tags.
+	 * @param data
+	 * @return
+	 */
+	@ApiStatus.Experimental
+	public static InventoryOverlayType getInventoryTypeNew(@Nonnull CompoundData data)
+	{
+		BlockEntityType<?> blockType = DataBlockUtils.getBlockEntityType(data);
+
+		if (blockType != null)
+		{
+			if (blockType.equals(BlockEntityType.SHULKER_BOX) ||
+				blockType.equals(BlockEntityType.BARREL) ||
+				blockType.equals(BlockEntityType.CHEST) ||
+				blockType.equals(BlockEntityType.TRAPPED_CHEST))
+			{
+				if (data.contains(NbtKeys.ITEMS, Constants.NBT.TAG_LIST))
+				{
+					ListData list = data.getList(NbtKeys.ITEMS);
+
+					if (list.size() > 27)
+					{
+						return InventoryOverlayType.FIXED_54;
+					}
+					else
+					{
+						int highSlot = -1;
+						for (int i = 0; i < list.size(); i++)
+						{
+							CompoundData tag = list.getCompoundAt(i);
+							int entry = tag.getByteOrDefault(NbtKeys.SLOT, (byte) 0) & 0xFF;
+							if (entry >  highSlot)
+							{
+								highSlot = entry;
+							}
+						}
+						if (highSlot > 27)
+						{
+							return InventoryOverlayType.FIXED_54;
+						}
+					}
+				}
+
+				return InventoryOverlayType.FIXED_27;
+			}
+			else if (blockType.equals(BlockEntityType.FURNACE) ||
+					blockType.equals(BlockEntityType.BLAST_FURNACE) ||
+					blockType.equals(BlockEntityType.SMOKER))
+			{
+				return InventoryOverlayType.FURNACE;
+			}
+			else if (blockType.equals(BlockEntityType.DISPENSER) ||
+					blockType.equals(BlockEntityType.DROPPER))
+			{
+				return InventoryOverlayType.DISPENSER;
+			}
+			else if (blockType.equals(BlockEntityType.HOPPER))
+			{
+				return InventoryOverlayType.HOPPER;
+			}
+			else if (blockType.equals(BlockEntityType.BREWING_STAND))
+			{
+				return InventoryOverlayType.BREWING_STAND;
+			}
+			else if (blockType.equals(BlockEntityType.CRAFTER))
+			{
+				return InventoryOverlayType.CRAFTER;
+			}
+			else if (blockType.equals(BlockEntityType.DECORATED_POT) ||
+					blockType.equals(BlockEntityType.JUKEBOX) ||
+					blockType.equals(BlockEntityType.LECTERN))
+			{
+				return InventoryOverlayType.SINGLE_ITEM;
+			}
+			else if (blockType.equals(BlockEntityType.CHISELED_BOOKSHELF))
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
+            // todo 1.21.10+
+//			else if (blockType.equals(BlockEntityType.SHELF))
+//			{
+//				return InventoryOverlayType.WALL_SHELF;
+//			}
+			else if (blockType.equals(BlockEntityType.ENDER_CHEST))
+			{
+				return InventoryOverlayType.ENDER_CHEST;
+			}
+		}
+
+		EntityType<?> entityType = DataEntityUtils.getEntityType(data);
+
+		if (entityType != null)
+		{
+			if (entityType.equals(EntityType.CHEST_MINECART) ||
+				entityType.equals(EntityType.ACACIA_CHEST_BOAT) ||
+				entityType.equals(EntityType.BAMBOO_CHEST_RAFT) ||
+				entityType.equals(EntityType.BIRCH_CHEST_BOAT) ||
+				entityType.equals(EntityType.CHERRY_CHEST_BOAT) ||
+				entityType.equals(EntityType.DARK_OAK_CHEST_BOAT) ||
+				entityType.equals(EntityType.JUNGLE_CHEST_BOAT) ||
+				entityType.equals(EntityType.MANGROVE_CHEST_BOAT) ||
+				entityType.equals(EntityType.OAK_CHEST_BOAT) ||
+				entityType.equals(EntityType.PALE_OAK_CHEST_BOAT) ||
+//				entityType.equals(EntityTypes.POPLAR_CHEST_BOAT) ||
+				entityType.equals(EntityType.SPRUCE_CHEST_BOAT))
+			{
+				return InventoryOverlayType.FIXED_27;
+			}
+			else if (entityType.equals(EntityType.HOPPER_MINECART))
+			{
+				return InventoryOverlayType.HOPPER;
+			}
+			else if (entityType.equals(EntityType.HORSE) ||
+					entityType.equals(EntityType.DONKEY) ||
+					entityType.equals(EntityType.MULE) ||
+					entityType.equals(EntityType.CAMEL) ||
+					entityType.equals(EntityType.SKELETON_HORSE) ||
+//					entityType.equals(EntityType.CAMEL_HUSK) ||
+					entityType.equals(EntityType.ZOMBIE_HORSE))
+			{
+				return InventoryOverlayType.HORSE;
+			}
+			else if (entityType.equals(EntityType.LLAMA) ||
+					entityType.equals(EntityType.TRADER_LLAMA))
+			{
+				return InventoryOverlayType.LLAMA;
+			}
+//			else if (entityType.equals(EntityType.NAUTILUS) ||
+//					entityType.equals(EntityType.ZOMBIE_NAUTILUS))
+//			{
+//				return InventoryOverlayType.NAUTILUS;
+//			}
+			else if (entityType.equals(EntityType.WOLF))
+			{
+				return InventoryOverlayType.WOLF;
+			}
+			else if (entityType.equals(EntityType.HAPPY_GHAST))
+			{
+				return InventoryOverlayType.HAPPY_GHAST;
+			}
+            // todo 1.21.10+
+//			else if (entityType.equals(EntityType.COPPER_GOLEM))
+//			{
+//				return InventoryOverlayType.COPPER_GOLEM;
+//			}
+			else if (entityType.equals(EntityType.VILLAGER) ||
+					entityType.equals(EntityType.ALLAY) ||
+					entityType.equals(EntityType.PILLAGER) ||
+					entityType.equals(EntityType.PIGLIN) ||
+					entityType.equals(EntityType.WANDERING_TRADER) ||
+					entityType.equals(EntityType.ZOMBIE_VILLAGER))
+			{
+				return InventoryOverlayType.VILLAGER;
+			}
+			else if (entityType.equals(EntityType.PLAYER))
+			{
+				return InventoryOverlayType.PLAYER;
+			}
+			else if (entityType.equals(EntityType.ARMOR_STAND))
+			{
+				return InventoryOverlayType.ARMOR_STAND;
+			}
+			else if (data.containsLenient(NbtKeys.ATTRIB) || data.containsLenient(NbtKeys.EFFECTS) || data.containsLenient(NbtKeys.FALL_FLYING))
+			{
+				return InventoryOverlayType.LIVING_ENTITY;
+			}
+		}
+
+		return InventoryOverlayType.GENERIC;
+	}
+
     /**
      * Two-Way match to try to get the Best Inventory Type based on the INV Object, or NBT Tags.
      * @param inv
@@ -743,7 +1310,8 @@ public class InventoryOverlay
         InventoryRenderType n = getInventoryType(nbt);
 
         // Don't use the NBT value if the INV result is FIXED_54.
-        if (i != n && i == InventoryRenderType.GENERIC)
+	    if (i != n && (i == InventoryRenderType.GENERIC || i == InventoryRenderType.FIXED_27) &&
+		    nbt.contains("id"))
         {
             return n;
         }
@@ -777,7 +1345,56 @@ public class InventoryOverlay
         return i;
     }
 
-    /**
+	/**
+	 * Two-Way match to try to get the Best Inventory Type based on the INV Object, or NBT Tags.
+	 * @param inv
+	 * @param data
+	 * @return
+	 */
+	@ApiStatus.Experimental
+	public static InventoryOverlayType getBestInventoryTypeNew(@Nonnull Inventory inv, @Nonnull CompoundData data)
+	{
+		InventoryOverlayType i = getInventoryTypeNew(inv);
+		InventoryOverlayType n = getInventoryTypeNew(data);
+
+		// Don't use the NBT value if the INV result is FIXED_54.
+		if (i != n && (i == InventoryOverlayType.GENERIC || i == InventoryOverlayType.FIXED_27) &&
+			data.contains("id", Constants.NBT.TAG_STRING))
+		{
+			return n;
+		}
+
+		return i;
+	}
+
+	/**
+	 * Three-Way match to try to get the Best Inventory Type based on the INV Object, NBT tags, or an Overlay Context.
+	 * @param inv
+	 * @param data
+	 * @param ctx
+	 * @return
+	 */
+	@ApiStatus.Experimental
+	public static InventoryOverlayType getBestInventoryTypeNew(@Nullable Inventory inv, @Nonnull CompoundData data, InventoryOverlayContext ctx)
+	{
+		InventoryOverlayType i = getInventoryTypeNew(inv);
+		InventoryOverlayType n = getInventoryTypeNew(data);
+
+		// Don't use the NBT value if the INV result is FIXED_54.
+		if (i != n && i == InventoryOverlayType.GENERIC)
+		{
+			if (n != ctx.type() && ctx.type() != InventoryOverlayType.GENERIC)
+			{
+				return ctx.type();
+			}
+
+			return n;
+		}
+
+		return i;
+	}
+
+	/**
      * Returns the instance of the shared/temporary properties instance,
      * with the values set for the type of inventory provided.
      * Don't hold on to the instance, as the values will mutate when this
@@ -831,7 +1448,9 @@ public class InventoryOverlay
             INV_PROPS_TEMP.width = 68;
             INV_PROPS_TEMP.height = 68;
         }
-        else if (type == InventoryRenderType.HORSE || type == InventoryRenderType.LLAMA || type == InventoryRenderType.WOLF)
+        else if (type == InventoryRenderType.HORSE || type == InventoryRenderType.LLAMA ||
+                 type == InventoryRenderType.WOLF || type == InventoryRenderType.COPPER_GOLEM ||
+                 type == InventoryRenderType.HAPPY_GHAST || type == InventoryRenderType.NAUTILUS)
         {
             INV_PROPS_TEMP.slotsPerRow = Math.max(1, totalSlots / 3);
             INV_PROPS_TEMP.slotOffsetX = 8;
@@ -872,6 +1491,15 @@ public class InventoryOverlay
             INV_PROPS_TEMP.height = 50;
             INV_PROPS_TEMP.totalSlots = 6;
         }
+        else if (type == InventoryRenderType.WALL_SHELF)
+        {
+            INV_PROPS_TEMP.slotsPerRow = 3;
+            INV_PROPS_TEMP.slotOffsetX = 8;
+            INV_PROPS_TEMP.slotOffsetY = 8;
+            INV_PROPS_TEMP.width = 68;
+            INV_PROPS_TEMP.height = 50;
+            INV_PROPS_TEMP.totalSlots = 3;
+        }
         else if (type == InventoryRenderType.BUNDLE)
         {
             INV_PROPS_TEMP.slotsPerRow = slotsPerARow != 9 ? MathUtils.clamp(slotsPerARow, 6, 9) : 9;
@@ -904,10 +1532,145 @@ public class InventoryOverlay
         return INV_PROPS_TEMP;
     }
 
-    public static void renderInventoryStacks(DrawContext drawContext, InventoryRenderType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc)
-    {
-        renderInventoryStacks(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, 0, 0);
-    }
+	/**
+	 * Returns the instance of the shared/temporary properties instance,
+	 * with the values set for the type of inventory provided.
+	 * Don't hold on to the instance, as the values will mutate when this
+	 * method is called again!
+	 * @param type ()
+	 * @param totalSlots ()
+	 * @return ()
+	 */
+	@ApiStatus.Experimental
+	public static InventoryProperties getInventoryPropsTempNew(InventoryOverlayType type, int totalSlots)
+	{
+		// Default slotsPerARow is only used for Bundles
+		return getInventoryPropsTempNew(type, totalSlots, 9);
+	}
+
+	/**
+	 * Returns the instance of the shared/temporary properties instance,
+	 * with the values set for the type of inventory provided.
+	 * Don't hold on to the instance, as the values will mutate when this
+	 * method is called again!
+	 * @param type ()
+	 * @param totalSlots ()
+	 * @param slotsPerARow ()
+	 * @return
+	 */
+	@ApiStatus.Experimental
+	public static InventoryProperties getInventoryPropsTempNew(InventoryOverlayType type, int totalSlots, int slotsPerARow)
+	{
+		INV_PROPS_TEMP.totalSlots = totalSlots;
+
+		if (type == InventoryOverlayType.FURNACE)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 1;
+			INV_PROPS_TEMP.slotOffsetX = 0;
+			INV_PROPS_TEMP.slotOffsetY = 0;
+			INV_PROPS_TEMP.width = 96;
+			INV_PROPS_TEMP.height = 68;
+		}
+		else if (type == InventoryOverlayType.BREWING_STAND)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 9;
+			INV_PROPS_TEMP.slotOffsetX = 0;
+			INV_PROPS_TEMP.slotOffsetY = 0;
+			//INV_PROPS_TEMP.width = 127;
+			INV_PROPS_TEMP.width = 109;
+			INV_PROPS_TEMP.height = 72;
+		}
+		else if (type == InventoryOverlayType.CRAFTER || type == InventoryOverlayType.DISPENSER)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 3;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 68;
+			INV_PROPS_TEMP.height = 68;
+		}
+		else if (type == InventoryOverlayType.HORSE || type == InventoryOverlayType.LLAMA ||
+				 type == InventoryOverlayType.WOLF || type == InventoryOverlayType.COPPER_GOLEM ||
+                 type == InventoryOverlayType.NAUTILUS || type == InventoryOverlayType.HAPPY_GHAST)
+		{
+			INV_PROPS_TEMP.slotsPerRow = Math.max(1, totalSlots / 3);
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = totalSlots * 18 / 3 + 14;
+			INV_PROPS_TEMP.height = 68;
+		}
+		else if (type == InventoryOverlayType.HOPPER)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 5;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 105;
+			INV_PROPS_TEMP.height = 32;
+		}
+		else if (type == InventoryOverlayType.VILLAGER)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 2;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 50;
+			INV_PROPS_TEMP.height = 86;
+		}
+		else if (type == InventoryOverlayType.SINGLE_ITEM)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 1;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 32;
+			INV_PROPS_TEMP.height = 32;
+		}
+		else if (type == InventoryOverlayType.BOOKSHELF)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 3;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 68;
+			INV_PROPS_TEMP.height = 50;
+			INV_PROPS_TEMP.totalSlots = 6;
+		}
+		else if (type == InventoryOverlayType.WALL_SHELF)
+		{
+			INV_PROPS_TEMP.slotsPerRow = 3;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			INV_PROPS_TEMP.width = 68;
+			INV_PROPS_TEMP.height = 50;
+			INV_PROPS_TEMP.totalSlots = 3;
+		}
+		else if (type == InventoryOverlayType.BUNDLE)
+		{
+			INV_PROPS_TEMP.slotsPerRow = slotsPerARow != 9 ? MathUtils.clamp(slotsPerARow, 6, 9) : 9;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			int rows = (int) (Math.ceil((double) totalSlots / (double) INV_PROPS_TEMP.slotsPerRow));
+			INV_PROPS_TEMP.width = Math.min(INV_PROPS_TEMP.slotsPerRow, totalSlots) * 18 + 14;
+			INV_PROPS_TEMP.height = rows * 18 + 14;
+			INV_PROPS_TEMP.totalSlots = rows * INV_PROPS_TEMP.slotsPerRow;
+		}
+		else
+		{
+			if (type == InventoryOverlayType.FIXED_27 || type == InventoryOverlayType.PLAYER || type == InventoryOverlayType.ENDER_CHEST)
+			{
+				totalSlots = 27;
+			}
+			else if (type == InventoryOverlayType.FIXED_54)
+			{
+				totalSlots = 54;
+			}
+
+			INV_PROPS_TEMP.slotsPerRow = 9;
+			INV_PROPS_TEMP.slotOffsetX = 8;
+			INV_PROPS_TEMP.slotOffsetY = 8;
+			int rows = (int) (Math.ceil((double) totalSlots / (double) INV_PROPS_TEMP.slotsPerRow));
+			INV_PROPS_TEMP.width = Math.min(INV_PROPS_TEMP.slotsPerRow, totalSlots) * 18 + 14;
+			INV_PROPS_TEMP.height = rows * 18 + 14;
+		}
+
+		return INV_PROPS_TEMP;
+	}
 
     /**
      * Supports lockable Crafter Slots
@@ -918,21 +1681,43 @@ public class InventoryOverlay
      * @param slotsPerRow
      * @param startSlot
      * @param maxSlots
-     * @param disabledSlots (Locked Crafter Slots as a numbered Set)
      * @param mc
      * @param drawContext
      */
-    public static void renderInventoryStacks(DrawContext drawContext, InventoryRenderType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc)
-    {
-        renderInventoryStacks(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, mc, 0, 0);
-    }
-
     public static void renderInventoryStacks(DrawContext drawContext, InventoryRenderType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
     {
         renderInventoryStacks(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, mouseX, mouseY);
     }
 
-    /**
+	/**
+	 * Supports lockable Crafter Slots
+	 * @param type
+	 * @param inv
+	 * @param startX
+	 * @param startY
+	 * @param slotsPerRow
+	 * @param startSlot
+	 * @param maxSlots
+	 * @param mc
+	 * @param drawContext
+	 */
+	@ApiStatus.Experimental
+	public static void renderInventoryStacksNew(DrawContext drawContext, InventoryOverlayType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		renderInventoryStacksNew(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, mouseX, mouseY);
+	}
+
+    public static void renderInventoryStacks(DrawContext drawContext, InventoryRenderType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc)
+    {
+        renderInventoryStacks(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, 0, 0);
+    }
+
+    public static void renderInventoryStacks(DrawContext drawContext, InventoryRenderType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc)
+    {
+        renderInventoryStacks(drawContext, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, mc, 0, 0);
+    }
+
+	/**
      * Render the Inventory Stacks.  Now Supports Lockable Crafter Slots.
      *
      * @param type
@@ -972,51 +1757,115 @@ public class InventoryOverlay
         }
         else
         {
-            final int slots = inv.size();
-            int x = startX;
-            int y = startY;
-
             if (maxSlots < 0)
             {
-                maxSlots = slots;
+                maxSlots = inv.size();
             }
 
 //            LOGGER.debug("renderInventoryStacks: slotsPerRow [{}], startSlot [{}], maxSlots [{}]", slotsPerRow, startSlot, maxSlots);
 
-            for (int slot = startSlot, i = 0; slot < slots && i < maxSlots; )
-            {
-                for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
-                {
-                    ItemStack stack = inv.getStack(slot).copy();
-
-                    if (disabledSlots.contains(slot))
-                    {
-                        // Requires -1 offset, because locked texture is 18 x 18.
-                        renderLockedSlotAt(drawContext, x - 1, y - 1, 1, mouseX, mouseY);
-                    }
-                    else if (!stack.isEmpty())
-                    {
-//                        LOGGER.debug("renderInventoryStacks: slot[{}/{}]: [{}]", slot, slots, stack.toString());
-                        renderStackAt(drawContext, stack, x, y, 1, mc, mouseX, mouseY);
-                    }
-
-                    x += 18;
-                }
-
-                x = startX;
-                y += 18;
-            }
+            renderItemStacks(drawContext, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, mc, mouseX, mouseY);
         }
 
-        if (hoveredStack != null)
-        {
-            var stack = hoveredStack.copy();
-            hoveredStack = null;
-            // Some mixin / side effects can happen here
-            //drawContext.drawItemTooltip(mc.textRenderer, stack, (int) mouseX, (int) mouseY);
-            renderStackToolTipStyled(drawContext, (int) mouseX, (int) mouseY, stack, mc);
-        }
+        renderHoveredStack(drawContext, mc, mouseX, mouseY);
     }
+
+	/**
+	 * Render the Inventory Stacks.  Now Supports Lockable Crafter Slots.
+	 *
+	 * @param type
+	 * @param inv
+	 * @param startX
+	 * @param startY
+	 * @param slotsPerRow
+	 * @param startSlot
+	 * @param maxSlots
+	 * @param disabledSlots  (Locked Crafter Slots as a numbered Set)
+	 * @param mc
+	 * @param drawContext
+	 * @param mouseX
+	 * @param mouseY
+	 */
+	@ApiStatus.Experimental
+	public static void renderInventoryStacksNew(DrawContext drawContext, InventoryOverlayType type, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		if (inv == null)
+		{
+			// Only so this doesn't crash if inv was set to null
+			inv = new SimpleInventory(maxSlots > 0 ? maxSlots : INV_PROPS_TEMP.totalSlots);
+		}
+
+		if (type == InventoryOverlayType.FURNACE)
+		{
+			renderStackAt(drawContext, inv.getStack(0), startX + 8, startY + 8, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(1), startX + 8, startY + 44, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(2), startX + 68, startY + 26, 1, mc, mouseX, mouseY);
+		}
+		else if (type == InventoryOverlayType.BREWING_STAND)
+		{
+			renderStackAt(drawContext, inv.getStack(0), startX + 47, startY + 42, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(1), startX + 70, startY + 49, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(2), startX + 93, startY + 42, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(3), startX + 70, startY + 8, 1, mc, mouseX, mouseY);
+			renderStackAt(drawContext, inv.getStack(4), startX + 8, startY + 8, 1, mc, mouseX, mouseY);
+		}
+		else
+		{
+			if (maxSlots < 0)
+			{
+				maxSlots = inv.size();
+			}
+
+//            LOGGER.debug("renderInventoryStacks: slotsPerRow [{}], startSlot [{}], maxSlots [{}]", slotsPerRow, startSlot, maxSlots);
+
+			renderItemStacks(drawContext, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, mc, mouseX, mouseY);
+		}
+
+		renderHoveredStack(drawContext, mc, mouseX, mouseY);
+	}
+
+	public static void renderInventoryStacks(DrawContext ctx, InventoryOverlayType type, ImmutableList<InventoryOverlaySlot> slots, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		if (slots == null || slots.isEmpty())
+		{
+			// Only so this doesn't crash if inv was set to null
+			int totalSlots = maxSlots > 0 ? maxSlots : INV_PROPS_TEMP.totalSlots;
+			ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+			for (int i = 0; i < totalSlots; i++)
+			{
+				builder.add(InventoryOverlaySlot.EMPTY);
+			}
+
+			slots = builder.build();
+		}
+
+		if (type == InventoryOverlayType.FURNACE && slots.size() >= 3)
+		{
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 8, startY + 8, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 8, startY + 44, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 68, startY + 26, mc, mouseX, mouseY);
+		}
+		else if (type == InventoryOverlayType.BREWING_STAND && slots.size() >= 5)
+		{
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 47, startY + 42, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 70, startY + 49, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 93, startY + 42, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(3), startX + 70, startY +  8, mc, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(4), startX +  8, startY +  8, mc, mouseX, mouseY);
+		}
+		else
+		{
+			if (maxSlots < 0)
+			{
+				maxSlots = slots.size();
+			}
+
+			renderItemStacks(ctx, slots, startX, startY, slotsPerRow, startSlot, maxSlots, mc, mouseX, mouseY);
+		}
+
+		renderHoveredStack(ctx, mc, mouseX, mouseY);
+	}
 
     public static void renderEquipmentStacks(DrawContext drawContext, LivingEntity entity, int x, int y, MinecraftClient mc)
     {
@@ -1050,22 +1899,77 @@ public class InventoryOverlay
             renderStackAt(drawContext, stack.copy(), x + 28, y + 3 * 18 + 7 + 1, 1, mc, mouseX, mouseY);
         }
 
-        if (hoveredStack != null)
-        {
-            stack = hoveredStack.copy();
-            hoveredStack = null;
-            // Some mixin / side effects can happen here, so reset hoveredStack
-            //drawContext.drawItemTooltip(mc.textRenderer, stack, (int) mouseX, (int) mouseY);
-            renderStackToolTipStyled(drawContext, (int) mouseX, (int) mouseY, stack, mc);
-        }
+	    renderHoveredStack(drawContext, mc, mouseX, mouseY);
     }
 
-    public static void renderItemStacks(DrawContext drawContext, DefaultedList<ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc)
-    {
-        renderItemStacks(drawContext, items, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc);
-    }
+	public static void renderItemStacks(DrawContext drawContext, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		renderItemStacks(drawContext, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, mouseX, mouseY);
+	}
 
-    /**
+	/**
+	 * Renders a Container.  Now supports Lockable Crafter Slots.
+	 *
+	 * @param drawContext   ()
+	 * @param inv           ()
+	 * @param startX        ()
+	 * @param startY        ()
+	 * @param slotsPerRow   ()
+	 * @param startSlot     ()
+	 * @param maxSlots      ()
+	 * @param disabledSlots (Locked Crafter Slots as a numbered Set)
+	 */
+	public static void renderItemStacks(DrawContext drawContext, Inventory inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		final int slots = inv.size();
+		int x = startX;
+		int y = startY;
+
+		if (maxSlots < 0)
+		{
+			maxSlots = slots;
+		}
+
+//		if (MaLiLibReference.DEBUG_MODE)
+//		{
+//			MaLiLib.LOGGER.error("renderItemStacks(inv): maxSlots: [{}], inv.size(): [{}], disabledSlots: [{}]", maxSlots, inv.size(), disabledSlots.toString());
+//		}
+
+		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots; )
+		{
+			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
+			{
+				ItemStack stack = inv.getStack(slot).copy();
+
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(inv): SLOT[{}]: stack: [{}], hasDisabled: [{}]", slot, stack.toString(), disabledSlots.contains(slot));
+//				}
+
+				if (disabledSlots.contains(slot))
+				{
+					// Requires -1 offset, because locked texture is 18 x 18.
+					renderLockedSlotAt(drawContext, x - 1, y - 1, 1, mouseX, mouseY);
+				}
+				else if (!stack.isEmpty())
+				{
+					renderStackAt(drawContext, stack, x, y, 1, mc, mouseX, mouseY);
+				}
+
+				x += 18;
+			}
+
+			x = startX;
+			y += 18;
+		}
+	}
+
+	public static void renderItemStacks(DrawContext drawContext, DefaultedList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		renderItemStacks(drawContext, items, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mc, mouseX, mouseY);
+	}
+
+	/**
      * Renders an ItemList.  Now supports Lockable Crafter Slots.
      *
      * @param items
@@ -1075,10 +1979,9 @@ public class InventoryOverlay
      * @param startSlot
      * @param maxSlots
      * @param disabledSlots  (Locked Crafter Slots as a numbered Set)
-     * @param mc
      * @param drawContext
      */
-    public static void renderItemStacks(DrawContext drawContext, DefaultedList<ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc)
+    public static void renderItemStacks(DrawContext drawContext, DefaultedList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, MinecraftClient mc, double mouseX, double mouseY)
     {
         final int slots = items.size();
         int x = startX;
@@ -1089,20 +1992,30 @@ public class InventoryOverlay
             maxSlots = slots;
         }
 
-        for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
+//	    if (MaLiLibReference.DEBUG_MODE)
+//	    {
+//		    MaLiLib.LOGGER.error("renderItemStacks(items): maxSlots: [{}], items.size(): [{}], disabledSlots: [{}]", maxSlots, items.size(), disabledSlots.toString());
+//	    }
+
+	    for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
         {
             for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
             {
                 ItemStack stack = items.get(slot).copy();
 
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(items): SLOT[{}]: stack: [{}], hasDisabled: [{}]", slot, stack.toString(), disabledSlots.contains(slot));
+//				}
+
                 if (disabledSlots.contains(slot))
                 {
                     // Requires -1 offset, because locked texture is 18 x 18.
-                    renderLockedSlotAt(drawContext, x - 1, y - 1, 1, 0, 0);
+                    renderLockedSlotAt(drawContext, x - 1, y - 1, 1, mouseX, mouseY);
                 }
                 else if (!stack.isEmpty())
                 {
-                    renderStackAt(drawContext, stack, x, y, 1, mc);
+                    renderStackAt(drawContext, stack, x, y, 1, mc, mouseX, mouseY);
                 }
 
                 x += 18;
@@ -1113,14 +2026,123 @@ public class InventoryOverlay
         }
     }
 
-    public static void renderStackAt(DrawContext drawContext, ItemStack stack, float x, float y, float scale, MinecraftClient mc)
-    {
-        renderStackAt(drawContext, stack, x, y, scale, mc, 0, 0);
-    }
+	/**
+	 * Renders an InventoryOverlaySlot List.
+	 *
+	 * @param drawContext ()
+	 * @param items ()
+	 * @param startX ()
+	 * @param startY ()
+	 * @param slotsPerRow ()
+	 * @param startSlot ()
+	 * @param maxSlots ()
+	 */
+	public static void renderItemStacks(DrawContext drawContext, ImmutableList<InventoryOverlaySlot> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		final int slots = items.size();
+		int x = startX;
+		int y = startY;
+
+		if (maxSlots < 0)
+		{
+			maxSlots = slots;
+		}
+
+//		if (MaLiLibReference.DEBUG_MODE)
+//		{
+//			MaLiLib.LOGGER.error("renderItemStacks(): maxSlots: [{}], items.size(): [{}]", maxSlots, items.size());
+//		}
+
+		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
+		{
+			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
+			{
+				InventoryOverlaySlot entry = items.get(slot);
+
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(): Slot[{}]; entry: [{}]", slot, entry.toString());
+//				}
+
+				renderBatchedSlotAt(drawContext, entry, x, y, mc, mouseX, mouseY);
+				x += 18;
+			}
+
+			x = startX;
+			y += 18;
+		}
+	}
+
+	public static void renderBatchedSlotAt(DrawContext drawContext, InventoryOverlaySlot slot, int x, int y, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		float scale = 1.0f;
+
+		// Render behind the Item (Checks whether it's enabled)
+		slot.renderBackgroundHighlightAt(drawContext, x, y);
+
+		if (slot.locked())
+		{
+			slot.renderLockedSlotAt(drawContext, x - 1, y - 1);
+		}
+		else if (!slot.stack().isEmpty())
+		{
+			slot.renderStackAt(drawContext, x, y, mc);
+		}
+
+		// Render Over the Item (Checks whether it's enabled)
+		slot.renderForegroundHighlightAt(drawContext, x, y);
+
+
+		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		{
+			if (slot.stack().isEmpty())
+			{
+				hoveredStack = null;
+			}
+			else
+			{
+				hoveredStack = slot.stack().copy();
+			}
+		}
+	}
+
+	public static void renderHighlightAt(DrawContext drawContext, int x, int y, int size, Color4f color)
+	{
+		renderHighlightAt(drawContext, x, y, size, color, false, null);
+	}
+
+	public static void renderHighlightAt(DrawContext drawContext, int x, int y, int size, Color4f color, boolean border)
+	{
+		// 18x18 Slot with a Colored inset
+		renderHighlightAt(drawContext, x, y, size, color, border, null);
+	}
+
+	public static void renderHighlightAt(DrawContext drawContext, int x, int y, int size, Color4f color, boolean border, @Nullable Color4f borderColor)
+	{
+		// 18x18 Slot with a colored inset, and optional border
+		if (border)
+		{
+			RenderUtils.drawRect(drawContext, x + 1, y + 1, size - 2, size - 2, color.getIntValue());
+
+			if (borderColor != null)
+			{
+				RenderUtils.drawOutline(drawContext, x, y, size, size, 1, borderColor.getIntValue() | 0xFF000000);
+			}
+			else
+			{
+				RenderUtils.drawOutline(drawContext, x, y, size, size, 1, color.getIntValue() | 0xFF000000);
+			}
+		}
+		else
+		{
+			RenderUtils.drawRect(drawContext, x, y, size, size, color.getIntValue());
+		}
+	}
 
     public static void renderStackAt(DrawContext drawContext, ItemStack stack, float x, float y, float scale, MinecraftClient mc, double mouseX, double mouseY)
     {
         Matrix3x2fStack matrixStack = drawContext.getMatrices();
+
         matrixStack.pushMatrix();
         matrixStack.translate(x, y);
         matrixStack.scale(scale, scale);
@@ -1151,7 +2173,7 @@ public class InventoryOverlay
     public static void renderLockedSlotAt(DrawContext drawContext, float x, float y, float scale, double mouseX, double mouseY)
     {
         Matrix3x2fStack matrixStack = drawContext.getMatrices();
-        int color = -1;
+        int color;
 
         matrixStack.pushMatrix();
         matrixStack.translate(x, y);
@@ -1160,7 +2182,6 @@ public class InventoryOverlay
 //        RenderUtils.enableDiffuseLightingGui3D();
         color = Colors.WHITE;
         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCKED_SLOT, 0, 0, 18, 18, color);
-
         matrixStack.popMatrix();
 
         if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
@@ -1177,7 +2198,7 @@ public class InventoryOverlay
     public static void renderBackgroundSlotAt(DrawContext drawContext, Identifier texture, float x, float y, float scale, double mouseX, double mouseY)
     {
         Matrix3x2fStack matrixStack = drawContext.getMatrices();
-        int color = -1;
+        int color;
 
         matrixStack.pushMatrix();
         matrixStack.translate(x, y);
@@ -1194,6 +2215,18 @@ public class InventoryOverlay
             hoveredStack = null;
         }
     }
+
+	public static void renderHoveredStack(DrawContext drawContext, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		if (mc.currentScreen instanceof InventoryOverlayScreen &&
+			hoveredStack != null)
+		{
+			var stack = hoveredStack.copy();
+			hoveredStack = null;
+			// Some mixin / side effects can happen here
+			renderStackToolTipStyled(drawContext, (int) mouseX, (int) mouseY, stack, mc);
+		}
+	}
 
     /**
      * This is a more "basic" hover tooltip
@@ -1244,10 +2277,19 @@ public class InventoryOverlay
             // it's also required when connected to a server;
             // or else not be able to see Enchantment tooltips. (>.>)
             List<Text> toolTips = stack.getTooltip(Item.TooltipContext.create(WorldUtils.getBestWorld(mc)), mc.player, mc.options.advancedItemTooltips ? TooltipType.ADVANCED : TooltipType.BASIC);
+            List<Text> toolTips2 = stack.getTooltip(Item.TooltipContext.create(mc.world), mc.player, mc.options.advancedItemTooltips ? TooltipType.ADVANCED : TooltipType.BASIC);
 //            if (MaLiLibReference.DEBUG_MODE)
 //            {
-//                dumpStack(stack, toolTips);
+//                dumpStack(stack, mc, toolTips);
 //            }
+
+            // And why is that not the same across the board?  Stable vs Experimental Lifecycle shenanigans?
+            if (toolTips2.size() > toolTips.size())
+            {
+                toolTips.clear();
+                toolTips.addAll(toolTips2);
+            }
+
             drawContext.drawTooltip(mc.textRenderer,
                                     toolTips,
                                     stack.getTooltipData(), // Bundle/Optional Data
@@ -1259,7 +2301,7 @@ public class InventoryOverlay
         }
     }
 
-    private static void dumpStack(ItemStack stack, @Nullable List<Text> list)
+    private static void dumpStack(ItemStack stack, MinecraftClient mc, @Nullable List<Text> list)
     {
         if (stack.isEmpty())
         {
@@ -1267,7 +2309,7 @@ public class InventoryOverlay
             return;
         }
 
-        LOGGER.info("dumpStack(): [{}}]", ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, stack).getPartialOrThrow());
+        LOGGER.info("dumpStack(): [{}}]", InventoryUtils.toNbtOrEmpty(stack, mc.world.getRegistryManager()).toString());
 
         if (list != null && !list.isEmpty())
         {
@@ -1300,14 +2342,17 @@ public class InventoryOverlay
         HOPPER,
         HORSE,
         LLAMA,
+        NAUTILUS,
         WOLF,
         HAPPY_GHAST,
+        COPPER_GOLEM,
         FIXED_27,
         FIXED_54,
         VILLAGER,
         PLAYER,
         ENDER_CHEST,
         BOOKSHELF,
+        WALL_SHELF,
         SINGLE_ITEM,
         BUNDLE,
         ARMOR_STAND,

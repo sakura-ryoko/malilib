@@ -4,14 +4,16 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Objects;
+import java.util.Optional;
 import com.google.common.collect.Lists;
 
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.util.SizeTracker;
+import fi.dy.masa.malilib.util.data.tag.util.SizeTrackerException;
 
-public class ListData extends BaseData
-        implements ArrayData
+public class ListData extends BaseData implements ArrayData
 {
     public static final String TAG_NAME = "TAG_List";
     protected final ArrayList<BaseData> list;
@@ -64,36 +66,44 @@ public class ListData extends BaseData
     }
 
     @Override
-    public boolean set(int index, BaseData value)
+    public boolean set(int index, BaseData entry)
     {
         int type = this.getContainedType();
 
-        if (type == Constants.NBT.TAG_END || value.type != type)
+        if (type == Constants.NBT.TAG_END ||
+            entry.getType() != type ||
+            index < 0 ||
+            index >= this.list.size())
         {
             return false;
         }
 
-        if (index < this.size() && index >= 0)
+        if (index < this.size())
         {
-            this.list.set(index, value);
+            this.list.set(index, entry);
+            return true;
         }
 
         return false;
     }
 
     @Override
-    public boolean add(int index, BaseData value)
+    public boolean add(int index, BaseData entry)
     {
         int type = this.getContainedType();
 
-        if (type == Constants.NBT.TAG_END || value.type != type)
+        if (type == Constants.NBT.TAG_END ||
+            entry.getType() != type ||
+            index < 0 ||
+            index >= this.list.size())
         {
             return false;
         }
 
-        if (index < this.size() && index >= 0)
+        if (index < this.size())
         {
-            this.list.add(index, value);
+            this.list.add(index, entry);
+            return true;
         }
 
         return false;
@@ -242,7 +252,32 @@ public class ListData extends BaseData
     }
 
     @Override
-    public void write(DataOutput output) throws IOException
+    public boolean isEmpty()
+    {
+        return this.list.isEmpty();
+    }
+
+    @Override
+    public int sizeInBytes()
+    {
+        long size = Byte.BYTES + Integer.BYTES;
+
+        for (BaseData data : this.list)
+        {
+            size += data.sizeInBytes();
+        }
+
+        return (int) Math.min(size, Integer.MAX_VALUE);
+    }
+
+    @Override
+    public Optional<ListData> asList()
+    {
+        return Optional.of(this);
+    }
+
+    @Override
+    public void write(DataOutput output) throws IOException, SizeTrackerException
     {
         int containedType = this.list.isEmpty() ? Constants.NBT.TAG_END : this.getContainedType();
         int listSize = this.list.size();
@@ -256,7 +291,8 @@ public class ListData extends BaseData
         }
     }
 
-    public static ListData read(DataInput input, int depth, SizeTracker sizeTracker) throws IOException
+    public static ListData read(DataInput input, int depth, SizeTracker sizeTracker)
+            throws IOException, SizeTrackerException
     {
         if (depth > 512)
         {
@@ -265,7 +301,7 @@ public class ListData extends BaseData
 
         int tagType = input.readByte();
         int len = input.readInt();
-        sizeTracker.increment(5);
+        sizeTracker.increment(Byte.BYTES + Integer.BYTES);
 
         if (tagType == Constants.NBT.TAG_END && len > 0)
         {
@@ -297,5 +333,25 @@ public class ListData extends BaseData
         }
 
         return new ListData(list);
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || this.getClass() != o.getClass()) { return false; }
+
+        ListData other = (ListData) o;
+
+        if (this.getContainedType() != other.getContainedType()) { return false; }
+        return Objects.equals(this.list, other.list);
+    }
+
+    @Override
+    public int hashCode()
+    {
+        int result = this.list != null ? this.list.hashCode() : 0;
+        result = 31 * result + this.getContainedType();
+        return result;
     }
 }

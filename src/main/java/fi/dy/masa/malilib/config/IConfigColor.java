@@ -7,6 +7,8 @@ public interface IConfigColor extends IConfigValue
 {
     Color4f getColor();
 
+    Color4f getDefaultColor();
+
     int getIntegerValue();
 
     int getDefaultIntegerValue();
@@ -16,4 +18,8 @@ public interface IConfigColor extends IConfigValue
     int getMinIntegerValue();
 
     int getMaxIntegerValue();
+
+    default Color4f getLastColorValue() { return Color4f.fromColor(this.getDefaultIntegerValue()); }
+
+    default void updateLastColorValue() {}
 }

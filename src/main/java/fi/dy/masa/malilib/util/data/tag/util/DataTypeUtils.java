@@ -1,25 +1,37 @@
 package fi.dy.masa.malilib.util.data.tag.util;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.fluid.FluidState;
+import net.minecraft.registry.*;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.state.State;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.math.*;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.*;
-import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
+import fi.dy.masa.malilib.util.position.Vec2i;
 
 public class DataTypeUtils
 {
@@ -73,7 +85,7 @@ public class DataTypeUtils
 	{
 		if (data.contains(key, Constants.NBT.TAG_INT_ARRAY))
 		{
-			return data.getCodec(key, Uuids.INT_STREAM_CODEC).orElse(null);
+			return data.getCodec(key, Uuids.CODEC).orElse(null);
 		}
 
 		return null;
@@ -89,7 +101,7 @@ public class DataTypeUtils
 	 */
 	public static CompoundData putUUIDCodec(@Nonnull CompoundData dataIn, @Nonnull UUID uuid, String key)
 	{
-		return dataIn.putCodec(key, Uuids.INT_STREAM_CODEC, uuid);
+		return dataIn.putCodec(key, Uuids.CODEC, uuid);
 	}
 
 	public static CompoundData getOrCreateCompound(CompoundData tagIn, String tagName)
@@ -167,9 +179,9 @@ public class DataTypeUtils
         return tag;
     }
 
-	public static @Nonnull CompoundData putVec2fCodec(@Nonnull CompoundData tag, @Nonnull Vec2f pos, String key)
+	public static @Nonnull CompoundData putVec2fCodec(@Nonnull CompoundData tag, @Nonnull Vec2i pos, String key)
 	{
-		tag.putCodec(key, Vec2f.CODEC, pos);
+		tag.putCodec(key, Vec2i.CODEC, pos);
 		return tag;
 	}
 
@@ -191,9 +203,9 @@ public class DataTypeUtils
 		return tag;
 	}
 
-	public static Vec2f getVec2fCodec(@Nonnull CompoundData tag, String key)
+	public static Vec2i getVec2fCodec(@Nonnull CompoundData tag, String key)
 	{
-		return tag.getCodec(key, Vec2f.CODEC).orElse(Vec2f.ZERO);
+		return tag.getCodec(key, Vec2i.CODEC).orElse(Vec2i.ZERO);
 	}
 
 	public static Vec3i getVec3iCodec(@Nonnull CompoundData tag, String key)
@@ -515,10 +527,9 @@ public class DataTypeUtils
 	 */
 	public static <T> Optional<T> readFlatMap(@Nonnull CompoundData data, MapCodec<T> mapCodec)
 	{
-		DynamicOps<NbtElement> ops = NbtOps.INSTANCE;
-		NbtCompound nbt = DataConverterNbt.toVanillaCompound(data);
+		DynamicOps<BaseData> ops = DataOps.INSTANCE;
 
-		return switch (ops.getMap(nbt).flatMap(map -> mapCodec.decode(ops, map)))
+		return switch (ops.getMap(data).flatMap(map -> mapCodec.decode(ops, map)))
 		{
 			case DataResult.Success<T> result -> Optional.of(result.value());
 			case DataResult.Error<T> error -> error.partialValue();
@@ -535,15 +546,125 @@ public class DataTypeUtils
 	 */
 	public static <T> CompoundData writeFlatMap(MapCodec<T> mapCodec, T value)
 	{
-		DynamicOps<NbtElement> ops = NbtOps.INSTANCE;
-		NbtCompound nbt = new NbtCompound();
+		DynamicOps<BaseData> ops = DataOps.INSTANCE;
+		CompoundData data = new CompoundData();
 
 		switch (mapCodec.encoder().encodeStart(ops, value))
 		{
-			case DataResult.Success<NbtElement> result -> nbt.copyFrom((NbtCompound) result.value());
-			case DataResult.Error<NbtElement> error -> error.partialValue().ifPresent(partial -> nbt.copyFrom((NbtCompound) partial));
+			case DataResult.Success<BaseData> result -> data.combine((CompoundData) result.value());
+			case DataResult.Error<BaseData> error -> error.partialValue().ifPresent(partial -> data.combine((CompoundData) partial));
 		}
 
-		return DataConverterNbt.fromVanillaCompound(nbt);
+		return data;
+	}
+
+	public static BlockState readBlockStateFromTag(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry)
+	{
+		Codec<RegistryKey<Block>> CODEC = RegistryKey.createCodec(RegistryKeys.BLOCK);
+		RegistryEntryLookup<Block> lookup = registry.getOrThrow(RegistryKeys.BLOCK);
+		Optional<? extends RegistryEntry<Block>> opt = data.containsLenient("name")
+		                                        ? data.getCodec("name", CODEC).flatMap(lookup::getOptional)
+		                                        : data.getCodec("Name", CODEC).flatMap(lookup::getOptional);
+
+		if (opt.isEmpty())
+		{
+			return Blocks.AIR.getDefaultState();
+		}
+
+		Block block = opt.get().value();
+		BlockState state = block.getDefaultState();
+		CompoundData props = data.containsLenient("properties")
+		                     ? data.getCompoundOrDefault("properties", new CompoundData())
+		                     : data.getCompoundOrDefault("Properties", new CompoundData());
+
+		if (!props.isEmpty())
+		{
+			StateManager<Block, BlockState> def = block.getStateManager();
+
+			for (String key : props.getKeys())
+			{
+				Property<?> prop = def.getProperty(key);
+
+				if (prop != null)
+				{
+					state = setValueEach(state, props, key, prop);
+				}
+			}
+		}
+
+		return state;
+	}
+
+	public static <STATE extends State<?, STATE>, PROP extends Comparable<PROP>> STATE setValueEach(STATE state,
+	                                                                                                      CompoundData props,
+	                                                                                                      String key,
+	                                                                                                      Property<PROP> prop)
+	{
+		Optional<PROP> opt = Optional.ofNullable(props.getString(key)).flatMap(prop::parse);
+		return opt.map(value -> state.with(prop, value)).orElse(state);
+	}
+
+	public static CompoundData writeBlockStateToTag(@Nonnull final BlockState state)
+	{
+		CompoundData data = new CompoundData();
+		data.putString("Name", Registries.BLOCK.getKey(state.getBlock()).toString());
+		writeStatePropertiesToTag(data, state);
+		return data;
+	}
+
+	public static CompoundData writeFluidStateToTag(@Nonnull final FluidState state)
+	{
+		CompoundData data = new CompoundData();
+		data.putString("Name", Registries.FLUID.getKey(state.getFluid()).toString());
+		writeStatePropertiesToTag(data, state);
+		return data;
+	}
+
+	public static void writeStatePropertiesToTag(@Nonnull CompoundData data, @Nonnull final State<?, ?> state)
+	{
+		Map<Property<?>, Comparable<?>> values = state.getEntries();
+
+		if (!values.isEmpty())
+		{
+			CompoundData props = new CompoundData();
+
+			for (Map.Entry<Property<?>, Comparable<?>> v : values.entrySet())
+			{
+				props.putString(v.getKey().getName(), valueName(v.getKey(), v.getValue()));
+			}
+
+			data.put("Properties", props);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends Comparable<T>> String valueName(Property<T> p, Comparable<?> c)
+	{
+		return p.name((T) c);
+	}
+		
+	public static long getUTFLength(String str)
+	{
+		long utflen = 0;
+
+		for (int i = 0; i < str.length(); i++)
+		{
+			char c = str.charAt(i);
+
+			if ((c >= 0x0001) && (c <= 0x007F))
+			{
+				utflen++;
+			}
+			else if (c > 0x07FF)
+			{
+				utflen += 3;
+			}
+			else
+			{
+				utflen += 2;
+			}
+		}
+
+		return utflen;
 	}
 }

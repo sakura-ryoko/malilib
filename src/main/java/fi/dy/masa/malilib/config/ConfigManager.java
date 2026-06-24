@@ -1,9 +1,9 @@
 package fi.dy.masa.malilib.config;
 
-import org.jetbrains.annotations.ApiStatus;
-
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import org.jetbrains.annotations.ApiStatus;
 
 import fi.dy.masa.malilib.MaLiLib;
 
@@ -36,6 +36,12 @@ public class ConfigManager implements IConfigManager
     }
 
     @ApiStatus.Internal
+    public Set<String> modIdSet()
+    {
+        return this.configHandlers.keySet();
+    }
+
+    @ApiStatus.Internal
     public void loadAllConfigs()
     {
         MaLiLib.debugLog("loadAllConfigs()");
@@ -52,6 +58,16 @@ public class ConfigManager implements IConfigManager
         for (IConfigHandler handler : this.configHandlers.values())
         {
             handler.save();
+        }
+    }
+
+    @ApiStatus.Internal
+    public void onVanillaSetLanguage(String string)
+    {
+        MaLiLib.debugLog("onVanillaSetLanguage()");
+        for (IConfigHandler handler : this.configHandlers.values())
+        {
+            handler.onLanguageChanged(string);
         }
     }
 }

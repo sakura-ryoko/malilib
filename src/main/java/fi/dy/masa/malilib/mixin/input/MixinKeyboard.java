@@ -1,5 +1,7 @@
 package fi.dy.masa.malilib.mixin.input;
 
+import org.objectweb.asm.Opcodes;
+
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

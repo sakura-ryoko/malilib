@@ -8,6 +8,15 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import io.netty.buffer.Unpooled;
+
+import fi.dy.masa.malilib.MaLiLib;
 
 /**
  * Network packet splitter code from QuickCarpet by skyrising
@@ -22,10 +31,41 @@ public class PacketSplitter
     public static final int MAX_PAYLOAD_PER_PACKET_S2C = MAX_TOTAL_PER_PACKET_S2C - 5;
     public static final int MAX_TOTAL_PER_PACKET_C2S = 32767;
     public static final int MAX_PAYLOAD_PER_PACKET_C2S = MAX_TOTAL_PER_PACKET_C2S - 5;
-    public static final int DEFAULT_MAX_RECEIVE_SIZE_C2S = 1048576;
-    public static final int DEFAULT_MAX_RECEIVE_SIZE_S2C = 67108864;
+    public static final int DEFAULT_MAX_RECEIVE_SIZE_C2S = 16777216;         // 16mb Max Buffer -- Make smaller files
+    public static final int DEFAULT_MAX_RECEIVE_SIZE_S2C = 16777216;
 
-    private static final Map<Long, ReadingSession> READING_SESSIONS = new HashMap<>();
+    private static final ConcurrentHashMap<Long, ReadingSession> READING_SESSIONS = new ConcurrentHashMap<>(16, 0.9f, 2);
+    private static final long STALE_TIMEOUT_MS = 10000; // 10 seconds before eviction
+    private static final ScheduledExecutorService CLEANER_EXECUTOR = Executors
+            .newSingleThreadScheduledExecutor(r ->
+                                              {
+                                                  Thread t = new Thread(r, "PacketSplitter-Cleaner");
+                                                  t.setDaemon(true);
+                                                  return t;
+                                              });
+
+    // Periodically evict stale sessions to prevent memory leaks/DoS
+    static
+    {
+        CLEANER_EXECUTOR
+                .scheduleAtFixedRate(() ->
+                                     {
+                                         final long now = System.currentTimeMillis();
+                                         var iterator = READING_SESSIONS.entrySet().iterator();
+
+                                         while (iterator.hasNext())
+                                         {
+                                             var entry = iterator.next();
+
+                                             if ((now - entry.getValue().lastReceivedTime) > STALE_TIMEOUT_MS)
+                                             {
+                                                 MaLiLib.LOGGER.warn("Evicting reading session [{}]", entry.getKey());
+                                                 entry.getValue().release();
+                                                 iterator.remove();
+                                             }
+                                         }
+                                     }, 5, 5, TimeUnit.SECONDS);
+    }
 
     public static <T extends CustomPayload> boolean send(IPluginClientPlayHandler<T> handler, PacketByteBuf packet, ClientPlayNetworkHandler networkHandler)
     {
@@ -75,29 +115,6 @@ public class PacketSplitter
         return READING_SESSIONS.computeIfAbsent(key, ReadingSession::new).receive(buf, maxLength);
     }
 
-    // Not needed
-    /*
-    public static PacketByteBuf readPayload(PacketByteBuf byteBuf)
-    {
-        PacketByteBuf newBuf = new PacketByteBuf(Unpooled.buffer());
-        newBuf.writeBytes(byteBuf.copy());
-        byteBuf.skipBytes(byteBuf.readableBytes());
-        return newBuf;
-    }
-
-    **
-     * Sends a packet type ID as a VarInt, and then the given Compound tag.
-     *
-    public static <T extends CustomPayload> void sendPacketTypeAndCompound(IPluginClientPlayHandler<T> handler, int packetType, NbtCompound data, ClientPlayNetworkHandler networkHandler)
-    {
-        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-        buf.writeVarInt(packetType);
-        buf.writeNbt(data);
-
-        send(handler, buf, networkHandler);
-    }
-     */
-
     /**
      * I had to fix the `Pair.of` key mappings, because they were removed from MC;
      * So I made it into a pre-shared random session 'key' between client and server.
@@ -112,10 +129,12 @@ public class PacketSplitter
         private final long key;
         private int expectedSize = -1;
         private PacketByteBuf received;
+        private long lastReceivedTime;
 
         private ReadingSession(long key)
         {
             this.key = key;
+            this.lastReceivedTime = System.currentTimeMillis();
         }
 
         @Nullable
@@ -130,7 +149,20 @@ public class PacketSplitter
 
                 if (this.expectedSize > maxLength)
                 {
-                    throw new IllegalArgumentException("Payload too large");
+                    READING_SESSIONS.remove(this.key);
+                    throw new PacketSplitterException("Payload size " + this.expectedSize + " exceeds limit.");
+                }
+
+                if (this.expectedSize > 0 && data.readableBytes() == 0)
+                {
+                    READING_SESSIONS.remove(this.key);
+                    throw new PacketSplitterException("Received size header but no data bytes.");
+                }
+
+                if (this.expectedSize == 0 && data.readableBytes() > 0)
+                {
+                    READING_SESSIONS.remove(this.key);
+                    return null;
                 }
 
                 this.received = new PacketByteBuf(Unpooled.buffer(this.expectedSize));
@@ -138,10 +170,10 @@ public class PacketSplitter
 
             if (this.received == null)
             {
-                throw new RuntimeException("Receive Buffer is empty");
+                throw new NullPointerException("Receive Buffer is empty");
             }
 
-            this.received.writeBytes(data.copy());
+            this.received.writeBytes(data);
 
             if (this.received.writerIndex() >= this.expectedSize)
             {
@@ -150,6 +182,15 @@ public class PacketSplitter
             }
 
             return null;
+        }
+
+        private void release()
+        {
+            if (this.received != null)
+            {
+                this.received.release();
+                this.received = null;
+            }
         }
     }
 }

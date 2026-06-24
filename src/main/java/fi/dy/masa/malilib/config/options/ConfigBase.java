@@ -2,6 +2,8 @@ package fi.dy.masa.malilib.config.options;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.text.MutableText;
+
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibConfigs;
 import fi.dy.masa.malilib.MaLiLibReference;
@@ -18,10 +20,12 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
     private final String name;
     protected String prettyName;
     protected String comment;
+    protected MutableText commentComponent;
     protected String translatedName;
     private String translationPrefix = "";
     @Nullable
     private IValueChangeCallback<T> callback;
+	protected boolean dirty = false;
 
     public static final String COMMENT_KEY = "comment";
     public static final String PRETTY_NAME_KEY = "prettyName";
@@ -33,7 +37,7 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
     public ConfigBase(ConfigType type, String name)
     {
         this(type, name,
-                name+" Comment ?",
+                "",
                 StringUtils.splitCamelCase(name),
                 name);
     }
@@ -53,6 +57,7 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
         this.type = type;
         this.name = name;
         this.comment = comment;
+        this.commentComponent = null;
         this.prettyName = prettyName;
         this.translatedName = translatedName;
 
@@ -98,11 +103,7 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
     {
         String result;
 
-        if (this.comment.isEmpty())
-        {
-            result = StringUtils.splitCamelCase(this.getName())+" Comment?";
-        }
-        else if (this.translationPrefix.isEmpty())
+        if (this.translationPrefix.isEmpty())
         {
             if (this.comment.contains(COMMENT_KEY + "."))
             {
@@ -122,7 +123,17 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
         return result;
     }
 
+    @Nullable
+    public MutableText getCommentComponent()
+    {
+        return this.commentComponent;
+    }
+
+    /**
+     * @deprecated Please utilize 'apply()'
+     */
     @SuppressWarnings("unchecked")
+    @Deprecated
     public T translatedName(String translatedName)
     {
         this.printConfigElementDebug(this.type, "translatedName", this.translatedName, translatedName);
@@ -202,14 +213,57 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
         this.comment = comment;
     }
 
+    public void setCommentComponent(MutableText commentComponent)
+    {
+        this.commentComponent = commentComponent;
+    }
+
     public void setValueChangeCallback(IValueChangeCallback<T> callback)
     {
         this.callback = callback;
     }
 
-    @SuppressWarnings("unchecked")
+	@Override
+	public boolean isDirty()
+	{
+		return this.dirty;
+	}
+
+	@Override
+	public void markDirty()
+	{
+		this.dirty = true;
+	}
+
+	@Override
+	public void markClean()
+	{
+		this.dirty = false;
+	}
+
+	@Override
+	public void checkIfClean()
+	{
+		if (this.isDirty())
+		{
+			this.markClean();
+			this.onValueChanged();
+		}
+	}
+
+	@SuppressWarnings("unchecked")
     public void onValueChanged()
     {
+//        if (this.isDirty())
+//        {
+//            this.markClean();
+//        }
+
+        if (CONFIG_TYPE_DEBUG || (MaLiLibConfigs.Debug.CONFIG_ELEMENT_DEBUG != null && MaLiLibConfigs.Debug.CONFIG_ELEMENT_DEBUG.getBooleanValue()))
+        {
+            MaLiLib.LOGGER.info("CONFIG: onValueChanged() -> type [{}], name [{}], hasCallback [{}]", type.name(), this.name, this.callback != null);
+        }
+
         if (this.callback != null)
         {
             this.callback.onValueChanged((T) this);

@@ -18,13 +18,13 @@ import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.data.tag.util.DataOps;
+import fi.dy.masa.malilib.util.data.tag.util.DataTypeUtils;
 import fi.dy.masa.malilib.util.data.tag.util.SizeTracker;
-import fi.dy.masa.malilib.util.log.AnsiLogger;
+import fi.dy.masa.malilib.util.data.tag.util.SizeTrackerException;
 
 public class CompoundData extends BaseData implements DataView
 {
-	private static final AnsiLogger LOGGER = new AnsiLogger(CompoundData.class, true, true);
-
+//	private static final AnsiLogger LOGGER = new AnsiLogger(CompoundData.class, true, true);
     public static final String TAG_NAME = "TAG_Compound";
     private static final Pattern SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
 
@@ -53,6 +53,21 @@ public class CompoundData extends BaseData implements DataView
     public boolean isEmpty()
     {
         return this.values.isEmpty();
+    }
+
+    @Override
+    public int sizeInBytes()
+    {
+        long size = Byte.BYTES;
+
+        for (Map.Entry<String, BaseData> entry : this.values.entrySet())
+        {
+            size += Byte.BYTES;
+            size += Short.BYTES + DataTypeUtils.getUTFLength(entry.getKey());
+            size += entry.getValue().sizeInBytes();
+        }
+
+        return (int) Math.min(size, Integer.MAX_VALUE);
     }
 
     @Override
@@ -102,16 +117,17 @@ public class CompoundData extends BaseData implements DataView
     public boolean containsList(String key, int listEntryType)
     {
         BaseData data = this.values.get(key);
+        if (data == null) { return false; }
 
 		if (data.getType() == Constants.NBT.TAG_LIST &&
 			data instanceof ListData listData)
 		{
-			LOGGER.debug("containsList: req [{}], has [{}]", listEntryType, listData.getContainedType());
+//			LOGGER.debug("containsList: req [{}], has [{}]", listEntryType, listData.getContainedType());
 			return listData.getContainedType() == listEntryType;
 		}
 		else
 		{
-			LOGGER.debug("containsList: req [{}], has: [NULL] (Type found: '{}')", listEntryType, data.getType());
+//			LOGGER.debug("containsList: req [{}], has: [NULL] (Type found: '{}')", listEntryType, data.getType());
 			return false;
 		}
     }
@@ -145,6 +161,12 @@ public class CompoundData extends BaseData implements DataView
 
 		return Optional.empty();
 	}
+
+    @Override
+    public Optional<CompoundData> asCompound()
+    {
+        return Optional.of(this);
+    }
 
     @Override
     public boolean getBoolean(String key)
@@ -442,6 +464,32 @@ public class CompoundData extends BaseData implements DataView
         return copy;
     }
 
+    public CompoundData combine(CompoundData other)
+    {
+        if (other == null || other.isEmpty())
+        {
+            return this.copy();
+        }
+
+        for (String key : other.values.keySet())
+        {
+            BaseData data = other.values.get(key);
+
+            if (data.getType() == Constants.NBT.TAG_COMPOUND &&
+                this.values.containsKey(key) &&
+                this.values.get(key).getType() == Constants.NBT.TAG_COMPOUND)
+            {
+                CompoundData out = ((CompoundData) this.values.get(key)).combine((CompoundData) data);
+                this.values.put(key, out);
+                continue;
+            }
+
+            this.values.put(key, data);
+        }
+
+        return this.copy();
+    }
+
     @Override
     public String toString()
     {
@@ -463,26 +511,8 @@ public class CompoundData extends BaseData implements DataView
         return sb.append('}').toString();
     }
 
-	@Override
-	public boolean equals(Object o)
-	{
-		if (o instanceof CompoundData data)
-		{
-			boolean result = false;
-
-			for (String key : this.getKeys())
-			{
-				result = this.values.get(key).equals(data.values.get(key));
-			}
-
-			return result;
-		}
-
-		return false;
-	}
-
     @Override
-    public void write(DataOutput output) throws IOException
+    public void write(DataOutput output) throws IOException, SizeTrackerException
     {
         for (Map.Entry<String, BaseData> entry : this.values.entrySet())
         {
@@ -492,7 +522,8 @@ public class CompoundData extends BaseData implements DataView
         output.writeByte(Constants.NBT.TAG_END);
     }
 
-    public static CompoundData read(DataInput input, int depth, SizeTracker sizeTracker) throws IOException
+    public static CompoundData read(DataInput input, int depth, SizeTracker sizeTracker)
+            throws IOException, SizeTrackerException
     {
         if (depth > 512)
         {
@@ -504,7 +535,7 @@ public class CompoundData extends BaseData implements DataView
         while (true)
         {
             int tagType = input.readByte();
-            sizeTracker.increment(1);
+            sizeTracker.increment(Byte.BYTES);
 
             if (tagType == Constants.NBT.TAG_END)
             {
@@ -512,19 +543,19 @@ public class CompoundData extends BaseData implements DataView
             }
 
             String key = input.readUTF();
-            sizeTracker.increment(2 + key.length());
-	        BaseData data;
+            sizeTracker.increment(Short.BYTES + DataTypeUtils.getUTFLength(key));
+            BaseData data;
 
-	        try
-	        {
-		        data = BaseData.createTag(tagType, input, depth + 1, sizeTracker);
-	        }
+            try
+            {
+                data = BaseData.createTag(tagType, input, depth + 1, sizeTracker);
+            }
 
-	        catch (IOException e)
-	        {
-		        MaLiLib.LOGGER.warn("Failed to read data for compound member {}", key);
-		        throw e;
-	        }
+            catch (IOException e)
+            {
+                MaLiLib.LOGGER.warn("Failed to read data for compound member {}", key);
+                throw e;
+            }
 
             if (data == null)
             {
@@ -551,5 +582,44 @@ public class CompoundData extends BaseData implements DataView
             output.writeUTF(key);
             data.write(output);
         }
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || this.getClass() != o.getClass()) { return false; }
+
+        // Masa's method
+//        CompoundData other = (CompoundData) o;
+
+//        return Objects.equals(this.values, other.values);
+
+        // Match any member of the compound using equals(),
+        // in any insertion order.
+        if (o instanceof CompoundData data)
+        {
+            boolean result = false;
+
+            for (String key : this.getKeys())
+            {
+                result = this.values.get(key).equals(data.values.get(key));
+
+                if (!result)
+                {
+                    break;
+                }
+            }
+
+            return result;
+        }
+
+        return false;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return this.values != null ? this.values.hashCode() : 0;
     }
 }

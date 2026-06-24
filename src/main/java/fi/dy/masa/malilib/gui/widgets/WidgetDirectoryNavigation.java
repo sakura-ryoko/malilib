@@ -5,6 +5,7 @@ import java.util.Collections;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Util;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
@@ -13,6 +14,7 @@ import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.gui.interfaces.IFileBrowserIconProvider;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.*;
+import fi.dy.masa.malilib.util.file_ops.FileOpener;
 
 public class WidgetDirectoryNavigation extends WidgetSearchBar
 {
@@ -22,6 +24,7 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
     protected final WidgetIcon iconRoot;
     protected final WidgetIcon iconUp;
     protected final WidgetIcon iconCreateDir;
+    protected final WidgetIcon iconOpenDir;
 
     public WidgetDirectoryNavigation(int x, int y, int width, int height,
                                      Path currentDir, Path rootDir,
@@ -39,7 +42,10 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
         x += this.iconUp.getWidth() + 2;
 
         this.iconCreateDir = new WidgetIcon(x, y + 1, iconProvider.getIconCreateDirectory());
-//	    x += this.iconCreateDir.getWidth() + 2;
+        x += this.iconCreateDir.getWidth() + 2;
+
+        this.iconOpenDir = new WidgetIcon(x, y + 1, iconProvider.getIconDirectory());
+//        x += this.iconOpenDir.getWidth() + 2;
     }
 
     @Override
@@ -49,23 +55,53 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
         {
             WidgetIcon hoveredIcon = this.getHoveredIcon(mouseX, mouseY);
 
-            if (hoveredIcon == this.iconRoot)
+            if (this.navigator instanceof WidgetFileBrowserBase fb)
             {
-                this.navigator.switchToRootDirectory();
-                return true;
-            }
-            else if (hoveredIcon == this.iconUp)
-            {
-                this.navigator.switchToParentDirectory();
-                return true;
-            }
-            else if (hoveredIcon == this.iconCreateDir)
-            {
-                String title = "malilib.gui.title.create_directory";
-                DirectoryCreator creator = new DirectoryCreator(this.currentDir, this.navigator);
-                GuiTextInputFeedback gui = new GuiTextInputFeedback(256, title, "", GuiUtils.getCurrentScreen(), creator);
-                GuiBase.openGui(gui);
-                return true;
+                FileOpener o = new FileOpener(fb.getRootDirectory());       // Chroot Jail
+
+                if (hoveredIcon == this.iconRoot)
+                {
+                    if (mouseButton == 0)
+                    {
+                        this.navigator.switchToRootDirectory();
+                    }
+                    else if (mouseButton == 1)
+                    {
+                        o.openPath(fb.getRootDirectory());
+                    }
+
+                    return true;
+                }
+                else if (hoveredIcon == this.iconOpenDir)
+                {
+                    if (mouseButton == 0)
+                    {
+                        o.openPath(this.navigator.getCurrentDirectory());
+                    }
+
+                    return true;
+                }
+                else if (hoveredIcon == this.iconUp)
+                {
+                    if (mouseButton == 0)
+                    {
+                        this.navigator.switchToParentDirectory();
+                    }
+
+                    return true;
+                }
+                else if (hoveredIcon == this.iconCreateDir)
+                {
+                    if (mouseButton == 0)
+                    {
+                        String title = "malilib.gui.title.create_directory";
+                        DirectoryCreator creator = new DirectoryCreator(this.currentDir, this.navigator);
+                        GuiTextInputFeedback gui = new GuiTextInputFeedback(256, title, "", GuiUtils.getCurrentScreen(), creator);
+                        GuiBase.openGui(gui);
+                    }
+
+                    return true;
+                }
             }
         }
 
@@ -89,6 +125,10 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
             {
                 return this.iconCreateDir;
             }
+            else if (this.iconOpenDir.isMouseOver(mouseX, mouseY))
+            {
+                return this.iconOpenDir;
+            }
         }
 
         return null;
@@ -106,8 +146,9 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
             this.iconRoot.render(drawContext, false, hoveredIcon == this.iconRoot);
             this.iconUp.render(drawContext, false, hoveredIcon == this.iconUp);
             this.iconCreateDir.render(drawContext, false, hoveredIcon == this.iconCreateDir);
+            this.iconOpenDir.render(drawContext, false, hoveredIcon == this.iconOpenDir);
 
-            int pathStartX = this.iconCreateDir.x + this.iconCreateDir.getWidth() + 6;
+            int pathStartX = this.iconOpenDir.x + this.iconOpenDir.getWidth() + 6;
 
             // Draw the directory path text background
             RenderUtils.drawRect(drawContext, pathStartX, this.y, this.width - pathStartX - 2, this.height, 0x20FFFFFF);
@@ -139,6 +180,10 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
             else if (hoveredIcon == this.iconCreateDir)
             {
                 RenderUtils.drawHoverText(drawContext, mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.create_directory")));
+            }
+            else if (hoveredIcon == this.iconOpenDir)
+            {
+                RenderUtils.drawHoverText(drawContext, mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.open_directory")));
             }
         }
     }

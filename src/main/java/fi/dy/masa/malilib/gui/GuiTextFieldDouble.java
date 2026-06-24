@@ -1,14 +1,13 @@
 package fi.dy.masa.malilib.gui;
 
 import java.math.BigDecimal;
-import java.util.regex.Pattern;
 
 import net.minecraft.client.font.TextRenderer;
 
 public class GuiTextFieldDouble extends GuiTextFieldGeneric
 {
     // Regex doesn't allow commas or other locale-specific notations
-    private static final Pattern PATTERN_NUMBER = Pattern.compile("[-+]?([0-9]*[.])?[0-9]+([eE][-+]?\\d+)?");
+//    private static final Pattern PATTERN_NUMBER = Pattern.compile("[-+]?([0-9]*[.])?[0-9]+([eE][-+]?\\d+)?");
 //    private static final Pattern PATTERN_NUMBER = Pattern.compile("^-?([0-9]+(\\.[0-9]*)?)?");
 //    private static final Pattern PATTERN_NUMBER = Pattern.compile("^\\b\\d[\\d,.' ]*\\b");
 
@@ -17,7 +16,7 @@ public class GuiTextFieldDouble extends GuiTextFieldGeneric
         super(x, y, width, height, fontRenderer);
 
 //        this.setTextPredicate(input -> input.isEmpty() || PATTERN_NUMBER.matcher(input).matches());
-	    this.setChangedListener(this::onChanged);
+	    this.setChangedListener(this::onTextChanged);
     }
 
 	protected boolean testDouble(String input)
@@ -48,7 +47,7 @@ public class GuiTextFieldDouble extends GuiTextFieldGeneric
 		return -1;
 	}
 
-	protected void onChanged(String newText)
+	protected void onTextChanged(String newText)
 	{
 		if (!this.testDouble(newText))
 		{

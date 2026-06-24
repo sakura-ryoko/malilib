@@ -147,7 +147,8 @@ public class InfoUtils
     {
         if (MaLiLibConfigs.Generic.ENABLE_ACTIONBAR_MESSAGES.getBooleanValue())
         {
-            sendVanillaMessage(Text.translatable(key, args));
+//            sendVanillaMessage(Text.translatable(key, args));
+            sendVanillaMessage(key, args);
         }
     }
 
@@ -195,6 +196,16 @@ public class InfoUtils
         int y = GuiUtils.getScaledWindowHeight() - 76;
 
         IN_GAME_MESSAGES.drawMessages(drawContext, x, y);
+    }
+
+    /**
+     * Work-around to fix <b>'Text.translatable()'</b> not working.
+     * @param key Translation Key
+     * @param args [Optional Arguments]
+     */
+    public static void sendVanillaMessage(String key, Object... args)
+    {
+        sendVanillaMessage(StringUtils.translateAsText(key, args).copy());
     }
 
     public static void sendVanillaMessage(MutableText message)

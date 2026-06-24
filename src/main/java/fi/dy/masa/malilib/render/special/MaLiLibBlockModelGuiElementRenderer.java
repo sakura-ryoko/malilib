@@ -23,6 +23,7 @@ import net.minecraft.world.World;
 
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
+import fi.dy.masa.malilib.mixin.render.IMixinBlockRenderManager;
 import fi.dy.masa.malilib.render.MaLiLibPipelines;
 import fi.dy.masa.malilib.render.RenderUtils;
 
@@ -33,8 +34,8 @@ import fi.dy.masa.malilib.render.RenderUtils;
 @ApiStatus.Experimental
 public class MaLiLibBlockModelGuiElementRenderer extends SpecialGuiElementRenderer<MaLiLibBlockStateModelGuiElement>
 {
-    BlockRenderManager blockRenderManager;
-    MinecraftClient mc = MinecraftClient.getInstance();
+    private final BlockRenderManager blockRenderManager;
+    private MinecraftClient mc = MinecraftClient.getInstance();
 
     public MaLiLibBlockModelGuiElementRenderer(VertexConsumerProvider.Immediate immediate, BlockRenderManager blockRenderManager)
     {
@@ -51,6 +52,20 @@ public class MaLiLibBlockModelGuiElementRenderer extends SpecialGuiElementRender
     @Override
     protected void render(MaLiLibBlockStateModelGuiElement state, MatrixStack matrices)
     {
+        // TODO 1.21.10+
+//        if (state.state().getRenderType() == BlockRenderType.MODEL)
+//        {
+//	        matrices.push();
+//	        matrices.scale(state.size(), -state.size(), state.size());
+//
+//	        matrices.multiply(state.rotation());
+//	        matrices.scale(state.scale(), state.scale(), state.scale());
+//	        matrices.translate(-0.5F, (0.5F + state.yOffset()), -0.5F);
+//
+//	        this.submitBlockStateModel(state.state(), matrices);
+//	        matrices.pop();
+//        }
+
         if (state.state().getRenderType() == BlockRenderType.MODEL)
         {
             BlockStateModel model = this.blockRenderManager.getModel(state.state());
@@ -62,43 +77,63 @@ public class MaLiLibBlockModelGuiElementRenderer extends SpecialGuiElementRender
 //                RenderContext ctx = new RenderContext(() -> "malilib:gui_block_state_model/"+layer.getName(), pipeline);
 //                BufferBuilder builder = ctx.getBuilder();
 
-                RenderLayer renderLayer = layer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.getItemEntityTranslucentCull() : TexturedRenderLayers.getEntityCutout();
-                BufferBuilder builder = (BufferBuilder) this.vertexConsumers.getBuffer(renderLayer);
+            RenderLayer renderLayer = layer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.getItemEntityTranslucentCull() : TexturedRenderLayers.getEntityCutout();
+            BufferBuilder builder = (BufferBuilder) this.vertexConsumers.getBuffer(renderLayer);
 
-                matrices.push();
-                this.setupTransforms(matrices, state.x1(), state.y1(), state.size(), state.zLevel(), state.scale());
-                this.renderModel(model, matrices, state.state(), builder);
+            matrices.push();
+            this.setupTransforms(matrices, state.x1(), state.y1(), state.size(), state.zLevel(), state.scale());
+            this.renderModel(model, matrices, state.state(), builder);
 
 //                ctx.bindTextureDirect(this.getTexture(layer), 0);
 //
 
-                try
-                {
-                    BuiltBuffer meshData = builder.endNullable();
+            try
+            {
+                BuiltBuffer meshData = builder.endNullable();
 
-                    if (meshData != null)
-                    {
+                if (meshData != null)
+                {
 //                        ctx.draw(meshData, false, false, false, false, true);
-                        renderLayer.draw(meshData);
-                        meshData.close();
-                    }
+                    renderLayer.draw(meshData);
+                    meshData.close();
+                }
 
 //                    ctx.close();
-                }
-                catch (Exception err)
-                {
-                    MaLiLib.LOGGER.error("MaLiLibBlockModelGuiElementRenderer: Exception drawing block model; {}", err.getLocalizedMessage());
-                }
+            }
+            catch (Exception err)
+            {
+                MaLiLib.LOGGER.error("MaLiLibBlockModelGuiElementRenderer: Exception drawing block model; {}", err.getLocalizedMessage());
+            }
 
-                matrices.pop();
+            matrices.pop();
 //            }
         }
+    }
+
+    private void submitBlockStateModel(BlockState state, MatrixStack matrices)
+    {
+        final int l = LightmapTextureManager.pack(15, 15);
+        final int overlay = OverlayTexture.DEFAULT_UV;
+        final int blockColor = ((IMixinBlockRenderManager) this.blockRenderManager).malilib_getBlockColors().getColor(state, null, null, 0);
+        float[] color = new float[]{
+                (blockColor >> 16 & 0xFF) / 255.0F,
+                (blockColor >> 16 & 0xFF) / 255.0F,
+                (blockColor & 0xFF) / 255.0F,
+                1.0F
+        };
+
+//		RenderDispatcher featureRenderer = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
+//		OrderedRenderCommandQueueImpl nodeStorage = featureRenderer.getQueue();
+        BlockStateModel model = this.blockRenderManager.getModel(state);
+
+//		nodeStorage.submitBlockStateModel(matrices, RenderLayer.getTripwire(), model, color[0], color[1], color[2], l, overlay, 0);
+//		featureRenderer.render();
     }
 
     @Override
     protected String getName()
     {
-        return MaLiLibReference.MOD_ID+ ":block_model";
+        return MaLiLibReference.MOD_ID + ":block_model";
     }
 
     private void setupTransforms(MatrixStack matrices, int x, int y, int size, float zLevel, float scale)

@@ -83,6 +83,19 @@ public class EntityUtils
     }
 
     /**
+     * Get a Cat's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static ResourceKey<@NotNull CatSoundVariant> getCatSoundTypeFromComponents(@Nonnull Cat entity)
+//    {
+//        Holder<@NotNull CatSoundVariant> entry = entity.get(DataComponents.CAT_SOUND_VARIANT);
+//        return entry != null ? entry.unwrapKey().orElse(CatSoundVariants.CLASSIC) : CatSoundVariants.CLASSIC;
+//    }
+
+    /**
      * Get a Chicken's Variant type from Components.
      *
      * @param entity ()
@@ -95,6 +108,19 @@ public class EntityUtils
     }
 
     /**
+     * Get a Chicken's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static ResourceKey<@NotNull ChickenSoundVariant> getChickenSoundTypeFromComponents(@Nonnull Chicken entity)
+//    {
+//        Holder<@NotNull ChickenSoundVariant> entry = entity.get(DataComponents.CHICKEN_SOUND_VARIANT);
+//        return entry != null ? entry.unwrapKey().orElse(ChickenSoundVariants.CLASSIC) : ChickenSoundVariants.CLASSIC;
+//    }
+
+    /**
      * Get a Cow's Variant type from Components.
      *
      * @param entity ()
@@ -105,6 +131,19 @@ public class EntityUtils
         RegistryEntry<CowVariant> entry = entity.get(DataComponentTypes.COW_VARIANT);
         return entry != null ? entry.getKey().orElse(CowVariants.DEFAULT) : CowVariants.DEFAULT;
     }
+
+    /**
+     * Get a Cow's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static ResourceKey<@NotNull CowSoundVariant> getCowSoundTypeFromComponents(@Nonnull Cow entity)
+//    {
+//        Holder<@NotNull CowSoundVariant> entry = entity.get(DataComponents.COW_SOUND_VARIANT);
+//        return entry != null ? entry.unwrapKey().orElse(CowSoundVariants.CLASSIC) : CowSoundVariants.CLASSIC;
+//    }
 
     /**
      * Get a Mooshroom Variant type from Components.
@@ -184,6 +223,19 @@ public class EntityUtils
     }
 
     /**
+     * Get a Pig's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static ResourceKey<@NotNull PigSoundVariant> getPigSoundTypeFromComponents(@Nonnull Pig entity)
+//    {
+//        Holder<@NotNull PigSoundVariant> entry = entity.get(DataComponents.PIG_SOUND_VARIANT);
+//        return entry != null ? entry.unwrapKey().orElse(PigSoundVariants.CLASSIC) : PigSoundVariants.CLASSIC;
+//    }
+
+    /**
      * Get a Rabbit's Variant type from Components.
      *
      * @param entity ()
@@ -237,7 +289,7 @@ public class EntityUtils
     }
 
     /**
-     * Get a Wolves' Sound Variant and Collar Color from NBT.
+     * Get a Wolves' Sound Variant from NBT.
      *
      * @param entity ()
      * @return ()

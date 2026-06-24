@@ -12,6 +12,7 @@ import org.apache.commons.lang3.tuple.Triple;
 
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.*;
+import net.minecraft.entity.boss.dragon.phase.PhaseType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -98,7 +99,26 @@ public class NbtEntityUtils
         return nbt;
     }
 
-    /**
+	/**
+	 * Get EntityType Registry Reference
+	 *
+	 * @param id (id)
+	 * @param registry (registry)
+	 * @return ()
+	 */
+	public static RegistryEntry.Reference<EntityType<?>> getEntityTypeEntry(Identifier id, @Nonnull DynamicRegistryManager registry)
+	{
+		try
+		{
+			return registry.getOrThrow(Registries.ENTITY_TYPE.getKey()).getEntry(id).orElseThrow();
+		}
+		catch (Exception e)
+		{
+			return null;
+		}
+	}
+
+	/**
      * Get the AttributeContainer from NBT
      *
      * @param nbt ()
@@ -286,7 +306,49 @@ public class NbtEntityUtils
         return statusEffects;
     }
 
-    /**
+	/**
+	 * Decode Equipment Slot values from NBT.
+	 *
+	 * @param nbt ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static @Nullable EntityEquipment getEquipmentSlotsFromNbt(@Nonnull NbtCompound nbt, @Nonnull DynamicRegistryManager registry)
+	{
+		if (nbt.contains(NbtKeys.EQUIPMENT))
+		{
+			Optional<EntityEquipment> opt = EntityEquipment.CODEC.parse(registry.getOps(NbtOps.INSTANCE), nbt.get(NbtKeys.EQUIPMENT)).result();
+
+			if (opt.isPresent())
+			{
+				return opt.get();
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Encode Equipment Slots to NBT.
+	 *
+	 * @param equipment ()
+	 * @param registry ()
+	 * @return ()
+	 */
+	public static @Nullable NbtElement setEquipmentSlotsToNbt(@Nonnull EntityEquipment equipment, @Nonnull DynamicRegistryManager registry)
+	{
+		try
+		{
+			return EntityEquipment.CODEC.encodeStart(registry.getOps(NbtOps.INSTANCE), equipment).getOrThrow();
+		}
+		catch (Exception err)
+		{
+			MaLiLib.LOGGER.warn("setEquipmentSlotsToNbt(): Failed to parse Equipment Slots Object; {}", err.getMessage());
+			return null;
+		}
+	}
+
+	/**
      * Get a ItemStack List of all Equipped Hand Items.
      * 0/1 [{MainHand}, {OffHand}]
      *
@@ -516,6 +578,16 @@ public class NbtEntityUtils
         return Pair.of(breedingAge, forcedAge);
     }
 
+    public static boolean isAgeLockedFromNbt(@Nonnull NbtCompound nbt)
+    {
+        if (nbt.contains(NbtKeys.AGE_LOCKED))
+        {
+            return nbt.getBoolean(NbtKeys.AGE_LOCKED, false);
+        }
+
+        return false;
+    }
+
     /**
      * Get the Merchant Trade Offer's Object from NBT
      *
@@ -627,25 +699,6 @@ public class NbtEntityUtils
         }
 
         return -1;
-    }
-
-    /**
-     * Get EntityType Registry Reference
-     *
-     * @param id (id)
-     * @param registry (registry)
-     * @return ()
-     */
-    public static RegistryEntry.Reference<EntityType<?>> getEntityTypeEntry(Identifier id, @Nonnull DynamicRegistryManager registry)
-    {
-        try
-        {
-            return registry.getOrThrow(Registries.ENTITY_TYPE.getKey()).getEntry(id).orElseThrow();
-        }
-        catch (Exception e)
-        {
-            return null;
-        }
     }
 
     /**
@@ -799,6 +852,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Cat's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull CatSoundVariant> getCatSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull CatSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CAT_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Chicken's Variant from NBT.
      *
      * @param nbt ()
@@ -823,6 +904,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Chicken's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull ChickenSoundVariant> getChickenSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull ChickenSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CHICKEN_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Cow's Variant from NBT.
      *
      * @param nbt ()
@@ -845,6 +954,34 @@ public class NbtEntityUtils
 
         return null;
     }
+
+    /**
+     * Get a Cow's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull CowSoundVariant> getCowSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull CowSoundVariant> soundVariant = registry.lookupOrThrow(Registries.COW_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
 
     /**
      * Get a Mooshroom Variant from NBT.
@@ -943,7 +1080,27 @@ public class NbtEntityUtils
         return null;
     }
 
-    /**
+	/**
+	 * Get a Tropical Fish Pattern from NBT.
+	 *
+	 * @param nbt ()
+	 * @return ()
+	 */
+	public static @Nullable TropicalFishEntity.Pattern getFishPatternFromNbt(@Nonnull NbtCompound nbt)
+	{
+		if (nbt.contains(NbtKeys.VARIANT_2))
+		{
+			return nbt.get(NbtKeys.VARIANT_2, TropicalFishEntity.Variant.CODEC).orElse(TropicalFishEntity.DEFAULT_VARIANT).pattern();
+		}
+		else if (nbt.contains(NbtKeys.BUCKET_VARIANT))
+		{
+			return TropicalFishEntity.Pattern.byIndex(nbt.getInt(NbtKeys.BUCKET_VARIANT, 0) & '\uffff');
+		}
+
+		return null;
+	}
+
+	/**
      * Get a Wolves' Variant and Collar Color from NBT.
      *
      * @param nbt ()
@@ -1094,6 +1251,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Pig's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull PigSoundVariant> getPigSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull PigSoundVariant> soundVariant = registry.lookupOrThrow(Registries.PIG_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Fox's Variant type from NBT.
      *
      * @param nbt ()
@@ -1223,48 +1408,6 @@ public class NbtEntityUtils
     }
 
     /**
-     * Decode Equipment Slot values from NBT.
-     *
-     * @param nbt ()
-     * @param registry ()
-     * @return ()
-     */
-    public static @Nullable EntityEquipment getEquipmentSlotsFromNbt(@Nonnull NbtCompound nbt, @Nonnull DynamicRegistryManager registry)
-    {
-        if (nbt.contains(NbtKeys.EQUIPMENT))
-        {
-            Optional<EntityEquipment> opt = EntityEquipment.CODEC.parse(registry.getOps(NbtOps.INSTANCE), nbt.get(NbtKeys.EQUIPMENT)).result();
-
-            if (opt.isPresent())
-            {
-                return opt.get();
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Encode Equipment Slots to NBT.
-     *
-     * @param equipment ()
-     * @param registry ()
-     * @return ()
-     */
-    public static @Nullable NbtElement setEquipmentSlotsToNbt(@Nonnull EntityEquipment equipment, @Nonnull DynamicRegistryManager registry)
-    {
-        try
-        {
-            return EntityEquipment.CODEC.encodeStart(registry.getOps(NbtOps.INSTANCE), equipment).getOrThrow();
-        }
-        catch (Exception err)
-        {
-            MaLiLib.LOGGER.warn("setEquipmentSlotsToNbt(): Failed to parse Equipment Slots Object; {}", err.getMessage());
-            return null;
-        }
-    }
-
-    /**
      * Get a Mob's Home Pos and Radius from NBT
      * @param nbt ()
      * @return ()
@@ -1285,5 +1428,39 @@ public class NbtEntityUtils
         }
 
         return Pair.of(pos, radius);
+    }
+
+//	/**
+//	 * Get a Copper Golem's Weathering Data from NBT
+//     * 
+//	 * @param nbt ()
+//	 * @return ()
+//	 */
+//	public static Pair<Oxidizable.OxidationLevel, Long> getWeatheringDataFromNbt(@Nonnull NbtCompound nbt)
+//	{
+//		Oxidizable.OxidationLevel level = Oxidizable.OxidationLevel.UNAFFECTED;
+//		long age = -1L;
+//
+//		if (nbt.contains(NbtKeys.WEATHER_STATE))
+//		{
+//			level = nbt.get(NbtKeys.WEATHER_STATE, Oxidizable.OxidationLevel.CODEC).orElse(Oxidizable.OxidationLevel.UNAFFECTED);
+//		}
+//
+//		if (nbt.contains(NbtKeys.NEXT_WEATHER_AGE))
+//		{
+//			age = nbt.getLong(NbtKeys.NEXT_WEATHER_AGE, -1L);
+//		}
+//
+//      return Pair.of(level, age);
+//    }
+
+    public static PhaseType<?> getDragonPhaseFromNbt(@Nonnull NbtCompound nbt)
+    {
+        if (nbt.contains(NbtKeys.DRAGON_PHASE))
+        {
+            return PhaseType.getFromId(nbt.getInt(NbtKeys.DRAGON_PHASE, -1));
+        }
+
+        return null;
     }
 }

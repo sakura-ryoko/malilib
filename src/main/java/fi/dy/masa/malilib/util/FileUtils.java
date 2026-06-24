@@ -10,9 +10,12 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
+import net.minecraft.client.MinecraftClient;
+
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.value.FileWriteType;
-import fi.dy.masa.malilib.util.game.wrap.GameWrap;
+import fi.dy.masa.malilib.gui.Message;
 
 /**
  * File has been merged with Post-Rewrite FileUtils
@@ -25,33 +28,48 @@ public class FileUtils
     public static final Predicate<Path> JSON_FILEFILTER = (f) -> Files.isRegularFile(f) && f.getFileName().toString().endsWith(".json");
 
     /**
-     * Please stop using the File object, use {@link #getConfigDirectoryAsPath()}
-     * @return ()
+     * Please migrate to using 'getConfigDirectory' again
      */
-    @Deprecated(forRemoval = true)
-    public static File getConfigDirectory()
+    @Deprecated
+    public static Path getConfigDirectoryAsPath()
     {
-        return new File(GameWrap.getClient().runDirectory, "config");
+        return getConfigDirectory();
+    }
+
+    @Deprecated
+    public static File getConfigDirectoryAsFile()
+    {
+        return getConfigDirectory().toFile();
     }
 
     /**
-     * Please stop using the File object, use {@link #getMinecraftDirectoryAsPath()}
-     * @return ()
+     * Please migrate to using 'getMinecraftDirectory' again
      */
-    @Deprecated(forRemoval = true)
-    public static File getMinecraftDirectory()
-    {
-        return GameWrap.getClient().runDirectory;
-    }
-
-    public static Path getConfigDirectoryAsPath()
-    {
-        return GameWrap.getClient().runDirectory.toPath().resolve("config");
-    }
-
+    @Deprecated
     public static Path getMinecraftDirectoryAsPath()
     {
-        return GameWrap.getClient().runDirectory.toPath();
+        return getMinecraftDirectory();
+    }
+
+    @Deprecated
+    public static File getMinecraftDirectoryAsFile()
+    {
+        return getMinecraftDirectory().toFile();
+    }
+
+    public static Path getConfigDirectory()
+    {
+        return getMinecraftDirectory().resolve("config");
+    }
+
+    public static Path getLogsDirectory()
+    {
+        return getMinecraftDirectory().resolve("logs");
+    }
+
+    public static Path getMinecraftDirectory()
+    {
+        return MinecraftClient.getInstance().runDirectory.toPath();
     }
 
     public static Path getRootDirectory()
@@ -88,28 +106,58 @@ public class FileUtils
         return createDirectoriesIfMissing(dir, MaLiLib.LOGGER::warn);
     }
 
-    public static boolean createDirectoriesIfMissing(Path dir,
-                                                     @Nullable Consumer<String> messageConsumer)
+    public static boolean createDirectoriesIfMissing(Path dir, @Nullable Consumer<String> messageConsumer)
     {
-        try
+        if (!Files.isDirectory(dir))
         {
-            if (Files.isDirectory(dir) == false)
+            try
             {
                 Files.createDirectories(dir);
             }
+            catch (Exception e)
+            {
+                if (messageConsumer != null)
+                {
+                    messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_directory",
+                                                                 dir.toAbsolutePath()));
+                }
+
+                return false;
+            }
         }
-        catch (Exception e)
+
+        if (!Files.isWritable(dir))
         {
             if (messageConsumer != null)
             {
-                messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_directory",
+                messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_writeable_directory",
                                                              dir.toAbsolutePath()));
             }
 
             return false;
         }
 
+        if (MaLiLibReference.DEBUG_MODE)
+        {
+            MaLiLib.LOGGER.warn("createDirectoriesIfMissing: '{}'", dir.toAbsolutePath().toString());
+        }
+
         return Files.isDirectory(dir);
+    }
+
+    public static boolean createDirectoriesIfMissingOrInvalid(Path dir)
+    {
+        return createDirectoriesIfMissingOrInvalid(dir, MaLiLib.LOGGER::warn);
+    }
+
+    public static boolean createDirectoriesIfMissingOrInvalid(Path dir, @Nullable Consumer<String> messageConsumer)
+    {
+        if (Files.exists(dir) && !Files.isDirectory(dir))
+        {
+            delete(dir, messageConsumer);
+        }
+
+        return createDirectoriesIfMissing(dir, messageConsumer);
     }
 
     public static boolean createFile(Path file)
@@ -122,7 +170,13 @@ public class FileUtils
         try
         {
             Files.createFile(file);
-            return true;
+
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("createFile: '{}'", file.toAbsolutePath().toString());
+            }
+
+            return Files.isRegularFile(file);
         }
         catch (Exception e)
         {
@@ -164,7 +218,12 @@ public class FileUtils
                 Files.copy(srcFile, dstFile, StandardCopyOption.COPY_ATTRIBUTES);
             }
 
-            return true;
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("copy: '{}' -> '{}'", srcFile.toAbsolutePath().toString(), dstFile.toAbsolutePath().toString());
+            }
+
+            return Files.exists(dstFile);
         }
         catch (Exception e)
         {
@@ -202,7 +261,12 @@ public class FileUtils
                 Files.move(srcFile, dstFile);
             }
 
-            return true;
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("move: '{}' -> '{}'", srcFile.toAbsolutePath().toString(), dstFile.toAbsolutePath().toString());
+            }
+
+            return Files.exists(dstFile);
         }
         catch (Exception e)
         {
@@ -222,7 +286,13 @@ public class FileUtils
         try
         {
             Files.delete(file);
-            return true;
+
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("delete: '{}'", file.toAbsolutePath().toString());
+            }
+
+            return !Files.exists(file);
         }
         catch (Exception e)
         {
@@ -232,7 +302,21 @@ public class FileUtils
         }
     }
 
-    /*
+    public static boolean deleteIfExists(Path file)
+    {
+        return deleteIfExists(file, MaLiLib.LOGGER::warn);
+    }
+
+    public static boolean deleteIfExists(Path file, Consumer<String> messageConsumer)
+    {
+        if (Files.exists(file))
+        {
+            return delete(file, messageConsumer);
+        }
+
+        return !Files.exists(file);
+    }
+
     public static boolean copyFileWithMessage(Path oldFile, Path newDir, String newName)
     {
         String originalFileName = oldFile.getFileName().toString();
@@ -249,7 +333,8 @@ public class FileUtils
 
     public static boolean copyFileWithMessage(Path oldFile, Path newFile)
     {
-        return copy(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+//        return copy(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+        return copy(oldFile, newFile, false, m -> InfoUtils.showGuiAndInGameMessage(Message.MessageType.ERROR, m));
     }
 
     public static boolean moveFileWithMessage(Path oldFile, Path newDir, String newName)
@@ -268,9 +353,9 @@ public class FileUtils
 
     public static boolean moveFileWithMessage(Path oldFile, Path newFile)
     {
-        return move(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+//        return move(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+        return move(oldFile, newFile, false, m -> InfoUtils.showGuiAndInGameMessage(Message.MessageType.ERROR, m));
     }
-     */
 
     /**
      * Checks that the target directory exists, and the file either doesn't exist,
@@ -307,6 +392,7 @@ public class FileUtils
         return false;
     }
 
+    @Deprecated
     public static File getCanonicalFileIfPossible(File file)
     {
         try
@@ -318,9 +404,7 @@ public class FileUtils
                 file = fileCan;
             }
         }
-        catch (IOException e)
-        {
-        }
+        catch (IOException ignored) { }
 
         return file;
     }
@@ -336,6 +420,7 @@ public class FileUtils
         return file;
     }
 
+    @Deprecated(forRemoval = true)
     public static String getJoinedTrailingPathElements(File file, File rootPath, int maxStringLength, String separator)
     {
         String path = "";
@@ -467,6 +552,12 @@ public class FileUtils
         {
             dataWriter.accept(writer);
             writer.close();
+
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("writeDataToExactFile: '{}'", file.toAbsolutePath().toString());
+            }
+
             return true;
         }
         catch (Exception e)

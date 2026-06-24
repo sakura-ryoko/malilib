@@ -2,24 +2,19 @@ package fi.dy.masa.malilib.hotkeys;
 
 import java.util.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.ApiStatus;
-import org.lwjgl.glfw.GLFW;
-
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.PrimitiveCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-
+import org.jetbrains.annotations.ApiStatus;
+import org.lwjgl.glfw.GLFW;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.PrimitiveCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibConfigs;
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.hotkeys.KeybindSettings.Context;
-import fi.dy.masa.malilib.util.GuiUtils;
-import fi.dy.masa.malilib.util.IF3KeyStateSetter;
-import fi.dy.masa.malilib.util.InfoUtils;
-import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.*;
 
 public class KeybindMulti implements IKeybind
 {
@@ -35,11 +30,12 @@ public class KeybindMulti implements IKeybind
 
     private final String defaultStorageString;
     private final KeybindSettings defaultSettings;
-    private List<Integer> keyCodes = new ArrayList<>(4);
+    private final List<Integer> keyCodes = new ArrayList<>(4);
     private KeybindSettings settings;
     private boolean pressed;
     private boolean pressedLast;
     private int heldTime;
+	private boolean dirty;
     @Nullable
     private IHotkeyCallback callback;
 
@@ -58,12 +54,6 @@ public class KeybindMulti implements IKeybind
     }
 
     @Override
-    public Codec<KeybindMulti> codec()
-    {
-        return CODEC;
-    }
-
-    @Override
     public KeybindSettings getSettings()
     {
         return this.settings;
@@ -72,7 +62,13 @@ public class KeybindMulti implements IKeybind
     @Override
     public void setSettings(KeybindSettings settings)
     {
+		KeybindSettings oldSettings = this.settings;
         this.settings = settings;
+
+		if (!oldSettings.equals(settings))
+		{
+			this.markDirty();
+		}
     }
 
     @Override
@@ -87,7 +83,25 @@ public class KeybindMulti implements IKeybind
         return this.keyCodes.isEmpty() == false || this.settings.getAllowEmpty();
     }
 
-    /**
+	@Override
+	public boolean isDirty()
+	{
+		return this.dirty;
+	}
+
+	@Override
+	public void markDirty()
+	{
+		this.dirty = true;
+	}
+
+	@Override
+	public void markClean()
+	{
+		this.dirty = false;
+	}
+
+	/**
      * Checks if this keybind is now active but previously was not active,
      * and then updates the cached state.
      * @return true if this keybind just became pressed
@@ -222,6 +236,7 @@ public class KeybindMulti implements IKeybind
         this.keyCodes.clear();
         this.pressed = false;
         this.heldTime = 0;
+		this.markDirty();
     }
 
     @Override
@@ -230,6 +245,7 @@ public class KeybindMulti implements IKeybind
         if (this.keyCodes.contains(keyCode) == false)
         {
             this.keyCodes.add(keyCode);
+	        this.markDirty();
         }
     }
 
@@ -248,6 +264,7 @@ public class KeybindMulti implements IKeybind
     public void removeKey(int keyCode)
     {
         this.keyCodes.remove(keyCode);
+	    this.markDirty();
     }
 
     @Override
@@ -292,7 +309,13 @@ public class KeybindMulti implements IKeybind
     @Override
     public void resetSettingsToDefaults()
     {
+		KeybindSettings oldSettings = this.settings;
         this.settings = this.defaultSettings;
+
+		if (!oldSettings.equals(this.settings))
+		{
+			this.markDirty();
+		}
     }
 
     @Override
@@ -328,6 +351,7 @@ public class KeybindMulti implements IKeybind
     @Override
     public void setValueFromString(String str)
     {
+		String oldString = this.getStringValue();
         this.clearKeys();
         String[] keys = str.split(",");
 
@@ -345,6 +369,11 @@ public class KeybindMulti implements IKeybind
                 }
             }
         }
+
+		if (!oldString.equals(this.getStringValue()))
+		{
+			this.markDirty();
+		}
     }
 
     @Override
@@ -355,7 +384,12 @@ public class KeybindMulti implements IKeybind
 
     public static int getKeyCode(KeyBinding keybind)
     {
-        InputUtil.Key input = InputUtil.fromTranslationKey(keybind.getBoundKeyTranslationKey());
+		if (!InputUtils.isBound(keybind))
+		{
+			return KeyCodes.KEY_NONE;
+		}
+
+	    InputUtil.Key input = InputUtils.getBoundKey(keybind);
         return input.getCategory() == InputUtil.Type.MOUSE ? input.getCode() - 100 : input.getCode();
     }
 
@@ -432,7 +466,14 @@ public class KeybindMulti implements IKeybind
     public static KeybindMulti fromStorageString(String str, KeybindSettings settings)
     {
         KeybindMulti keybind = new KeybindMulti(str, settings);
+        final String oldValue = keybind.getStringValue();
         keybind.setValueFromString(str);
+
+        if (!oldValue.equals(keybind.getStringValue()))
+        {
+            keybind.markDirty();
+        }
+
         return keybind;
     }
 
@@ -570,7 +611,7 @@ public class KeybindMulti implements IKeybind
         return triggeredCount;
     }
 
-    public IHotkeyCallback getCallback() {
+    public @Nullable IHotkeyCallback getCallback() {
         return callback;
     }
 }

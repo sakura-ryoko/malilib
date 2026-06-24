@@ -8,10 +8,8 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.CrafterBlockEntity;
 import net.minecraft.block.enums.Orientation;
 import net.minecraft.fluid.Fluids;
@@ -20,19 +18,19 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.state.StateManager;
-import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.*;
+import net.minecraft.state.property.Properties;
 import net.minecraft.storage.NbtWriteView;
-import net.minecraft.storage.WriteView;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-import fi.dy.masa.malilib.data.MaLiLibTag;
+import fi.dy.masa.malilib.data.CachedTagUtils;
 import fi.dy.masa.malilib.util.StringUtils;
-import fi.dy.masa.malilib.util.data.ResourceLocation;
 import fi.dy.masa.malilib.util.game.wrap.RegistryUtils;
 import fi.dy.masa.malilib.util.nbt.NbtView;
 
@@ -53,7 +51,12 @@ public class BlockUtils
     {
         int index = str.indexOf("["); // [prop=value]
         String blockName = index != -1 ? str.substring(0, index) : str;
-        ResourceLocation id = ResourceLocation.of(blockName);
+        Identifier id = Identifier.tryParse(blockName);
+
+        if (id == null)
+        {
+            return Optional.empty();
+        }
 
         if (RegistryUtils.getBlockById(id) != null)
         {
@@ -153,14 +156,18 @@ public class BlockUtils
      */
     public static String getBlockStateStringFromTag(NbtCompound stateTag)
     {
-        String name = stateTag.getString("Name", "");
+        String name = stateTag.contains("name")
+                      ? stateTag.getString("name", "")
+                      : stateTag.getString("Name", "");
 
-        if (stateTag.contains("Properties") == false)
+        if (!stateTag.contains("properties") && !stateTag.contains("Properties"))
         {
             return name;
         }
 
-        NbtCompound propTag = stateTag.getCompoundOrEmpty("Properties");
+        NbtCompound propTag = stateTag.contains("properties")
+                              ? stateTag.getCompoundOrEmpty("properties")
+                              : stateTag.getCompoundOrEmpty("Properties");
         ArrayList<Pair<String, String>> props = new ArrayList<>();
 
         for (String key : propTag.getKeys())
@@ -508,9 +515,11 @@ public class BlockUtils
      */
     public static void setStackNbt(@Nonnull ItemStack stack, @Nonnull BlockEntity be, @Nonnull DynamicRegistryManager registry)
     {
-        NbtCompound nbt = be.createComponentlessNbt(registry);
+        if (stack.isEmpty()) return;
+        NbtCompound nbt = be.createComponentlessNbt(registry);  //
         NbtView view = NbtView.getWriter(registry);
-        view = view.writeNbt(nbt);
+        view = view.writeNbt(nbt);      //
+//        be.writeComponentlessData(view.getWriter());
         BlockItem.setBlockEntityData(stack, be.getType(), (NbtWriteView) view.getWriter());
         stack.applyComponentsFrom(be.createComponentMap());
     }
@@ -524,15 +533,12 @@ public class BlockUtils
      */
     public static boolean isInSameGroup(BlockState left, BlockState right)
     {
-        for (TagKey<Block> tagKey : MaLiLibTag.Blocks.REPLACEABLE_GROUPS)
-        {
-            if (left.isIn(tagKey) && right.isIn(tagKey))
-            {
-                return true;
-            }
-        }
+        Pair<RegistryEntryList<Block>, RegistryEntry<Block>> pairLeft = CachedTagUtils.matchReplaceableBlockTag(left);
+        Pair<RegistryEntryList<Block>, RegistryEntry<Block>> pairRight = CachedTagUtils.matchReplaceableBlockTag(right);
 
-        return false;
+        // Do not check the block tag (getRight())
+        return pairLeft.getLeft() != null && pairRight.getLeft() != null &&
+               pairLeft.getLeft().getTagKey().equals(pairRight.getLeft().getTagKey());
     }
 
     /**

@@ -3,9 +3,12 @@ package fi.dy.masa.malilib.util.data.tag;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Objects;
 
 import fi.dy.masa.malilib.util.data.Constants;
+import fi.dy.masa.malilib.util.data.tag.util.DataTypeUtils;
 import fi.dy.masa.malilib.util.data.tag.util.SizeTracker;
+import fi.dy.masa.malilib.util.data.tag.util.SizeTrackerException;
 
 public class StringData extends BaseData
 {
@@ -38,15 +41,28 @@ public class StringData extends BaseData
     }
 
     @Override
-    public void write(DataOutput output) throws IOException
+    public boolean isEmpty()
+    {
+        return this.value.isEmpty();
+    }
+
+    @Override
+    public int sizeInBytes()
+    {
+        return (int) Math.min(Short.BYTES + DataTypeUtils.getUTFLength(this.value), Integer.MAX_VALUE);
+    }
+
+    @Override
+    public void write(DataOutput output) throws IOException, SizeTrackerException
     {
         output.writeUTF(this.value);
     }
 
-    public static StringData read(DataInput input, int depth, SizeTracker sizeTracker) throws IOException
+    public static StringData read(DataInput input, int depth, SizeTracker sizeTracker)
+            throws IOException, SizeTrackerException
     {
         String str = input.readUTF();
-        sizeTracker.increment(str.length() + 2);
+        sizeTracker.increment(Short.BYTES + DataTypeUtils.getUTFLength(str));
         return new StringData(str);
     }
 
@@ -67,5 +83,22 @@ public class StringData extends BaseData
         }
 
         return sb.append('"').toString();
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || this.getClass() != o.getClass()) { return false; }
+
+        StringData other = (StringData) o;
+
+        return Objects.equals(this.value, other.value);
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return this.value != null ? this.value.hashCode() : 0;
     }
 }

@@ -83,6 +83,19 @@ public class WidgetSearchBarConfigs extends WidgetSearchBar
         return super.onKeyTypedImpl(keyCode, scanCode, modifiers);
     }
 
+    // This stops you from typing in the Search box
+    // while also setting a Search Keybind at the same time ...
+    @Override
+    protected boolean onCharTypedImpl(char charIn, int modifiers)
+    {
+        if (this.searchOpen && this.button.isSelected())
+        {
+            return true;
+        }
+
+        return super.onCharTypedImpl(charIn, modifiers);
+    }
+
     @Override
     public void render(DrawContext drawContext, int mouseX, int mouseY, boolean selected)
     {
@@ -91,6 +104,15 @@ public class WidgetSearchBarConfigs extends WidgetSearchBar
         if (this.searchOpen)
         {
             this.button.render(drawContext, mouseX, mouseY, false);
+
+            if (!this.hasFilter())
+            {
+                this.searchBox.setHoverTooltip("malilib.gui.button.hover.search_bar_hotkey");
+            }
+            else
+            {
+                this.searchBox.clearHoverTooltip();
+            }
         }
     }
 }

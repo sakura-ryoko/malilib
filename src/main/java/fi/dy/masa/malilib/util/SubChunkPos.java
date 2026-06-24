@@ -8,6 +8,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 
+/**
+ * See {@link fi.dy.masa.malilib.util.position.SubChunkPos}
+ */
 public class SubChunkPos extends Vec3i
 {
     public static final Codec<SubChunkPos> BLOCK_POS_CODEC = RecordCodecBuilder.create(
