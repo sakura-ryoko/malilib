@@ -34,6 +34,7 @@ import fi.dy.masa.malilib.gui.wrappers.TextFieldWrapper;
 import fi.dy.masa.malilib.interfaces.IStringConsumer;
 import fi.dy.masa.malilib.render.MessageRenderer;
 import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.InputUtils;
 import fi.dy.masa.malilib.util.KeyCodes;
 
 public abstract class GuiBase extends Screen implements IMessageConsumer, IStringConsumer
@@ -909,24 +910,27 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         MinecraftClient.getInstance().setScreen(gui);
     }
 
-	public static boolean isShiftDown()
-	{
-		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)
-				|| InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
-	}
+    /**
+     * @implNote See {@link InputUtils}
+     */
+    public static boolean isShiftDown()
+    {
+        return InputUtils.isShiftDown();
+    }
 
-	public static boolean isCtrlDown()
-	{
-		return Util.getOperatingSystem() == Util.OperatingSystem.OSX
-			   ? InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SUPER)
-					   || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_SUPER)
-			   : InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-					   || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL);
-	}
+    /**
+     * @implNote See {@link InputUtils}
+     */
+    public static boolean isCtrlDown()
+    {
+        return InputUtils.isCtrlDown();
+    }
 
-	public static boolean isAltDown()
-	{
-		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_ALT)
-				|| InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_ALT);
-	}
+    /**
+     * @implNote See {@link InputUtils}
+     */
+    public static boolean isAltDown()
+    {
+        return InputUtils.isAltDown();
+    }
 }

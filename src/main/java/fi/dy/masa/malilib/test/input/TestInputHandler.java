@@ -13,6 +13,7 @@ import fi.dy.masa.malilib.hotkeys.*;
 import fi.dy.masa.malilib.render.InventoryOverlayScreen;
 import fi.dy.masa.malilib.test.config.ConfigTestEnum;
 import fi.dy.masa.malilib.test.config.TestHotkeys;
+import fi.dy.masa.malilib.test.gui.GuiTestBlockStateList;
 import fi.dy.masa.malilib.test.gui.GuiTestFileBrowser;
 import fi.dy.masa.malilib.test.gui.GuiTestPosEditor;
 import fi.dy.masa.malilib.test.gui.GuiTestTextFields;
@@ -49,6 +50,7 @@ public class TestInputHandler implements IKeybindProvider
         MaLiLibConfigs.Test.TEST_INVENTORY_OVERLAY.getKeybind().setCallback(this.callback);
         TestHotkeys.TEST_INVENTORY_OVERLAY_TOGGLE.getKeybind().setCallback(this.callback);
         TestHotkeys.TEST_GUI_KEYBIND.getKeybind().setCallback(this.callback);
+        TestHotkeys.TEST_GUI_BLOCK_LIST.getKeybind().setCallback(this.callback);
         TestHotkeys.TEST_GUI_EDITOR_KEYBIND.getKeybind().setCallback(this.callback);
         TestHotkeys.TEST_GUI_FILE_BROWSER_KEYBIND.getKeybind().setCallback(this.callback);
         TestHotkeys.TEST_RUN_DATETIME_TEST.getKeybind().setCallback(this.callback);
@@ -126,8 +128,12 @@ public class TestInputHandler implements IKeybindProvider
             else if (key == TestHotkeys.TEST_GUI_KEYBIND.getKeybind())
             {
                 System.out.printf("testGuiKeybind Callback Action: [%s] (Cancel = false)\n", action.getStringValue());
-//                GuiBase.openGui(new GuiTestBlockStateList());
                 GuiBase.openGui(new GuiTestTextFields());
+            }
+            else if (key == TestHotkeys.TEST_GUI_BLOCK_LIST.getKeybind())
+            {
+                System.out.printf("testGuiBlockListKeybind Callback Action: [%s] (Cancel = false)\n", action.getStringValue());
+                GuiBase.openGui(new GuiTestBlockStateList());
             }
             else if (key == TestHotkeys.TEST_GUI_EDITOR_KEYBIND.getKeybind())
             {

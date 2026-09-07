@@ -15,6 +15,9 @@ import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.PooledByteBufAllocator;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibConfigs;
+import fi.dy.masa.malilib.gui.Message;
+import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.data.tag.BaseData;
 import fi.dy.masa.malilib.util.data.tag.EmptyData;
 
@@ -52,11 +55,21 @@ public class DataByteBufUtils
 			catch (Exception e2)
 			{
 				MaLiLib.LOGGER.error("DataByteBufUtils: Exception while reading data from (Uncompressed) ByteBuf; {}", e2.getLocalizedMessage());
+
+				if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+				{
+					InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.uncompressed_network_read_data_failed", e2.getLocalizedMessage());
+				}
 			}
 		}
 		catch (Exception e)
 		{
 			MaLiLib.LOGGER.error("DataByteBufUtils: Exception while reading data from ByteBuf; {}", e.getLocalizedMessage());
+
+			if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+			{
+				InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.compressed_network_read_data_failed", e.getLocalizedMessage());
+			}
 		}
 
 		return Optional.empty();
@@ -101,8 +114,15 @@ public class DataByteBufUtils
 			{
 				if (!DataFileUtils.writeToNbtStream(os, data, rootTagName, SizeTracker.NETWORK_MAX_BYTES))
 				{
-					MaLiLib.LOGGER.error("DataByteBufUtils#toByteBuf: Error while writing data to ByteBuf.");
-					throw new IOException("Exception writing data to ByteBuf.");
+					final String msg = "Exception writing data to ByteBuf IO Stream";
+					MaLiLib.LOGGER.error("DataByteBufUtils#toByteBuf: {}.", msg);
+
+					if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+					{
+						InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.write_network_data_io_stream_failed", msg);
+					}
+
+					throw new IOException(msg);
 				}
 			}
 
@@ -113,6 +133,12 @@ public class DataByteBufUtils
 		{
 			byteBuf.release();
 			MaLiLib.LOGGER.error("DataByteBufUtils: Exception while writing data to a ByteBuf; {}", e.getLocalizedMessage());
+
+			if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+			{
+				InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.write_network_data_failed", e.getLocalizedMessage());
+			}
+
 			throw e;
 		}
 		finally

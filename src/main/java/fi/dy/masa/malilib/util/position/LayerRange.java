@@ -78,8 +78,9 @@ public class LayerRange
 	    }
     };
 
-    public static final int WORLD_VERTICAL_SIZE_MAX = 255;
-    public static final int WORLD_VERTICAL_SIZE_MIN = 0;
+    public static final LayerRange EMPTY = new LayerRange(null);
+//    public static final int WORLD_VERTICAL_SIZE_MAX = 255;
+//    public static final int WORLD_VERTICAL_SIZE_MIN = 0;
 
     protected IRangeChangeListener refresher;
     protected LayerMode layerMode = LayerMode.ALL;
@@ -234,7 +235,10 @@ public class LayerRange
     {
         this.layerMode = mode;
 
-        this.refresher.updateAll();
+        if (this.refresher != null)
+        {
+            this.refresher.updateAll();
+        }
 
         if (printMessage)
         {
@@ -247,7 +251,11 @@ public class LayerRange
     {
         this.axis = axis;
 
-        this.refresher.updateAll();
+        if (this.refresher != null)
+        {
+            this.refresher.updateAll();
+        }
+
         String val = GuiBase.TXT_GREEN + axis.name();
         InfoUtils.printActionbarMessage("malilib.message.set_layer_axis_to", val);
     }
@@ -443,7 +451,10 @@ public class LayerRange
         switch (this.layerMode)
         {
             case ALL:
-                this.refresher.updateAll();
+                if (this.refresher != null)
+                {
+                    this.refresher.updateAll();
+                }
                 return;
             case SINGLE_LAYER:
             {
@@ -484,13 +495,22 @@ public class LayerRange
         switch (this.axis)
         {
             case X:
-                this.refresher.updateBetweenX(layerMin, layerMax);
+                if (this.refresher != null)
+                {
+                    this.refresher.updateBetweenX(layerMin, layerMax);
+                }
                 break;
             case Y:
-                this.refresher.updateBetweenY(layerMin, layerMax);
+                if (this.refresher != null)
+                {
+                    this.refresher.updateBetweenY(layerMin, layerMax);
+                }
                 break;
             case Z:
-                this.refresher.updateBetweenZ(layerMin, layerMax);
+                if (this.refresher != null)
+                {
+                    this.refresher.updateBetweenZ(layerMin, layerMax);
+                }
                 break;
         }
     }
@@ -870,8 +890,8 @@ public class LayerRange
     {
         int worldMinH = -30000000;
         int worldMaxH =  30000000;
-        int worldMinY = world != null ? world.getBottomY() : -64;
-        int worldMaxY = world != null ? world.getTopYInclusive() : 319;
+        int worldMinY = world != null ? world.getBottomY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+        int worldMaxY = world != null ? world.getTopYInclusive() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
         int minX = worldMinH;
         int minY = worldMinY;
         int minZ = worldMinH;
@@ -917,41 +937,49 @@ public class LayerRange
         return newRange;
     }
 
+    public boolean isEmpty()
+    {
+        return this.equals(EMPTY);
+    }
+
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        obj.add("mode", new JsonPrimitive(this.layerMode.getStringValue()));
-        obj.add("axis", new JsonPrimitive(this.axis.getId()));
-        obj.add("follow_player", new JsonPrimitive(this.followPlayer));
-        obj.add("layer_single", new JsonPrimitive(this.layerSingle));
-        obj.add("layer_above", new JsonPrimitive(this.layerAbove));
-        obj.add("layer_below", new JsonPrimitive(this.layerBelow));
-        obj.add("layer_range_min", new JsonPrimitive(this.layerRangeMin));
-        obj.add("layer_range_max", new JsonPrimitive(this.layerRangeMax));
-        obj.add("player_follow_offset", new JsonPrimitive(this.playerFollowOffset));
-        obj.add("hotkey_range_min", new JsonPrimitive(this.hotkeyRangeMin));
-        obj.add("hotkey_range_max", new JsonPrimitive(this.hotkeyRangeMax));
+        if (!this.isEmpty())
+        {
+            obj.add("mode", new JsonPrimitive(this.layerMode.name()));
+            obj.add("axis", new JsonPrimitive(this.axis.getId()));
+            obj.add("follow_player", new JsonPrimitive(this.followPlayer));
+            obj.add("layer_single", new JsonPrimitive(this.layerSingle));
+            obj.add("layer_above", new JsonPrimitive(this.layerAbove));
+            obj.add("layer_below", new JsonPrimitive(this.layerBelow));
+            obj.add("layer_range_min", new JsonPrimitive(this.layerRangeMin));
+            obj.add("layer_range_max", new JsonPrimitive(this.layerRangeMax));
+            obj.add("player_follow_offset", new JsonPrimitive(this.playerFollowOffset));
+            obj.add("hotkey_range_min", new JsonPrimitive(this.hotkeyRangeMin));
+            obj.add("hotkey_range_max", new JsonPrimitive(this.hotkeyRangeMax));
+        }
 
         return obj;
     }
 
     public void fromJson(JsonObject obj)
     {
-        this.layerMode = LayerMode.fromStringStatic(JsonUtils.getString(obj, "mode"));
+        this.layerMode = LayerMode.fromStringStatic(JsonUtils.getStringOrDefault(obj, "mode", LayerMode.ALL.getStringValue()));
         final String axis = JsonUtils.getStringOrDefault(obj, "axis", "y");
         this.axis = Direction.Axis.fromId(axis != null ? axis.toLowerCase() : "y");
         if (this.axis == null) { this.axis = Direction.Axis.Y; }
 
-        this.followPlayer = JsonUtils.getBoolean(obj, "follow_player");
-        this.layerSingle = JsonUtils.getInteger(obj, "layer_single");
-        this.layerAbove = JsonUtils.getInteger(obj, "layer_above");
-        this.layerBelow = JsonUtils.getInteger(obj, "layer_below");
-        this.layerRangeMin = JsonUtils.getInteger(obj, "layer_range_min");
-        this.layerRangeMax = JsonUtils.getInteger(obj, "layer_range_max");
-        this.playerFollowOffset = JsonUtils.getInteger(obj, "player_follow_offset");
-        this.hotkeyRangeMin = JsonUtils.getBoolean(obj, "hotkey_range_min");
-        this.hotkeyRangeMax = JsonUtils.getBoolean(obj, "hotkey_range_max");
+        this.followPlayer = JsonUtils.getBooleanOrDefault(obj, "follow_player", false);
+        this.layerSingle = JsonUtils.getIntegerOrDefault(obj, "layer_single", 0);
+        this.layerAbove = JsonUtils.getIntegerOrDefault(obj, "layer_above", 0);
+        this.layerBelow = JsonUtils.getIntegerOrDefault(obj, "layer_below", 0);
+        this.layerRangeMin = JsonUtils.getIntegerOrDefault(obj, "layer_range_min", 0);
+        this.layerRangeMax = JsonUtils.getIntegerOrDefault(obj, "layer_range_max", 0);
+        this.playerFollowOffset = JsonUtils.getIntegerOrDefault(obj, "player_follow_offset", 0);
+        this.hotkeyRangeMin = JsonUtils.getBooleanOrDefault(obj, "hotkey_range_min", false);
+        this.hotkeyRangeMax = JsonUtils.getBooleanOrDefault(obj, "hotkey_range_max", false);
     }
 
     public static LayerRange createFromJson(JsonObject obj, IRangeChangeListener refresher)
@@ -959,5 +987,65 @@ public class LayerRange
         LayerRange range = new LayerRange(refresher);
         range.fromJson(obj);
         return range;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "LayerRange{"
+                + "layerMode=" + this.layerMode.getStringValue()
+                + ", axis=" + this.axis.getId()
+                + ", followPlayer=" + this.followPlayer
+                + ", layerSingle=" + this.layerSingle
+                + ", layerAbove=" + this.layerAbove
+                + ", layerBelow=" + this.layerBelow
+                + ", layerRangeMin=" + this.layerRangeMin
+                + ", layerRangeMax=" + this.layerRangeMax
+                + ", hotkeyRangeMin=" + this.hotkeyRangeMin
+                + ", hotkeyRangeMax=" + this.hotkeyRangeMax
+                + ", playerFollowOffset=" + this.playerFollowOffset
+                + ", hotkeyRangeMin=" + this.hotkeyRangeMin
+                + ", hotkeyRangeMax=" + this.hotkeyRangeMax
+                + '}';
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || getClass() != o.getClass()) { return false; }
+        LayerRange that = (LayerRange) o;
+
+        if (this.layerMode != that.layerMode) { return false; }
+        if (this.axis != that.axis) { return false; }
+        if (this.followPlayer != that.followPlayer) { return false; }
+        if (this.layerSingle != that.layerSingle) { return false; }
+        if (this.layerAbove != that.layerAbove) { return false; }
+        if (this.layerBelow != that.layerBelow) { return false; }
+        if (this.layerRangeMin != that.layerRangeMin) { return false; }
+        if (this.layerRangeMax != that.layerRangeMax) { return false; }
+        if (this.hotkeyRangeMin != that.hotkeyRangeMin) { return false; }
+        if (this.hotkeyRangeMax != that.hotkeyRangeMax) { return false; }
+
+        return this.playerFollowOffset == that.playerFollowOffset;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        int result = this.layerMode != null ? this.layerMode.hashCode() : 0;
+
+        result = 31 * result + (this.axis != null ? this.axis.hashCode() : 0);
+        result = 31 * result + Boolean.hashCode(this.followPlayer);
+        result = 31 * result + this.layerSingle;
+        result = 31 * result + this.layerAbove;
+        result = 31 * result + this.layerBelow;
+        result = 31 * result + this.layerRangeMin;
+        result = 31 * result + this.layerRangeMax;
+        result = 31 * result + Boolean.hashCode(this.hotkeyRangeMin);
+        result = 31 * result + Boolean.hashCode(this.hotkeyRangeMax);
+        result = 31 * result + this.playerFollowOffset;
+
+        return result;
     }
 }

@@ -1042,6 +1042,86 @@ public abstract class MixinRenderPipelines
 //                              .withDepthWrite(false)
 //                              .build();
 
+        // todo FAKE_LINES Snippet
+        MaLiLibPipelines.FAKE_LINES_STAGE =
+                RenderPipeline.builder(TRANSFORMS_PROJECTION_FOG_SNIPPET, GLOBALS_SNIPPET)
+                              .withVertexShader(getId("fake_lines"))
+                              .withFragmentShader(getId("fake_lines"))
+                              .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL, VertexFormat.DrawMode.LINES)
+                              .buildSnippet();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_STAGE)
+                              .withBlend(BlendFunction.TRANSLUCENT)
+                              .buildSnippet();
+
+        // todo FAKE_LINES_TRANSLUCENT
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/no_depth"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1 =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_1"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                              .withDepthBias(-0.3f, -0.6f)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2 =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_2"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                              .withDepthBias(-0.4f, -0.8f)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3 =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_3"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                              .withDepthBias(-3.0f, -3.0f)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4 =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                              .withDepthBias(-4.0f, -4.0f)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(false)
+                              .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                              .build();
+
+        MaLiLibPipelines.FAKE_LINES_TRANSLUCENT =
+                RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+                              .withLocation(getId("pipeline/fake_lines/translucent"))
+                              .withCull(false)
+                              .withColorWrite(true)
+                              .withDepthWrite(true)
+                              .build();
+
         // DEBUG_LINES_TRANSLUCENT
         MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_NO_DEPTH_NO_CULL =
                 RenderPipeline.builder(MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_STAGE)

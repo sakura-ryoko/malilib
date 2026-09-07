@@ -178,6 +178,20 @@ public class ConfigBoolean extends ConfigBase<ConfigBoolean> implements IConfigB
     }
 
     @Override
+    public void checkIfClean()
+    {
+        if (this.isDirty())
+        {
+            this.markClean();
+            if (this.getBooleanValue() != this.getLastBooleanValue())
+            {
+                this.onValueChanged();
+                this.updateLastBooleanValue();
+            }
+        }
+    }
+
+    @Override
     public JsonElement getAsJsonElement()
     {
         return new JsonPrimitive(this.value);

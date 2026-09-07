@@ -1,6 +1,7 @@
 package fi.dy.masa.malilib.util;
 
 import java.io.File;
+import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.util.*;
@@ -576,12 +577,24 @@ public class StringUtils
     @Nullable
     public static String getWorldOrServerNameOrDefault(String defaultStr)
     {
-        String name = getWorldOrServerName();
+        return getWorldOrServerNameOrDefault(defaultStr, false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerNameOrDefault(String defaultStr, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
         return name != null ? name : defaultStr;
     }
 
     @Nullable
     public static String getWorldOrServerName()
+    {
+        return getWorldOrServerName(false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerName(boolean useSocketAddress)
     {
         MinecraftClient mc = MinecraftClient.getInstance();
 
@@ -601,6 +614,9 @@ public class StringUtils
         }
         else
         {
+            ClientPlayNetworkHandler handler = mc.getNetworkHandler();
+            ClientConnection connection = handler != null ? handler.getConnection() : null;
+
             if (mc.getCurrentServerEntry() != null && mc.getCurrentServerEntry().isRealm())
             {
                 if (MaLiLibConfigs.Generic.REALMS_COMMON_CONFIG.getBooleanValue())
@@ -609,9 +625,6 @@ public class StringUtils
                 }
                 else
                 {
-                    ClientPlayNetworkHandler handler = mc.getNetworkHandler();
-                    ClientConnection connection = handler != null ? handler.getConnection() : null;
-
                     if (connection != null)
                     {
                         return "realms_" + stringifyAddress(connection.getAddress());
@@ -619,11 +632,30 @@ public class StringUtils
                 }
             }
 
+            // This version can stringify Unicode / Chinese character's to their IDN counterparts; but then loses the original name.
+            if (useSocketAddress && connection != null &&
+                connection.getAddress() instanceof InetSocketAddress inet)
+            {
+                try
+                {
+                    return FileNameUtils.sanitizeServerAddress(inet.getHostString(), true)
+                            + (inet.getPort() == 25565 ? "" : "_" + inet.getPort());
+                }
+                catch (Exception ignored) {}
+            }
+
             ServerInfo server = mc.getCurrentServerEntry();
 
             if (server != null)
             {
-                return server.address.replace(':', '_');
+                try
+                {
+                    // We skip validation in case they are using a Non-Latin character set.
+                    return FileNameUtils.generateSafeFileName(
+                            FileNameUtils.sanitizeServerAddress(server.address, false).replace(':', '_')
+                    );
+                }
+                catch (Exception ignored) {}
             }
 
             return "multiplayer_fallback";
@@ -643,7 +675,12 @@ public class StringUtils
      */
     public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName)
     {
-        String name = getWorldOrServerName();
+        return getStorageFileName(globalData, prefix, suffix, defaultName, false);
+    }
+
+    public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
 
         if (name != null)
         {
@@ -838,11 +875,19 @@ public class StringUtils
         return Text.of(translate(translationKey, args));
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableText translateable(String translationKey)
     {
         return Text.translatable(translationKey);
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableText translateable(String translationKey, Object... args)
     {
         return Text.translatable(translationKey, args);
@@ -866,6 +911,7 @@ public class StringUtils
         }
 
         return I18n.hasTranslation(translationKey);
+//        return Language.getInstance().has(translationKey);
     }
 
     /**

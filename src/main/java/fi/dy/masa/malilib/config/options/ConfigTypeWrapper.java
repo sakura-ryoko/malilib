@@ -480,6 +480,12 @@ public class ConfigTypeWrapper implements IConfigBoolean, IConfigColor, IConfigD
     }
 
     @Override
+    public Color4f getDefaultColor()
+    {
+        return this.wrappedType == ConfigType.COLOR ? ((IConfigColor) this.wrappedConfig).getDefaultColor() : Color4f.ZERO;
+    }
+
+    @Override
     public int getIntegerValue()
     {
         if (this.wrappedType == ConfigType.INTEGER)

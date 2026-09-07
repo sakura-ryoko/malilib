@@ -7,7 +7,10 @@ import org.apache.commons.lang3.tuple.Pair;
 import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.entity.CrafterBlockEntity;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +18,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,21 +38,27 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.*;
 
+import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.mixin.entity.IMixinAbstractHorseEntity;
 import fi.dy.masa.malilib.mixin.entity.IMixinPiglinEntity;
+import fi.dy.masa.malilib.mixin.entity.IMixinPillager;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Constants;
+import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.util.data.DataEntityUtils;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataCache;
+import fi.dy.masa.malilib.util.data_syncer.EntityDataEntry;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataPairEntry;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataRequestTracker;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
 import fi.dy.masa.malilib.util.nbt.NbtView;
+import fi.dy.masa.malilib.util.time.TickUtils;
 
 /**
  * Used as a common Server Data Syncer interface used by the IInventoryOverlayHandler Interface.
@@ -114,7 +124,7 @@ public interface IDataSyncer
 	 *
 	 * @return -
 	 */
-	boolean loadContainerBlockEntities();
+	default boolean loadContainerBlockEntities() { return false; }
 
 	/**
 	 * Get the 'Best World' object
@@ -124,7 +134,7 @@ public interface IDataSyncer
 	@Nullable
 	default World getBestWorld()
 	{
-		if (MinecraftClient.getInstance() == null)
+		if (MinecraftClient.getInstance().world == null)
 		{
 			return null;
 		}
@@ -318,6 +328,7 @@ public interface IDataSyncer
 	@Nullable
 	default Pair<BlockEntity, CompoundData> requestBlockEntityNew(World world, BlockPos pos)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -338,38 +349,48 @@ public interface IDataSyncer
 
 			if (pair != null)
 			{
-				if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
+				if ((now - pair.time()) > this.getRefreshTime())
 				{
-					if ((now - pair.time()) > this.getRefreshTime())
+					if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
 					{
-						this.getRequestTracker().schedulePendingBlockEntity(pos);
+                        this.getRequestTracker().schedulePendingBlockEntity(pos);
+
+                        Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+                        if (adjPair != null)
+                        {
+                            this.getRequestTracker().schedulePendingBlockEntity(adjPair.getLeft());
+                        }
+                    }
+
+					if (world instanceof ServerWorld sl)
+					{
+						if (this.isOnLocalServerThread())
+						{
+							return this.refreshBlockEntityFromWorld(sl, pos);       // Checks for an adjacent pos
+						}
+						else if (!this.getRequestTracker().hasPendingLocalBlockEntity(pos))
+						{
+							this.getRequestTracker().setPendingLocalBlockEntityRequest(pos, true);
+							this.requestBlockEntityFromLocalServer(MinecraftClient.getInstance(), world, pos);        // Checks for an adjacent pos
+						}
+					}
+
+					// TODO -- Change to "ScanResult" and then compare Timeout value with ours
+					CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForBlockEntityData(pos, this.ignoredIds());
+
+					if (!globalData.isEmpty())
+					{
+						return Pair.of(pair.be(), globalData);
 					}
 				}
 
-				if (world instanceof ServerWorld sl)
-				{
-					if (this.isOnLocalServerThread())
-					{
-						return this.refreshBlockEntityFromWorld(sl, pos);
-					}
-					else if ((now - pair.time()) > this.getRefreshTime() && !this.getRequestTracker().hasPendingLocalBlockEntity(pos))
-					{
-						this.getRequestTracker().setPendingLocalBlockEntityRequest(pos, true);
-						this.requestBlockEntityFromLocalServer(MinecraftClient.getInstance(), world, pos);
-					}
-				}
-
-				CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForBlockEntityData(pos, this.ignoredIds());
-
-				if (!globalData.isEmpty())
-				{
-					return Pair.of(pair.be(), globalData);
-				}
-
+				// Was not timed out; no need to Refresh
 				return Pair.of(pair.be(), pair.data());
 			}
 			else if (world.getBlockState(pos).getBlock() instanceof BlockWithEntity)
 			{
+				// TODO -- Timeout doesn't matter here, because it was a Cache Miss
 				CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForBlockEntityData(pos, this.ignoredIds());
 				BlockEntity be = this.getClientWorld() != null ? this.getClientWorld().getBlockEntity(pos) : null;
 
@@ -383,16 +404,23 @@ public interface IDataSyncer
 				if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
 				{
 					this.getRequestTracker().schedulePendingBlockEntity(pos);
+
+					Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+					if (adjPair != null)
+					{
+						this.getRequestTracker().schedulePendingBlockEntity(adjPair.getLeft());
+					}
 				}
 
 				if (world instanceof ServerWorld sl && this.isOnLocalServerThread())
 				{
-					return this.refreshBlockEntityFromWorld(sl, pos);
+					return this.refreshBlockEntityFromWorld(sl, pos);       // Checks for an adjacent pos
 				}
 				else if (this.hasSingleplayerServer() && !this.getRequestTracker().hasPendingLocalBlockEntity(pos))
 				{
 					this.getRequestTracker().setPendingLocalBlockEntityRequest(pos, true);
-					this.requestBlockEntityFromLocalServer(MinecraftClient.getInstance(), world, pos);
+					this.requestBlockEntityFromLocalServer(MinecraftClient.getInstance(), world, pos);        // Checks for an adjacent pos
 				}
 
 				return this.refreshBlockEntityFromWorld(this.getClientWorld(), pos);
@@ -411,12 +439,39 @@ public interface IDataSyncer
 	 */
 	default @Nullable Pair<BlockEntity, CompoundData> refreshBlockEntityFromWorld(World world, BlockPos pos)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world != null && world.getBlockState(pos).hasBlockEntity())
 		{
+			if (world instanceof ClientWorld && MinecraftClient.getInstance().isIntegratedServerRunning())
+			{
+				return null;        // Only use the Thread-Safe version
+			}
+
 			BlockEntity be = world.getChunk(pos).getBlockEntity(pos);
 
 			if (be != null)
 			{
+				Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+				Identifier id = Registries.BLOCK_ENTITY_TYPE.getId(be.getType());
+
+				if (MaLiLibReference.DEBUG_MODE)
+				{
+					MaLiLib.LOGGER.warn("IDataSyncer#refreshBlockEntityFromWorld(): pos: [{}], type: [{}]", pos, id != null ? id.toString() : be.getClass().getName());
+				}
+
+				if (adjPair != null)
+				{
+					BlockEntity adjBe = world.getChunk(adjPair.getLeft()).getBlockEntity(adjPair.getLeft());
+
+					if (adjBe != null)
+					{
+						CompoundData adjData = DataConverterNbt.fromVanillaCompound(adjBe.createNbtWithIdentifyingData(world.getRegistryManager()));
+
+						this.getCache().removeFromCache(adjPair.getLeft());
+						this.getCache().addToCache(adjPair.getLeft(), adjBe, adjData);
+					}
+				}
+
 				CompoundData data = DataConverterNbt.fromVanillaCompound(be.createNbtWithIdentifyingData(world.getRegistryManager()));
 				Pair<BlockEntity, CompoundData> pair = Pair.of(be, data);
 
@@ -450,6 +505,27 @@ public interface IDataSyncer
 				                                   if (pair != null && !pair.getRight().isEmpty())
 				                                   {
 					                                   CompoundData data = pair.getRight();
+					                                   Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+													   if (adjPair != null)
+													   {
+														   EntityDataEntry adjEntry = this.getCache().getBlockEntityDataEntryFromCache(adjPair.getLeft());
+														   final long now = System.currentTimeMillis();
+														   BlockPos adjPos = adjPair.getLeft();
+
+														   if (adjEntry != null && !adjEntry.data().isEmpty() &&
+															   (now - adjEntry.time()) < this.getCacheTimeout())
+														   {
+															   Pair<BlockEntity, CompoundData> adj = this.refreshBlockEntityFromWorld(world, adjPos);
+
+															   if (adj != null && !adj.getRight().isEmpty())
+															   {
+																   CompoundData adjData = adj.getRight();
+																   mc.execute(() -> this.handleBlockEntityData(adjPos, adjData));
+															   }
+														   }
+													   }
+
 					                                   mc.execute(() -> this.handleBlockEntityData(pos, data));
 				                                   }
 			                                   });
@@ -482,6 +558,7 @@ public interface IDataSyncer
 	@Nullable
 	default Pair<Entity, CompoundData> requestEntityNew(World world, int entityId)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -497,60 +574,65 @@ public interface IDataSyncer
 
 		if (pair != null)
 		{
-			if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
+			if ((now - pair.time()) > this.getRefreshTime())
 			{
-				if ((now - pair.time()) > this.getRefreshTime())
+				if (!this.isOnLocalServerThread() && (this.isEnabled() || this.isBackupEnabled()))
 				{
 					this.getRequestTracker().schedulePendingEntity(entityId);
 				}
-			}
 
-			if (world instanceof ServerWorld sl)
-			{
-				if (this.isOnLocalServerThread())
+				if (world instanceof ServerWorld sl)
 				{
-					return this.refreshEntityFromWorld(sl, entityId);
+					if (this.isOnLocalServerThread())
+					{
+						return this.refreshEntityFromWorld(sl, entityId);
+					}
+					else if (!this.getRequestTracker().hasPendingLocalEntity(entityId))
+					{
+						this.getRequestTracker().setPendingLocalEntityRequest(entityId, true);
+						this.requestEntityFromLocalServer(MinecraftClient.getInstance(), world, entityId);
+					}
 				}
-				else if ((now - pair.time()) > this.getRefreshTime() && !this.getRequestTracker().hasPendingLocalEntity(entityId))
+
+				// TODO -- Change to "ScanResult" and then compare Timeout value with ours
+				CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForEntityData(entityId, this.ignoredIds());
+
+				if (!globalData.isEmpty())
 				{
-					this.getRequestTracker().setPendingLocalEntityRequest(entityId, true);
-					this.requestEntityFromLocalServer(MinecraftClient.getInstance(), world, entityId);
+					return Pair.of(pair.ent(), globalData);
 				}
 			}
 
-			CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForEntityData(entityId, this.ignoredIds());
-
-			if (!globalData.isEmpty())
-			{
-				return Pair.of(pair.ent(), globalData);
-			}
-
+			// Was not timed out; no need to Refresh
 			return Pair.of(pair.ent(), pair.data());
 		}
-
-		CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForEntityData(entityId, this.ignoredIds());
-		Entity entity = this.getClientWorld() != null ? this.getClientWorld().getEntityById(entityId) : null;
-
-		if (entity != null && !globalData.isEmpty())
+		else
 		{
-			this.getCache().removeFromCache(entityId);
-			this.getCache().addToCache(entityId, entity, globalData);
-			return Pair.of(entity, globalData);
-		}
+			// TODO -- Timeout doesn't matter here, because it was a Cache Miss
+			CompoundData globalData = Registry.ENTITY_DATA_REGISTRY.scanForEntityData(entityId, this.ignoredIds());
+			Entity entity = this.getClientWorld() != null ? this.getClientWorld().getEntityById(entityId) : null;
 
-		if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
-		{
-			this.getRequestTracker().schedulePendingEntity(entityId);
-		}
+			if (entity != null && !globalData.isEmpty())
+			{
+				this.getCache().removeFromCache(entityId);
+				this.getCache().addToCache(entityId, entity, globalData);
+				return Pair.of(entity, globalData);
+			}
 
-		if (world instanceof ServerWorld sl && this.isOnLocalServerThread())
-		{
-			return this.refreshEntityFromWorld(sl, entityId);
-		}
-		else if (this.hasSingleplayerServer() && !this.getRequestTracker().hasPendingLocalEntity(entityId))
-		{
-			this.getRequestTracker().setPendingLocalEntityRequest(entityId, true);
-			this.requestEntityFromLocalServer(MinecraftClient.getInstance(), world, entityId);
+			if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
+			{
+				this.getRequestTracker().schedulePendingEntity(entityId);
+			}
+
+			if (world instanceof ServerWorld sl && this.isOnLocalServerThread())
+			{
+				return this.refreshEntityFromWorld(sl, entityId);
+			}
+			else if (this.hasSingleplayerServer() && !this.getRequestTracker().hasPendingLocalEntity(entityId))
+			{
+				this.getRequestTracker().setPendingLocalEntityRequest(entityId, true);
+				this.requestEntityFromLocalServer(MinecraftClient.getInstance(), world, entityId);
+			}
 		}
 
 		return this.refreshEntityFromWorld(this.getClientWorld(), entityId);
@@ -565,8 +647,14 @@ public interface IDataSyncer
 	 */
 	default @Nullable Pair<Entity, CompoundData> refreshEntityFromWorld(World world, int entityId)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world != null)
 		{
+			if (world instanceof ClientWorld && MinecraftClient.getInstance().isIntegratedServerRunning())
+			{
+				return null;        // Only use the Thread-Safe version
+			}
+
 			Entity entity = world.getEntityById(entityId);
 
 			if (entity != null)
@@ -630,6 +718,7 @@ public interface IDataSyncer
 	@Nullable
 	default Inventory getBlockInventory(World world, BlockPos pos, boolean useNbt)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -707,15 +796,16 @@ public interface IDataSyncer
 						}
 					}
 				}
-				else if (state.contains(Properties.CHEST_TYPE) && state.contains(Properties.HORIZONTAL_FACING))
+				else if (state.contains(ChestBlock.CHEST_TYPE) && state.contains(ChestBlock.FACING))
 				{
-					ChestType type = state.get(Properties.CHEST_TYPE);
+					ChestType type = state.get(ChestBlock.CHEST_TYPE);
 
 					if (type != ChestType.SINGLE)
 					{
-						Direction facing = state.get(Properties.HORIZONTAL_FACING);
-						Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
-						BlockPos posAdj = pos.offset(offsetDir);
+						Direction facing = state.get(ChestBlock.FACING);
+//						Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+//						BlockPos posAdj = pos.offset(offsetDir);
+						BlockPos posAdj = ChestBlock.getPosInFrontOf(pos, state);
 
 						cp = new ChunkPos(posAdj);
 
@@ -732,10 +822,10 @@ public interface IDataSyncer
 							this.requestBlockEntity(world, posAdj);
 						}
 						else if (stateAdj.getBlock() == state.getBlock() &&
-								stateAdj.contains(Properties.CHEST_TYPE) &&
-								stateAdj.contains(Properties.HORIZONTAL_FACING) &&
-								stateAdj.get(Properties.CHEST_TYPE) != ChestType.SINGLE &&
-								stateAdj.get(Properties.HORIZONTAL_FACING) == facing)
+								stateAdj.contains(ChestBlock.CHEST_TYPE) &&
+								stateAdj.contains(ChestBlock.FACING) &&
+								stateAdj.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE &&
+								stateAdj.get(ChestBlock.FACING) == facing)
 						{
 							shouldCombine = true;
 							Inventory inv1 = null;
@@ -772,7 +862,22 @@ public interface IDataSyncer
 					}
 					if (useNbt)
 					{
-						final int slotCount = shouldCombine ? NbtInventory.DOUBLE_SIZE : -1;
+						boolean isCrafter = false;
+						BlockEntityType<?> beType = DataBlockUtils.getBlockEntityType(pair.data());
+
+						if (beType != null && beType.equals(BlockEntityType.CRAFTER))
+						{
+							isCrafter = true;
+						}
+						else if (pair.be() instanceof CrafterBlockEntity)
+						{
+							isCrafter = true;
+						}
+
+						final int slotCount = shouldCombine
+						                      ? NbtInventory.DOUBLE_SIZE
+						                      : isCrafter ? 9 : -1;
+
 						inv = InventoryUtils.getDataInventory(pair.data(), slotCount, world.getRegistryManager());
 					}
 					else if (pair.be() instanceof Inventory inv2)
@@ -807,6 +912,7 @@ public interface IDataSyncer
 	@Nullable
 	default Inventory getEntityInventory(World world, int entityId, boolean useData)
 	{
+		if (MinecraftClient.getInstance().isIntegratedServerRunning() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -825,6 +931,7 @@ public interface IDataSyncer
 
 			if (useData)
 			{
+//				EntityType<?> entType = DataEntityUtils.getEntityType(pair.data());
 				inv = InventoryUtils.getDataInventory(pair.data(), -1, world.getRegistryManager());
 			}
 			else
@@ -854,6 +961,10 @@ public interface IDataSyncer
 				else if (entity instanceof PiglinEntity)
 				{
 					inv = ((IMixinPiglinEntity) entity).malilib_getInventory();
+				}
+				else if (entity instanceof PillagerEntity)        // They don't like to pickup anything except a White (Ominous) Banner; but they "technically" have an Inventory
+				{
+					inv = ((IMixinPillager) entity).malilib_getInventory();
 				}
 
 				return inv;
@@ -944,30 +1055,31 @@ public interface IDataSyncer
 
 			if (be != null)
 			{
-				// Don't unpack Loot Tables
-				if (be instanceof LootableInventory rc && rc.getLootTable() != null)
+				Identifier id = Registries.BLOCK_ENTITY_TYPE.getId(be.getType());
+
+				if (MaLiLibReference.DEBUG_MODE)
+				{
+					MaLiLib.LOGGER.warn("IDataSyncer#handleBlockEntityData(): pos: [{}], type: [{}]", pos, id != null ? id.toString() : be.getClass().getName());
+				}
+
+				// Don't unpack Loot Tables (And we need to return a BlockEntity here)
+				if (be instanceof LootableContainerBlockEntity rc && rc.getLootTable() != null)
 				{
 					return NbtInventory.createLootableTileEntityAt(pos);
 				}
-
-				if (!data.contains(NbtKeys.ID, Constants.NBT.TAG_STRING))
+				if (!data.contains(NbtKeys.ID, Constants.NBT.TAG_STRING) && id != null)
 				{
-					Identifier id = Registries.BLOCK_ENTITY_TYPE.getId(be.getType());
-
-					if (id != null)
-					{
-						data.putString(NbtKeys.ID, id.toString());
-					}
+					data.putString(NbtKeys.ID, id.toString());
 				}
 
-				this.getCache().removeFromCache(pos);
-				this.getCache().addToCache(pos, be, data);
-
-				if (this.loadContainerBlockEntities() && be instanceof Inventory)
+				if (this.loadContainerBlockEntities() && be instanceof Inventory && !(be instanceof LootableContainerBlockEntity))
 				{
 					NbtView view = NbtView.getReader(data, this.getClientWorld().getRegistryManager());
 					be.read(view.getReader());
 				}
+
+				this.getCache().removeFromCache(pos);
+				this.getCache().addToCache(pos, be, data);
 
 				return be;
 			}

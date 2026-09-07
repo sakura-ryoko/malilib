@@ -14,6 +14,7 @@ import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.gui.interfaces.IFileBrowserIconProvider;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.*;
+import fi.dy.masa.malilib.util.file_ops.FileOpener;
 
 public class WidgetDirectoryNavigation extends WidgetSearchBar
 {
@@ -54,48 +55,53 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
         {
             WidgetIcon hoveredIcon = this.getHoveredIcon((int) click.x(), (int) click.y());
 
-            if (hoveredIcon == this.iconRoot)
+            if (this.navigator instanceof WidgetFileBrowserBase fb)
             {
-                if (click.button() == 0)
-                {
-                    this.navigator.switchToRootDirectory();
-                }
-                else if (click.button() == 1 && this.navigator instanceof WidgetFileBrowserBase fb)
-                {
-                    Util.getOperatingSystem().open(fb.getRootDirectory());
-                }
+                FileOpener o = new FileOpener(fb.getRootDirectory());       // Chroot Jail
 
-                return true;
-            }
-            else if (hoveredIcon == this.iconOpenDir)
-            {
-                if (click.button() == 0)
+                if (hoveredIcon == this.iconRoot)
                 {
-                    Util.getOperatingSystem().open(this.navigator.getCurrentDirectory());
-                }
+                    if (click.button() == 0)
+                    {
+                        this.navigator.switchToRootDirectory();
+                    }
+                    else if (click.button() == 1)
+                    {
+                        o.openPath(fb.getRootDirectory());
+                    }
 
-                return true;
-            }
-            else if (hoveredIcon == this.iconUp)
-            {
-                if (click.button() == 0)
+                    return true;
+                }
+                else if (hoveredIcon == this.iconOpenDir)
                 {
-                    this.navigator.switchToParentDirectory();
-                }
+                    if (click.button() == 0)
+                    {
+                        o.openPath(this.navigator.getCurrentDirectory());
+                    }
 
-                return true;
-            }
-            else if (hoveredIcon == this.iconCreateDir)
-            {
-                if (click.button() == 0)
+                    return true;
+                }
+                else if (hoveredIcon == this.iconUp)
                 {
-                    String title = "malilib.gui.title.create_directory";
-                    DirectoryCreator creator = new DirectoryCreator(this.currentDir, this.navigator);
-                    GuiTextInputFeedback gui = new GuiTextInputFeedback(256, title, "", GuiUtils.getCurrentScreen(), creator);
-                    GuiBase.openGui(gui);
-                }
+                    if (click.button() == 0)
+                    {
+                        this.navigator.switchToParentDirectory();
+                    }
 
-                return true;
+                    return true;
+                }
+                else if (hoveredIcon == this.iconCreateDir)
+                {
+                    if (click.button() == 0)
+                    {
+                        String title = "malilib.gui.title.create_directory";
+                        DirectoryCreator creator = new DirectoryCreator(this.currentDir, this.navigator);
+                        GuiTextInputFeedback gui = new GuiTextInputFeedback(256, title, "", GuiUtils.getCurrentScreen(), creator);
+                        GuiBase.openGui(gui);
+                    }
+
+                    return true;
+                }
             }
         }
 

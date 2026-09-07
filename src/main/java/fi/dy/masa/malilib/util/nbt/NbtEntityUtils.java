@@ -13,6 +13,7 @@ import org.apache.commons.lang3.tuple.Triple;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.*;
+import net.minecraft.entity.boss.dragon.phase.PhaseType;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -578,6 +579,16 @@ public class NbtEntityUtils
         return Pair.of(breedingAge, forcedAge);
     }
 
+    public static boolean isAgeLockedFromNbt(@Nonnull NbtCompound nbt)
+    {
+        if (nbt.contains(NbtKeys.AGE_LOCKED))
+        {
+            return nbt.getBoolean(NbtKeys.AGE_LOCKED, false);
+        }
+
+        return false;
+    }
+
     /**
      * Get the Merchant Trade Offer's Object from NBT
      *
@@ -836,6 +847,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Cat's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull CatSoundVariant> getCatSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull CatSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CAT_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Chicken's Variant from NBT.
      *
      * @param nbt ()
@@ -858,6 +897,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Chicken's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull ChickenSoundVariant> getChickenSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull ChickenSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CHICKEN_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Cow's Variant from NBT.
      *
      * @param nbt ()
@@ -878,6 +945,34 @@ public class NbtEntityUtils
 
         return null;
     }
+
+    /**
+     * Get a Cow's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull CowSoundVariant> getCowSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull CowSoundVariant> soundVariant = registry.lookupOrThrow(Registries.COW_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
 
     /**
      * Get a Mooshroom Variant from NBT.
@@ -1138,6 +1233,34 @@ public class NbtEntityUtils
     }
 
     /**
+     * Get a Pig's Sound Type Variant from NBT.
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    // TODO 26.1+
+//    public static @Nullable ResourceKey<@NotNull PigSoundVariant> getPigSoundTypeFromNbt(@Nonnull CompoundTag nbt, @Nonnull RegistryAccess registry)
+//    {
+//        if (nbt.contains(NbtKeys.SOUND_VARIANT))
+//        {
+//            try
+//            {
+//                Holder.Reference<@NotNull PigSoundVariant> soundVariant = registry.lookupOrThrow(Registries.PIG_SOUND_VARIANT).get(Objects.requireNonNull(Identifier.tryParse(nbt.getStringOr(NbtKeys.SOUND_VARIANT, "")))).orElse(null);
+//
+//                if (soundVariant != null)
+//                {
+//                    return soundVariant.key();
+//                }
+//            }
+//            catch (Exception ignored)
+//            {
+//            }
+//        }
+//
+//        return null;
+//    }
+
+    /**
      * Get a Fox's Variant type from NBT.
      *
      * @param nbt ()
@@ -1291,6 +1414,7 @@ public class NbtEntityUtils
 
 	/**
 	 * Get a Copper Golem's Weathering Data from NBT
+     * 
 	 * @param nbt ()
 	 * @return ()
 	 */
@@ -1309,6 +1433,16 @@ public class NbtEntityUtils
 			age = nbt.getLong(NbtKeys.NEXT_WEATHER_AGE, -1L);
 		}
 
-		return Pair.of(level, age);
-	}
+        return Pair.of(level, age);
+    }
+
+    public static PhaseType<?> getDragonPhaseFromNbt(@Nonnull NbtCompound nbt)
+    {
+        if (nbt.contains(NbtKeys.DRAGON_PHASE))
+        {
+            return PhaseType.getFromId(nbt.getInt(NbtKeys.DRAGON_PHASE, -1));
+        }
+
+        return null;
+    }
 }

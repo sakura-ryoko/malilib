@@ -249,7 +249,7 @@ public interface IInventoryOverlayHandler
 
 			if (type != ChestType.SINGLE)
 			{
-				return this.getDataSyncer().requestBlockEntityNew(world, pos.offset(ChestBlock.getFacing(state)));
+				return this.getDataSyncer().requestBlockEntityNew(world, ChestBlock.getPosInFrontOf(pos, state).toImmutable());
 			}
 		}
 

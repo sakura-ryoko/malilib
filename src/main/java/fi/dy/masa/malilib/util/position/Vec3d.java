@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.math.Vec3i;
@@ -198,6 +197,11 @@ public class Vec3d
         temp = Double.doubleToLongBits(this.z);
         result = 31 * result + (int) (temp ^ (temp >>> 32));
         return result;
+    }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
     }
 
     public static Vec3d of(double x, double y, double z)

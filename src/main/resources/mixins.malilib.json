@@ -1,6 +1,7 @@
 {
     "required": true,
     "package": "fi.dy.masa.malilib.mixin",
+    "plugin": "fi.dy.masa.malilib.compat.mixin.MaLiLibMixinConfigPlugin",
     "compatibilityLevel": "JAVA_21",
     "minVersion": "0.8",
     "mixins": [
@@ -13,10 +14,12 @@
         "entity.IMixinAbstractHorseEntity",
         "entity.IMixinMerchantEntity",
         "entity.IMixinPiglinEntity",
+        "entity.IMixinPillager",
         "entity.IMixinPlayerEntity",
         "entity.MixinAbstractHorseEntity",
         "entity.MixinEntity",
         "entity.MixinPiglinEntity",
+        "entity.MixinPillager",
         "hud.IMixinDebugHudProfile",
         "item.IMixinContainerComponent",
         "item.IMixinItem",
@@ -71,6 +74,7 @@
         "test.MixinMinecraftClient_testSelector"
     ],
     "server": [],
+    "mixinPriority": 900,
     "injectors": {
         "defaultRequire": 1
     }

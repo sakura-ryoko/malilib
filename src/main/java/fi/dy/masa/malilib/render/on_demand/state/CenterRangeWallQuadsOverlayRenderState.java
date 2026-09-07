@@ -3,6 +3,7 @@ package fi.dy.masa.malilib.render.on_demand.state;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.position.Vec3d;
 
@@ -18,8 +19,8 @@ public class CenterRangeWallQuadsOverlayRenderState extends BoxWallQuadsOverlayR
 	{
 		final int cx = (posCenter.getX() >> 4);
 		final int cz = (posCenter.getZ() >> 4);
-		final int minY = level != null ? level.getBottomY() : -64;
-		final int maxY = level != null ? level.getTopYInclusive() + 1 : 320;
+		final int minY = level != null ? level.getBottomY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+		final int maxY = level != null ? level.getTopYInclusive() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
 		BlockPos pos1 = new BlockPos((cx - chunkRange) << 4       , minY, (cz - chunkRange) << 4);
 		BlockPos pos2 = new BlockPos(((cx + chunkRange) << 4) + 15, maxY, ((cz + chunkRange) << 4) + 15);
 

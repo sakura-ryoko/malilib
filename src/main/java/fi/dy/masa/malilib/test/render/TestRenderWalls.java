@@ -47,7 +47,7 @@ public class TestRenderWalls implements AutoCloseable
     {
         this.renderThrough = false;
         this.useCulling = false;
-        this.glLineWidth = 3.0f;
+        this.glLineWidth = 1.6f;
         this.lastUpdatePos = null;
         this.updateCameraPos = Vec3d.ZERO;
         this.hasData = false;
@@ -97,6 +97,7 @@ public class TestRenderWalls implements AutoCloseable
         BlockPos testPos = pos.add(2, 0, 2);
         Pair<BlockPos, BlockPos> corners = TestRenderUtils.getSpawnChunkCorners(testPos, radius, mc.world);
         this.boxes = TestRenderUtils.calculateBoxes(corners.getLeft(), corners.getRight());
+        this.glLineWidth = (float) MaLiLibConfigs.Test.TEST_CONFIG_DOUBLE.getDoubleValue();
 
         if (!this.boxes.isEmpty())
         {
@@ -201,7 +202,7 @@ public class TestRenderWalls implements AutoCloseable
                                    : Color4f.WHITE;
 
         // RenderPipelines.LINES
-        RenderContext ctx = new RenderContext(() -> "malilib:TestWalls/lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        RenderContext ctx = new RenderContext(() -> "malilib:TestWalls/lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
         BufferBuilder builder = ctx.getBuilder();
         Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
         Vec3d updatePos = this.getUpdatePosition();
@@ -209,11 +210,13 @@ public class TestRenderWalls implements AutoCloseable
         matrix4fstack.pushMatrix();
         matrix4fstack.translate((float) (updatePos.x - camPos.x), (float) (updatePos.y - camPos.y), (float) (updatePos.z - camPos.z));
 
-        RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, camPos, linesColor, 0.001, builder);
+//        RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, camPos, linesColor, 0.001, builder);
+        RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.center, camPos, linesColor, 0.001, this.glLineWidth, builder);
 
         for (Box entry : this.boxes)
         {
-            TestRenderUtils.renderWallOutlines(entry, 16, 16, true, camPos, linesColor, builder);
+//            TestRenderUtils.renderWallOutlines(entry, 16, 16, true, camPos, linesColor, builder);
+            TestRenderUtils.renderWallFakeOutlines(entry, 16, 16, true, camPos, linesColor, this.glLineWidth, builder);
         }
 
         matrix4fstack.popMatrix();

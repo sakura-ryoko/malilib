@@ -159,7 +159,7 @@ public class Color4f
     @Override
     public int hashCode()
     {
-        return Objects.hash(this.intValue);
+        return Integer.hashCode(this.intValue);
     }
 
     /**

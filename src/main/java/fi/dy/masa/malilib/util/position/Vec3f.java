@@ -1,14 +1,14 @@
 package fi.dy.masa.malilib.util.position;
 
 import javax.annotation.Nonnull;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import io.netty.buffer.ByteBuf;
 import org.joml.Vector3f;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 
 /**
  * Post-ReWrite code
@@ -103,5 +103,10 @@ public class Vec3f
     public String toString()
     {
         return "Vec3f{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
+    }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
     }
 }

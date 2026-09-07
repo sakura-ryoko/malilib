@@ -61,6 +61,16 @@ public class Vec2d
         return this.y;
     }
 
+    public double x()
+    {
+        return this.x;
+    }
+
+    public double y()
+    {
+        return this.y;
+    }
+
     public double getSquaredDistance(double x, double y)
     {
         double diffX = x - this.x;
@@ -106,5 +116,10 @@ public class Vec2d
     public String toString()
     {
         return "Vec2d{x=" + this.x + ", y=" + this.y + "}";
+    }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
     }
 }

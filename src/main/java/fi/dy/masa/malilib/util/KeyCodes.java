@@ -245,5 +245,22 @@ public class KeyCodes
                 MaLiLib.LOGGER.error("Failed to initialize the key name lookup!", e);
             }
         }
+
+        // Remap newer (26.3+) configs if possible
+        MAP_NAME_TO_KEY.put("RETURN",           KEY_ENTER);
+        MAP_NAME_TO_KEY.put("GRAVE",            KEY_GRAVE_ACCENT);
+        MAP_NAME_TO_KEY.put("LEFT_GUI",         KEY_LEFT_SUPER);
+        MAP_NAME_TO_KEY.put("RIGHT_GUI",        KEY_RIGHT_SUPER);
+        MAP_NAME_TO_KEY.put("KP_PLUS",          KEY_KP_ADD);
+        MAP_NAME_TO_KEY.put("KP_MINUS",         KEY_KP_SUBTRACT);
+        MAP_NAME_TO_KEY.put("KP_EQUALS",        KEY_KP_EQUAL);
+        MAP_NAME_TO_KEY.put("MOUSE_LEFT",       MOUSE_BUTTON_1);
+        MAP_NAME_TO_KEY.put("MOUSE_RIGHT",      MOUSE_BUTTON_2);
+        MAP_NAME_TO_KEY.put("MOUSE_MIDDLE",     MOUSE_BUTTON_3);
+        MAP_NAME_TO_KEY.put("MOUSE_BACK",       MOUSE_BUTTON_4);
+        MAP_NAME_TO_KEY.put("MOUSE_FORWARD",    MOUSE_BUTTON_5);
+        MAP_NAME_TO_KEY.put("MOUSE_EXTRA_3",    MOUSE_BUTTON_6);
+        MAP_NAME_TO_KEY.put("MOUSE_EXTRA_4",    MOUSE_BUTTON_7);
+        MAP_NAME_TO_KEY.put("MOUSE_EXTRA_5",    MOUSE_BUTTON_8);
     }
 }

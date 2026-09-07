@@ -80,6 +80,8 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
         x += this.createButton(x, y, ButtonType.OK) + 2;
         x += this.createButton(x, y, ButtonType.RESET) + 2;
         this.createButton(x, y, ButtonType.CANCEL);
+//        this.mc.textInputManager().startTextInput(this.textField);
+//        this.mc.textInputManager().startTextInput();
     }
 
     protected int createButton(int x, int y, ButtonType type)

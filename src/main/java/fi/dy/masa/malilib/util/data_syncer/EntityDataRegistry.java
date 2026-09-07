@@ -6,6 +6,7 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
@@ -95,6 +96,7 @@ public class EntityDataRegistry
 		return list.getFirst().entry().data();
 	}
 
+	// TODO -- Change to " ScanResult "; and then compare the local cache (Ignored) Timeout
 	public CompoundData scanForEntityData(int entityId, List<String> ignoredIds)
 	{
 		List<ScanResult> list = new ArrayList<>();
@@ -186,16 +188,17 @@ public class EntityDataRegistry
 						isLeftSide = true;
 					}
 				}
-				else if (state.contains(Properties.CHEST_TYPE) && state.contains(Properties.HORIZONTAL_FACING))
+				else if (state.contains(ChestBlock.CHEST_TYPE) && state.contains(ChestBlock.FACING))
 				{
-					ChestType type = state.get(Properties.CHEST_TYPE);
+					ChestType type = state.get(ChestBlock.CHEST_TYPE);
 
 					if (type != ChestType.SINGLE)
 					{
-						Direction facing = state.get(Properties.HORIZONTAL_FACING);
-						Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
-
-						posAdj = pos.offset(offsetDir);
+//						Direction facing = state.get(ChestBlock.FACING);
+//						Direction offsetDir = type == ChestType.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+//
+//						posAdj = pos.offset(offsetDir);
+						posAdj = ChestBlock.getPosInFrontOf(pos, state);
 						stateAdj = level.getBlockState(posAdj);
 						final BlockPos finalPos = posAdj;
 						this.entityDataCaches.forEach(e -> e.removeFromCache(finalPos));

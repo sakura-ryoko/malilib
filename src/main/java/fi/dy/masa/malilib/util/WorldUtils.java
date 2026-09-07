@@ -22,6 +22,9 @@ import fi.dy.masa.malilib.mixin.server.IMixinMinecraftServer;
 
 public class WorldUtils
 {
+    public static final int DEFAULT_MAX_WORLD_HEIGHT = 319;
+    public static final int DEFAULT_MIN_WORLD_HEIGHT = -64;
+
     public static String getDimensionId(World world)
     {
         Identifier id = world.getRegistryKey().getValue();
@@ -31,8 +34,9 @@ public class WorldUtils
     /**
      * Best name. Returns the integrated server world for the current dimension
      * in single player, otherwise just the client world.
-     * @param mc
-     * @return
+     * -- <b>WARNING!  This technically can cross the Server Thread.</b>
+     * @param mc ()
+     * @return ()
      */
     @Nullable
     public static World getBestWorld(MinecraftClient mc)
@@ -72,11 +76,12 @@ public class WorldUtils
 
     /**
      * Returns the requested chunk from the integrated server, if it's available.
-     * Otherwise returns the client world chunk.
-     * @param chunkX
-     * @param chunkZ
-     * @param mc
-     * @return
+     * Otherwise, returns the client world chunk.<br>
+     * -- <b>WARNING!  This technically can cross the Server Thread.</b>
+     * @param chunkX ()
+     * @param chunkZ ()
+     * @param mc ()
+     * @return ()
      */
     @Nullable
     public static WorldChunk getBestChunk(int chunkX, int chunkZ, MinecraftClient mc)

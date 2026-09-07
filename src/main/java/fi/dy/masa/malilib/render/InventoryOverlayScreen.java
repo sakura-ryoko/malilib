@@ -182,15 +182,22 @@ public class InventoryOverlayScreen extends Screen implements Drawable
 				xInv = xCenter + 2;
 				yInv = Math.min(yInv, yCenter - 92);
 			}
-			if (this.previewData.be() instanceof CrafterBlockEntity cbe)
-			{
-				lockedSlots = BlockUtils.getDisabledSlots(cbe);
-			}
-			else if (this.previewData.nbt() != null && this.previewData.nbt().contains(NbtKeys.DISABLED_SLOTS))
+
+			// Crafter Locked Slots (Prioritize Tag)
+//			if (this.previewData.data() != null && this.previewData.data().contains(NbtKeys.DISABLED_SLOTS, Constants.NBT.TAG_INT_ARRAY))
+//			{
+//				lockedSlots = DataBlockUtils.getDisabledSlots(this.previewData.data());
+//			}
+//			else
+				if (this.previewData.nbt() != null && this.previewData.nbt().contains(NbtKeys.DISABLED_SLOTS))
 			{
 				lockedSlots = NbtBlockUtils.getDisabledSlotsFromNbt(this.previewData.nbt());
 			}
-
+			else if (this.previewData.be() instanceof CrafterBlockEntity cbe)
+			{
+				lockedSlots = BlockUtils.getDisabledSlots(cbe);
+			}
+			
 			if (!armourItems.isEmpty())
 			{
 				Inventory horseInv = new SimpleInventory(armourItems.toArray(new ItemStack[0]));
@@ -205,6 +212,11 @@ public class InventoryOverlayScreen extends Screen implements Drawable
 			if (this.previewData.be() != null && this.previewData.be().getCachedState().getBlock() instanceof ShulkerBoxBlock sbb)
 			{
 				color = RenderUtils.setShulkerboxBackgroundTintColor(sbb, this.shulkerBGColors);
+			}
+
+			if (type == InventoryOverlay.InventoryRenderType.BOOKSHELF && totalSlots < 6)
+			{
+				totalSlots = 6;
 			}
 
 			// Inv Display

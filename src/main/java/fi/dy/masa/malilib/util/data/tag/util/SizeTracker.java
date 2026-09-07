@@ -2,9 +2,9 @@ package fi.dy.masa.malilib.util.data.tag.util;
 
 public class SizeTracker
 {
-    public static final long DEFAULT_MAX_BYTES  = 1024L * 1024L * 1024L; // 1 GB
-    public static final long FILE_MAX_BYTES     =  512L * 1024L * 1024L; // 512 MB
-    public static final long NETWORK_MAX_BYTES  =   64L * 1024L * 1024L; // 64 MB
+    public static final long DEFAULT_MAX_BYTES  = 4096L * 1024L * 1024L; // 4 GB
+    public static final long FILE_MAX_BYTES     = 2048L * 1024L * 1024L; // 2 GB
+    public static final long NETWORK_MAX_BYTES  =  128L * 1024L * 1024L; // 128 MB
 
     private final long maxBytes;
     private long currentBytes;

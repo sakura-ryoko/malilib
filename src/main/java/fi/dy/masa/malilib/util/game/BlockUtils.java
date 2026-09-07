@@ -533,14 +533,6 @@ public class BlockUtils
      */
     public static boolean isInSameGroup(BlockState left, BlockState right)
     {
-//        for (TagKey<Block> tagKey : MaLiLibTag.Blocks.REPLACEABLE_GROUPS)
-//        {
-//            if (left.isIn(tagKey) && right.isIn(tagKey))
-//            {
-//                return true;
-//            }
-//        }
-
         Pair<RegistryEntryList<Block>, RegistryEntry<Block>> pairLeft = CachedTagUtils.matchReplaceableBlockTag(left);
         Pair<RegistryEntryList<Block>, RegistryEntry<Block>> pairRight = CachedTagUtils.matchReplaceableBlockTag(right);
 

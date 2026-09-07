@@ -19,6 +19,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.KeyCodes;
+import fi.dy.masa.malilib.util.StringUtils;
 
 public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntry, WidgetDirectoryEntry>
 		implements IDirectoryNavigator
@@ -211,7 +212,17 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
 
                 if (filterText == null || this.matchesFilter(name, filterText))
                 {
-                    list.add(new DirectoryEntry(DirectoryEntryType.fromFile(file), dir, file.getFileName().toString(), displayNamePrefix));
+                    DirectoryEntry newEntry = new DirectoryEntry(DirectoryEntryType.fromFile(file), dir, file.getFileName().toString(), displayNamePrefix);
+                    String hoverInfo = this.getEntryHoverInfoOverride(newEntry);
+
+                    newEntry.setDisplayHoverInfo(this.displayHoverInfo());
+
+                    if (this.displayHoverInfo() && hoverInfo != null && !hoverInfo.isEmpty())
+                    {
+                        newEntry.setOverrideHoverInfo(hoverInfo);
+                    }
+
+                    list.add(newEntry);
                 }
             }
         }
@@ -228,7 +239,17 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
 
                 if (filterText == null || this.matchesFilter(name, filterText))
                 {
-                    list.add(new DirectoryEntry(DirectoryEntryType.fromFile(file), dir, file.getFileName().toString(), displayNamePrefix));
+                    DirectoryEntry newEntry = new DirectoryEntry(DirectoryEntryType.fromFile(file), dir, file.getFileName().toString(), displayNamePrefix);
+                    String hoverInfo = this.getEntryHoverInfoOverride(newEntry);
+
+                    newEntry.setDisplayHoverInfo(this.displayHoverInfo());
+
+                    if (this.displayHoverInfo() && hoverInfo != null && !hoverInfo.isEmpty())
+                    {
+                        newEntry.setOverrideHoverInfo(hoverInfo);
+                    }
+
+                    list.add(newEntry);
                 }
             }
         }
@@ -259,6 +280,16 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
     }
 
     protected abstract FileFilter getFileFilter();
+
+    protected boolean displayHoverInfo()
+    {
+        return false;
+    }
+
+    protected String getEntryHoverInfoOverride(DirectoryEntry entry)
+    {
+        return "";
+    }
 
     @Override
     protected WidgetDirectoryEntry createListEntryWidget(int x, int y, int listIndex, boolean isOdd, DirectoryEntry entry)
@@ -320,13 +351,16 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
         private final Path dir;
         private final String name;
         @Nullable private final String displaynamePrefix;
+        private boolean displayHoverInfo;
+        private static String overrideHoverInfo = "";
 
-        public DirectoryEntry(DirectoryEntryType type, Path dir, String name, @Nullable String displaynamePrefix)
+        public DirectoryEntry(DirectoryEntryType type, Path dir, String name, @Nullable String displayNamePrefix)
         {
             this.type = type;
             this.dir = dir;
             this.name = name;
-            this.displaynamePrefix = displaynamePrefix;
+            this.displaynamePrefix = displayNamePrefix;
+            this.displayHoverInfo = false;
         }
 
         public DirectoryEntryType getType()
@@ -365,6 +399,43 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
         {
             //return this.name.toLowerCase(Locale.US).compareTo(other.getName().toLowerCase(Locale.US));
             return this.name.toLowerCase().compareTo(other.getName().toLowerCase());
+        }
+
+        public void setDisplayHoverInfo(boolean toggle)
+        {
+            this.displayHoverInfo = toggle;
+        }
+
+        public boolean displayHoverInfo()
+        {
+            return this.displayHoverInfo;
+        }
+
+        public void setOverrideHoverInfo(String hoverInfo)
+        {
+            overrideHoverInfo = hoverInfo;
+        }
+
+        public String getHoverText()
+        {
+            if (this.displayHoverInfo())
+            {
+                if (!overrideHoverInfo.isEmpty())
+                {
+                    return overrideHoverInfo;
+                }
+
+                try
+                {
+                    return StringUtils.translate("malilib.hover.file_browser.file_info", this.getType().name(), this.getDirectory().toAbsolutePath().toString(), this.getName(), String.format("§b%d§r", Files.size(this.getFullPath())));
+                }
+                catch (Exception e)
+                {
+                    return StringUtils.translate("malilib.hover.file_browser.file_info", this.getType().name(), this.getDirectory().toAbsolutePath().toString(), this.getName(), String.format("§cException; %s§r", e.getLocalizedMessage()));
+                }
+            }
+
+            return "";
         }
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.ApiStatus;
 import fi.dy.masa.malilib.util.EntityUtils;
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 
 @ApiStatus.Experimental
@@ -22,7 +23,7 @@ public class TestRenderUtils
         int cx = (worldSpawn.getX() >> 4);
         int cz = (worldSpawn.getZ() >> 4);
         int minY = getMinY(world);
-        int maxY = world != null ? world.getTopYInclusive() + 1 : 320;
+        int maxY = world != null ? world.getTopYInclusive() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
         BlockPos pos1 = new BlockPos( (cx - chunkRange) << 4      , minY,  (cz - chunkRange) << 4);
         BlockPos pos2 = new BlockPos(((cx + chunkRange) << 4) + 15, maxY, ((cz + chunkRange) << 4) + 15);
 
@@ -49,7 +50,7 @@ public class TestRenderUtils
 //        }
 //        else
 //        {
-            minY = world != null ? world.getBottomY() : -64;
+            minY = world != null ? world.getBottomY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
 //        }
 
         return minY;
@@ -178,6 +179,76 @@ public class TestRenderUtils
                 {
                     bufferLines.vertex((float) (lineX - cx), (float) (box.minY - cy), (float) (box.minZ - cz)).color(color.r, color.g, color.b, 1.0F);
                     bufferLines.vertex((float) (lineX - cx), (float) (box.maxY - cy), (float) (box.minZ - cz)).color(color.r, color.g, color.b, 1.0F);
+
+                    lineX += lineIntervalH;
+                }
+            }
+        }
+    }
+
+    public static void renderWallFakeOutlines(
+            Box box,
+            double lineIntervalH, double lineIntervalV,
+            boolean alignLinesToModulo,
+            Vec3d cameraPos,
+            Color4f color, float lineWidth,
+            BufferBuilder bufferLines)
+    {
+        double cx = cameraPos.x;
+        double cy = cameraPos.y;
+        double cz = cameraPos.z;
+
+        if (lineIntervalV > 0.0)
+        {
+            float dx = (float) (box.maxX - box.minX);
+            float dz = (float) (box.maxZ - box.minZ);
+            float invLen = org.joml.Math.invsqrt(dx * dx + dz * dz);
+
+            if (Float.isFinite(invLen))
+            {
+                dx *= invLen;
+                dz *= invLen;
+            }
+            else
+            {
+                dx = 1.0F;
+                dz = 0.0F;
+            }
+
+            double lineY = alignLinesToModulo ? roundUp(box.minY, lineIntervalV) : box.minY;
+
+            // todo 1.21.11+ ( .setLineWidth(lineWidth) )
+            while (lineY <= box.maxY)
+            {
+                bufferLines.vertex((float) (box.minX - cx), (float) (lineY - cy), (float) (box.minZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(dx, 0.0F, dz);
+                bufferLines.vertex((float) (box.maxX - cx), (float) (lineY - cy), (float) (box.maxZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(dx, 0.0F, dz);
+
+                lineY += lineIntervalV;
+            }
+        }
+
+        if (lineIntervalH > 0.0)
+        {
+            if (box.minX == box.maxX)
+            {
+                double lineZ = alignLinesToModulo ? roundUp(box.minZ, lineIntervalH) : box.minZ;
+
+                while (lineZ <= box.maxZ)
+                {
+                    bufferLines.vertex((float) (box.minX - cx), (float) (box.minY - cy), (float) (lineZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(0.0F, 1.0F, 0.0F);
+                    bufferLines.vertex((float) (box.minX - cx), (float) (box.maxY - cy), (float) (lineZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(0.0F, 1.0F, 0.0F);
+
+                    lineZ += lineIntervalH;
+                }
+            }
+            else if (box.minZ == box.maxZ)
+            {
+                double lineX = alignLinesToModulo ? roundUp(box.minX, lineIntervalH) : box.minX;
+
+                while (lineX <= box.maxX)
+                {
+                    bufferLines.vertex((float) (lineX - cx), (float) (box.minY - cy), (float) (box.minZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(0.0F, 1.0F, 0.0F);
+                    bufferLines.vertex((float) (lineX - cx), (float) (box.maxY - cy), (float) (box.minZ - cz)).color(color.r, color.g, color.b, 1.0F).normal(0.0F, 1.0F, 0.0F);
 
                     lineX += lineIntervalH;
                 }

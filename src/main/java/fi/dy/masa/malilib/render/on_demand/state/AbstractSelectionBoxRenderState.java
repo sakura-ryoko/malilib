@@ -61,6 +61,11 @@ public abstract class AbstractSelectionBoxRenderState implements IOnDemandRender
 		return false;
 	}
 
+	public boolean isAreaOutlines()
+	{
+		return false;
+	}
+
 	public boolean isAreaSides()
 	{
 		return false;
@@ -204,6 +209,52 @@ public abstract class AbstractSelectionBoxRenderState implements IOnDemandRender
 
 		buffer.vertex(maxX, maxY, maxZ).color(color.r, color.g, color.b, color.a);
 		buffer.vertex(minX, maxY, maxZ).color(color.r, color.g, color.b, color.a);
+	}
+
+	protected void renderFakeOutlinesAllSides(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                          Color4f color, float lineWidth,
+	                                          VertexConsumer buffer)
+	{
+		// todo 1.21.11+ ( .setLineWidth(lineWidth); )
+		// West side
+		buffer.vertex(minX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, 1.0F);
+		buffer.vertex(minX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, 1.0F);
+
+		buffer.vertex(minX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 1.0F, 0.0F);
+		buffer.vertex(minX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 1.0F, 0.0F);
+
+		buffer.vertex(minX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, -1.0F);
+		buffer.vertex(minX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, -1.0F);
+
+		buffer.vertex(minX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, -1.0F, 0.0F);
+		buffer.vertex(minX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, -1.0F, 0.0F);
+
+		// East side
+		buffer.vertex(maxX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, -1.0F);
+		buffer.vertex(maxX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, -1.0F);
+
+		buffer.vertex(maxX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 1.0F, 0.0F);
+		buffer.vertex(maxX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 1.0F, 0.0F);
+
+		buffer.vertex(maxX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, 1.0F);
+		buffer.vertex(maxX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, 0.0F, 1.0F);
+
+		buffer.vertex(maxX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, -1.0F, 0.0F);
+		buffer.vertex(maxX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(0.0F, -1.0F, 0.0F);
+
+		// North side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.vertex(maxX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(-1.0F, 0.0F, 0.0F);
+		buffer.vertex(minX, minY, minZ).color(color.r, color.g, color.b, color.a).normal(-1.0F, 0.0F, 0.0F);
+
+		buffer.vertex(minX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(1.0F, 0.0F, 0.0F);
+		buffer.vertex(maxX, maxY, minZ).color(color.r, color.g, color.b, color.a).normal(1.0F, 0.0F, 0.0F);
+
+		// South side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.vertex(minX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(1.0F, 0.0F, 0.0F);
+		buffer.vertex(maxX, minY, maxZ).color(color.r, color.g, color.b, color.a).normal(1.0F, 0.0F, 0.0F);
+
+		buffer.vertex(maxX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(-1.0F, 0.0F, 0.0F);
+		buffer.vertex(minX, maxY, maxZ).color(color.r, color.g, color.b, color.a).normal(-1.0F, 0.0F, 0.0F);
 	}
 
 	protected void renderHorizonalQuads(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,

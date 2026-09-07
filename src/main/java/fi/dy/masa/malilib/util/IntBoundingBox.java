@@ -227,4 +227,35 @@ public class IntBoundingBox
                this.minY == other.minY &&
                this.minZ == other.minZ;
     }
+
+    // Future Compat
+    public int minX()
+    {
+        return this.minX;
+    }
+
+    public int minY()
+    {
+        return this.minY;
+    }
+
+    public int minZ()
+    {
+        return this.minZ;
+    }
+
+    public int maxX()
+    {
+        return this.maxX;
+    }
+
+    public int maxY()
+    {
+        return this.maxY;
+    }
+
+    public int maxZ()
+    {
+        return this.maxZ;
+    }
 }

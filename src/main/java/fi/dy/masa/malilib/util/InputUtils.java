@@ -1,9 +1,12 @@
 package fi.dy.masa.malilib.util;
 
+import org.lwjgl.glfw.GLFW;
+
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
+import net.minecraft.util.Util;
 
 import fi.dy.masa.malilib.mixin.input.IMixinKeyBinding;
 
@@ -77,5 +80,26 @@ public class InputUtils
 	{
 		key.setBoundKey(((IMixinKeyBinding) key).malilib$getDefaultKey());
 		KeyBinding.updateKeysByCode();
+	}
+
+	public static boolean isShiftDown()
+	{
+		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)
+				|| InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+	}
+
+	public static boolean isCtrlDown()
+	{
+		return Util.getOperatingSystem() == Util.OperatingSystem.OSX
+			   ? InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SUPER)
+					   || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_SUPER)
+			   : InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
+					   || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL);
+	}
+
+	public static boolean isAltDown()
+	{
+		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_ALT)
+				|| InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_ALT);
 	}
 }

@@ -12,6 +12,7 @@ public enum InventoryOverlayType
 	HOPPER,
 	HORSE,
 	LLAMA,
+	NAUTILUS,
 	WOLF,
 	HAPPY_GHAST,
 	COPPER_GOLEM,
@@ -26,5 +27,5 @@ public enum InventoryOverlayType
 	BUNDLE,
 	ARMOR_STAND,
 	LIVING_ENTITY,
-	GENERIC
+	GENERIC;
 }

@@ -1,5 +1,7 @@
 package fi.dy.masa.malilib.gui.widgets;
 
+import java.util.List;
+
 import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.gui.interfaces.IFileBrowserIconProvider;
 import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
@@ -101,6 +103,16 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
         this.drawString(drawContext, this.x + xOffset + 2, this.y + yOffset, 0xFFFFFFFF, this.getDisplayName());
 
         super.render(drawContext, mouseX, mouseY, selected);
+
+        if (this.isMouseOver(mouseX, mouseY) && this.entry.displayHoverInfo())
+        {
+            final String text = this.entry.getHoverText();
+
+            if (text != null && !text.isEmpty())
+            {
+                RenderUtils.drawHoverText(drawContext, mouseX + 10, mouseY, List.of(text));
+            }
+        }
     }
 
     protected String getDisplayName()

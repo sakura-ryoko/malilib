@@ -266,26 +266,13 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 
             if (blockTmp instanceof BlockEntityProvider)
             {
-	            // Redundant code.  IDataSyncer manages this.
-//                if (world instanceof ServerWorld)
-//                {
-//                    be = world.getWorldChunk(pos).getBlockEntity(pos);
-//
-//                    if (be != null)
-//                    {
-//                        nbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
-//                    }
-//                }
-//                else
-//                {
-                    Pair<BlockEntity, NbtCompound> pair = this.getDataSyncer().requestBlockEntity(world, pos);
+                Pair<BlockEntity, NbtCompound> pair = this.getDataSyncer().requestBlockEntity(world, pos);
 
-                    if (pair != null)
-                    {
-                        nbt = pair.getRight();
-                        be = pair.getLeft();
-                    }
-//                }
+                if (pair != null)
+                {
+                    nbt = pair.getRight();
+                    be = pair.getLeft();
+                }
 
                 MaLiLib.LOGGER.warn("getTarget():2: pos [{}], be [{}], nbt [{}]", pos.toShortString(), be != null, nbt != null);
                 return this.getTargetInventoryFromBlock(world, pos, be, nbt);
@@ -309,25 +296,12 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 
             MaLiLib.LOGGER.warn("getTarget(): entityUUID [{}] vs targetedUUID [{}]", entity.getUuidAsString(), mc.targetedEntity != null ? mc.targetedEntity.getUuidAsString() : "<NULL>");
 
-	        // Redundant code.  IDataSyncer manages this.
-//            if (world instanceof ServerWorld)
-//            {
-//                entity = world.getEntityById(entity.getId());
-//
-//                if (entity != null)
-//                {
-//                    return this.getTargetInventoryFromEntity(entity, NbtEntityUtils.invokeEntityNbtDataNoPassengers(entity, entity.getId()));
-//                }
-//            }
-//            else
-//            {
-                Pair<Entity, NbtCompound> pair = this.getDataSyncer().requestEntity(world, entity.getId());
+            Pair<Entity, NbtCompound> pair = this.getDataSyncer().requestEntity(world, entity.getId());
 
-                if (pair != null)
-                {
-                    return this.getTargetInventoryFromEntity(world.getEntityById(pair.getLeft().getId()), pair.getRight());
-                }
-//            }
+            if (pair != null)
+            {
+                return this.getTargetInventoryFromEntity(world.getEntityById(pair.getLeft().getId()), pair.getRight());
+            }
         }
 
         return null;
@@ -383,37 +357,24 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 
 		if (trace.getType() == HitResult.Type.BLOCK)
 		{
-			BlockPos pos = ((BlockHitResult) trace).getBlockPos();
+			BlockPos pos = ((BlockHitResult) trace).getBlockPos().toImmutable();
 			BlockState state = world.getBlockState(pos);
 			Block blockTmp = state.getBlock();
 			BlockEntity be = null;
 
-			MaLiLib.LOGGER.warn("getTargetNew():1: pos [{}], state [{}]", pos.toShortString(), state.toString());
+			MaLiLib.LOGGER.warn("getTargetNew():1: pos [{}], state [{}]", pos.toString(), state.toString());
 
 			if (blockTmp instanceof BlockEntityProvider)
 			{
-				// Redundant code.  IDataSyncer manages this.
-//				if (world instanceof ServerWorld)
-//				{
-//					be = world.getWorldChunk(pos).getBlockEntity(pos);
-//
-//					if (be != null)
-//					{
-//						data = DataConverterNbt.fromVanillaCompound(be.createNbtWithIdentifyingData(world.getRegistryManager()));
-//					}
-//				}
-//				else
-//				{
-					Pair<BlockEntity, CompoundData> pair = this.getDataSyncer().requestBlockEntityNew(world, pos);
+				Pair<BlockEntity, CompoundData> pair = this.getDataSyncer().requestBlockEntityNew(world, pos);
 
-					if (pair != null)
-					{
-						data = pair.getRight();
-						be = pair.getLeft();
-					}
-//				}
+				if (pair != null)
+				{
+					data = pair.getRight();
+					be = pair.getLeft();
+				}
 
-				MaLiLib.LOGGER.warn("getTargetNew():2: pos [{}], be [{}], data [{}]", pos.toShortString(), be != null, data != null);
+				MaLiLib.LOGGER.warn("getTargetNew():2: pos [{}], be [{}], data [{}]", pos.toString(), be != null, data != null);
 				return this.getTargetInventoryFromBlockNew(world, pos, be, data);
 			}
 
@@ -435,25 +396,12 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 
 			MaLiLib.LOGGER.warn("getTargetNew(): entityUUID [{}] vs targetedUUID [{}]", entity.getUuidAsString(), mc.targetedEntity != null ? mc.targetedEntity.getUuidAsString() : "<NULL>");
 
-			// Redundant code.  IDataSyncer manages this.
-//			if (world instanceof ServerWorld)
-//			{
-//				entity = world.getEntityById(entity.getId());
-//
-//				if (entity != null)
-//				{
-//					return this.getTargetInventoryFromEntityNew(entity, DataEntityUtils.invokeEntityDataTagNoPassengers(entity, entity.getId()));
-//				}
-//			}
-//			else
-//			{
-				Pair<Entity, CompoundData> pair = this.getDataSyncer().requestEntityNew(world, entity.getId());
+			Pair<Entity, CompoundData> pair = this.getDataSyncer().requestEntityNew(world, entity.getId());
 
-				if (pair != null)
-				{
-					return this.getTargetInventoryFromEntityNew(world.getEntityById(pair.getLeft().getId()), pair.getRight());
-				}
-//			}
+			if (pair != null)
+			{
+				return this.getTargetInventoryFromEntityNew(world.getEntityById(pair.getLeft().getId()), pair.getRight());
+			}
 		}
 
 		return null;
@@ -462,32 +410,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 	@Override
     public @Nullable InventoryOverlay.Context getTargetInventoryFromBlock(World world, BlockPos pos, @Nullable BlockEntity be, NbtCompound nbt)
     {
-        Inventory inv;
-
-        // Redundant code.  IDataSyncer manages this.
-//        if (be != null)
-//        {
-//            if (nbt.isEmpty())
-//            {
-//                nbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
-//            }
-//            inv = InventoryUtils.getInventory(world, pos);
-//        }
-//        else
-//        {
-//            if (nbt.isEmpty())
-//            {
-//                Pair<BlockEntity, NbtCompound> pair = this.getDataSyncer().requestBlockEntity(world, pos);
-//
-//                if (pair != null)
-//                {
-//                    nbt = pair.getRight();
-//	                be = pair.getLeft();
-//                }
-//            }
-
-            inv = this.getDataSyncer().getBlockInventory(world, pos, true);
-//        }
+        Inventory inv = this.getDataSyncer().getBlockInventory(world, pos, true);
 
         BlockEntityType<?> beType = nbt != null ? NbtBlockUtils.getBlockEntityTypeFromNbt(nbt) : null;
 	    MaLiLib.LOGGER.error("getTargetInventoryFromBlock() beType: [{}], inv [{}]", beType != null ? beType.getClass().getSimpleName() : "<null>", inv != null ? inv.size() : "<null>");
@@ -580,6 +503,8 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
         this.context = new InventoryOverlay.Context(InventoryOverlay.getBestInventoryType(inv, nbt), inv,
                                                     be != null ? be : world.getBlockEntity(pos), null, nbt, this.getRefreshHandler());
 
+//		dumpContext(this.context);
+
         return this.context;
     }
 
@@ -587,33 +512,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 	@ApiStatus.Experimental
 	public @Nullable InventoryOverlayContext getTargetInventoryFromBlockNew(World world, BlockPos pos, @Nullable BlockEntity be, CompoundData data)
 	{
-		Inventory inv;
-
-		// Redundant code.  IDataSyncer manages this.
-//		if (be != null)
-//		{
-//			if (data.isEmpty())
-//			{
-//				data = DataConverterNbt.fromVanillaCompound(be.saveWithFullMetadata(world.registryAccess()));
-//			}
-//
-//			inv = InventoryUtils.getInventory(world, pos);
-//		}
-//		else
-//		{
-//			if (data.isEmpty())
-//			{
-//				Pair<BlockEntity, CompoundData> pair = this.getDataSyncer().requestBlockEntity(world, pos);
-//
-//				if (pair != null)
-//				{
-//					data = pair.getRight();
-//					be = pair.getLeft();
-//				}
-//			}
-
-			inv = this.getDataSyncer().getBlockInventory(world, pos, true);
-//		}
+		Inventory inv = this.getDataSyncer().getBlockInventory(world, pos, true);
 
 		BlockEntityType<?> beType = data != null ? DataBlockUtils.getBlockEntityType(data) : null;
 		MaLiLib.LOGGER.error("getTargetFromBlockNew() beType: [{}], inv [{}]", beType != null ? beType.getClass().getSimpleName() : "<null>", inv != null ? inv.size() : "<null>");
@@ -684,7 +583,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 			}
 		}
 
-		MaLiLib.LOGGER.warn("getTargetFromBlockNew():3: pos [{}], inv [{}], be [{}], data [{}]", pos.toShortString(), inv != null, be != null, data != null ? data.getString("id") : new CompoundData());
+		MaLiLib.LOGGER.warn("getTargetFromBlockNew():3: pos [{}], inv [{}], be [{}], data [{}]", pos.toString(), inv != null, be != null, data != null ? data.getString("id") : new CompoundData());
 
 		if (be == null)
 		{
@@ -711,6 +610,8 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 		this.contextNew = new InventoryOverlayContext(InventoryOverlay.getBestInventoryTypeNew(inv, data), inv,
 		                                              be != null ? be : world.getBlockEntity(pos), null,
 		                                              data, this.getRefreshHandlerNew());
+
+//		dumpContext(this.context);
 
 		return this.contextNew;
 	}
@@ -811,6 +712,8 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
                                                     : InventoryOverlay.getInventoryType(nbt), inv,
                                                     null, entityLivingBase, nbt, this.getRefreshHandler());
 
+//		dumpContext(this.context);
+
         return this.context;
     }
 
@@ -910,6 +813,8 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 		                                              ? InventoryOverlay.getBestInventoryTypeNew(inv, data)
 		                                              : InventoryOverlay.getInventoryTypeNew(data),
 		                                              inv, null, entityLivingBase, data, this.getRefreshHandlerNew());
+
+//		dumpContext(this.context);
 
 		return this.contextNew;
 	}

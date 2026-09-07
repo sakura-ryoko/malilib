@@ -104,6 +104,7 @@ public class EntityDataCache
 		return pair != null ? pair.getRight().getRight() : new CompoundData();
 	}
 
+	@Deprecated
 	public NbtCompound getBlockEntityNbtFromCache(BlockPos pos)
 	{
 		return DataConverterNbt.toVanillaCompound(this.getBlockEntityDataFromCache(pos));
@@ -146,6 +147,7 @@ public class EntityDataCache
 		return pair != null ? pair.getRight().getRight() : new CompoundData();
 	}
 
+	@Deprecated
 	public NbtCompound getEntityNbtFromCache(int entityId)
 	{
 		return DataConverterNbt.toVanillaCompound(this.getEntityDataFromCache(entityId));
