@@ -187,6 +187,75 @@ public class TestRenderUtils
         }
     }
 
+    public static void renderWallFakeOutlines(
+            AABB box,
+            double lineIntervalH, double lineIntervalV,
+            boolean alignLinesToModulo,
+            Vec3 cameraPos,
+            Color4f color, float lineWidth,
+            BufferBuilder bufferLines)
+    {
+        double cx = cameraPos.x;
+        double cy = cameraPos.y;
+        double cz = cameraPos.z;
+
+        if (lineIntervalV > 0.0)
+        {
+            float dx = (float) (box.maxX - box.minX);
+            float dz = (float) (box.maxZ - box.minZ);
+            float invLen = org.joml.Math.invsqrt(dx * dx + dz * dz);
+
+            if (Float.isFinite(invLen))
+            {
+                dx *= invLen;
+                dz *= invLen;
+            }
+            else
+            {
+                dx = 1.0F;
+                dz = 0.0F;
+            }
+
+            double lineY = alignLinesToModulo ? roundUp(box.minY, lineIntervalV) : box.minY;
+
+            while (lineY <= box.maxY)
+            {
+                bufferLines.addVertex((float) (box.minX - cx), (float) (lineY - cy), (float) (box.minZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(dx, 0.0F, dz).setLineWidth(lineWidth);
+                bufferLines.addVertex((float) (box.maxX - cx), (float) (lineY - cy), (float) (box.maxZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(dx, 0.0F, dz).setLineWidth(lineWidth);
+
+                lineY += lineIntervalV;
+            }
+        }
+
+        if (lineIntervalH > 0.0)
+        {
+            if (box.minX == box.maxX)
+            {
+                double lineZ = alignLinesToModulo ? roundUp(box.minZ, lineIntervalH) : box.minZ;
+
+                while (lineZ <= box.maxZ)
+                {
+                    bufferLines.addVertex((float) (box.minX - cx), (float) (box.minY - cy), (float) (lineZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+                    bufferLines.addVertex((float) (box.minX - cx), (float) (box.maxY - cy), (float) (lineZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+                    lineZ += lineIntervalH;
+                }
+            }
+            else if (box.minZ == box.maxZ)
+            {
+                double lineX = alignLinesToModulo ? roundUp(box.minX, lineIntervalH) : box.minX;
+
+                while (lineX <= box.maxX)
+                {
+                    bufferLines.addVertex((float) (lineX - cx), (float) (box.minY - cy), (float) (box.minZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+                    bufferLines.addVertex((float) (lineX - cx), (float) (box.maxY - cy), (float) (box.minZ - cz)).setColor(color.r, color.g, color.b, 1.0F).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+                    lineX += lineIntervalH;
+                }
+            }
+        }
+    }
+
     public static double roundUp(double value, double interval)
     {
         if (interval == 0.0)

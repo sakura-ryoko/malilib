@@ -378,6 +378,72 @@ public abstract class MixinRenderPipelines
 			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 			                  .build();
 
+	    // todo FAKE_LINES Snippet
+	    MaLiLibPipelines.FAKE_LINES_STAGE =
+			    RenderPipeline.builder()
+			                  .withVertexShader(getId("fake_lines"))
+			                  .withFragmentShader(getId("position_color_lines"))
+			                  .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+			                  .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+			                  .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+			                  .withPrimitiveTopology(PrimitiveTopology.LINES)
+			                  .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+			                  .buildSnippet();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_STAGE)
+			                  .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			                  .buildSnippet();
+
+	    // todo FAKE_LINES_TRANSLUCENT
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/no_depth"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1 =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_1"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.3f, 0.6f))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2 =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_2"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.4f, 0.8f))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3 =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_3"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 3f, 3f))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4 =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_4"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 4f, 4f))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth"))
+			                  .withCull(false)
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+			                  .build();
+
+	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT =
+			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
+			                  .withLocation(getId("pipeline/fake_lines/translucent"))
+			                  .withCull(false)
+			                  .build();
+
 	    // todo MINIHUD_SHAPE_LINES
 	    MaLiLibPipelines.MINIHUD_SHAPE_LINES_NO_DEPTH_OFFSET =
 			    RenderPipeline.builder(MaLiLibPipelines.POSITION_COLOR_LINES_MASA_STAGE)
@@ -403,6 +469,7 @@ public abstract class MixinRenderPipelines
 	    MaLiLibPipelines.MINIHUD_SHAPE_LINES_OFFSET =
 			    RenderPipeline.builder(MaLiLibPipelines.POSITION_COLOR_LINES_MASA_STAGE)
 			                  .withLocation(getId("pipeline/minihud/shape_lines/offset"))
+			                  .withCull(false)
 			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 3.0f, 3.0f))
 			                  .build();
 

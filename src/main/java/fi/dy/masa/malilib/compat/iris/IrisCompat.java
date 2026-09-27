@@ -41,6 +41,10 @@ public class IrisCompat
         return isSodiumLoaded && isIrisLoaded;
     }
 
+	/**
+	 * @deprecated We only care about registering the Pipelines anymore.  If it fails to Render; then it's up to Iris to fix.
+	 */
+	@Deprecated
 	public static boolean isShaderActive()
 	{
 		if (hasIris())
@@ -51,6 +55,10 @@ public class IrisCompat
 		return false;
 	}
 
+	/**
+	 * @deprecated We only care about registering the Pipelines anymore.  If it fails to Render; then it's up to Iris to fix.
+	 */
+	@Deprecated
 	public static boolean isShadowPassActive()
 	{
 		if (hasIris())
@@ -120,6 +128,15 @@ public class IrisCompat
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.POSITION_COLOR_LINES_MASA_LEQUAL_DEPTH_NO_CULL, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.POSITION_COLOR_LINES_MASA_LEQUAL_DEPTH, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.POSITION_COLOR_LINES_MASA, IrisProgram.LINES);
+
+	        // FAKE_LINES_TRANSLUCENT
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT, IrisProgram.LINES);
 
 			// MINIHUD_SHAPE_LINES
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.MINIHUD_SHAPE_LINES_NO_DEPTH_OFFSET, IrisProgram.LINES);
