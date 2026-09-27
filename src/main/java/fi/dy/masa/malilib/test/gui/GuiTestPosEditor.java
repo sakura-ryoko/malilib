@@ -3,6 +3,7 @@ package fi.dy.masa.malilib.test.gui;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+
 import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.gui.GuiBase;
@@ -10,6 +11,8 @@ import fi.dy.masa.malilib.interfaces.ICoordinateValueModifier;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.position.PositionUtils;
+import fi.dy.masa.malilib.util.position.Vec3d;
+import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
 
 public class GuiTestPosEditor extends GuiBase
 {
@@ -40,6 +43,8 @@ public class GuiTestPosEditor extends GuiBase
 		GuiUtils.createVec3dInputsVertical(x, y, 120, this.vec3dSupplier.get(), new TestVec3dEditor(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
 		x += 180;
 		GuiUtils.createBlockPosInputsVertical(x, y, 120, this.blockPosSupplier.get(), new TestBlockPosEditor(this.blockPosSupplier::get, this.blockPosSupplier::set, this), true, this);
+		x += 180;
+		GuiObfuscatedUtils.createObfuscatedInputsVertical(x, y, 120, new GuiObfuscatedUtils.Vec3dModifier<>(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
 	}
 
 	public static class TestVec3dSupplier
@@ -65,6 +70,32 @@ public class GuiTestPosEditor extends GuiBase
 		public void debug()
 		{
 			MaLiLib.LOGGER.warn("TestVec3dSupplier: [{}]", this.get().toString());
+		}
+	}
+
+	public static class TestVec3dObfuscatedSupplier
+	{
+		private Vec3 pos;
+
+		public TestVec3dObfuscatedSupplier()
+		{
+			this.pos = Vec3.ZERO;
+		}
+
+		public Vec3 get()
+		{
+			return this.pos;
+		}
+
+		public void set(Vec3 pos)
+		{
+			this.pos = pos;
+			this.debug();
+		}
+
+		public void debug()
+		{
+			MaLiLib.LOGGER.warn("TestVec3dObfuscatedSupplier: [{}]", this.get().toString());
 		}
 	}
 

@@ -89,7 +89,8 @@ public class TestRenderWalls implements AutoCloseable
         }
 
         int radius = MaLiLibConfigs.Test.TEST_CONFIG_INTEGER.getIntegerValue();
-        this.glLineWidth = 1.6f;
+//        this.glLineWidth = 1.6f;
+        this.glLineWidth = (float) MaLiLibConfigs.Test.TEST_CONFIG_DOUBLE.getDoubleValue();
         Vec3 vec = camera.position();
         BlockPos pos = entity.blockPosition();
         BlockPos testPos = pos.offset(2, 0, 2);
@@ -109,6 +110,11 @@ public class TestRenderWalls implements AutoCloseable
 
         this.needsUpdate = false;
         this.setUpdatePosition(vec);
+    }
+
+    public boolean hasData()
+    {
+        return this.hasData;
     }
 
     public void render(Camera camera, Matrix4f matrix4f, Matrix4f projMatrix, Minecraft mc, ProfilerFiller profiler)
@@ -201,7 +207,7 @@ public class TestRenderWalls implements AutoCloseable
         Vec3 cameraPos = camera.position();
 
         // RenderPipelines.LINES
-        RenderContext ctx = new RenderContext(() -> "malilib:TestWalls/lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
+        RenderContext ctx = new RenderContext(() -> "malilib:TestWalls/lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
         BufferBuilder builder = ctx.getBuilder();
         Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
         Vec3 updatePos = this.getUpdatePosition();
@@ -209,11 +215,13 @@ public class TestRenderWalls implements AutoCloseable
         matrix4fstack.pushMatrix();
         matrix4fstack.translate((float) (updatePos.x - cameraPos.x), (float) (updatePos.y - cameraPos.y), (float) (updatePos.z - cameraPos.z));
 
-        RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, cameraPos, linesColor, 0.001, this.glLineWidth, builder);
+//        RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(this.center, cameraPos, linesColor, 0.001, this.glLineWidth, builder);
+        RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(this.center, cameraPos, linesColor, 0.001, this.glLineWidth, builder);
 
         for (AABB entry : this.boxes)
         {
-            TestRenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, linesColor, this.glLineWidth, builder);
+            TestRenderUtils.renderWallFakeOutlines(entry, 16, 16, true, cameraPos, linesColor, this.glLineWidth, builder);
+//            TestRenderUtils.renderWallOutlines(entry, 16, 16, true, cameraPos, linesColor, this.glLineWidth, builder);
         }
 
         matrix4fstack.popMatrix();

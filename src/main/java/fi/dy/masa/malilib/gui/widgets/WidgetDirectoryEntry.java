@@ -101,6 +101,16 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
         this.drawString(ctx, this.x + xOffset + 2, this.y + yOffset, 0xFFFFFFFF, this.getDisplayName());
 
         super.render(ctx, mouseX, mouseY, selected);
+
+//        if (this.isMouseOver(mouseX, mouseY) && this.entry.displayHoverInfo())
+//        {
+//            final String text = this.entry.getHoverText();
+//
+//            if (text != null && !text.isEmpty())
+//            {
+//                RenderUtils.drawHoverText(ctx, mouseX + 10, mouseY, List.of(text));
+//            }
+//        }
     }
 
     protected String getDisplayName()

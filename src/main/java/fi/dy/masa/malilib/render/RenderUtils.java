@@ -1256,9 +1256,12 @@ public class RenderUtils
             switch (alignment)
             {
                 case TOP_RIGHT:
+				case CENTER_RIGHT:
                 case BOTTOM_RIGHT:
                     posX = (scaledWidth / scale) - width - xOff - bgMargin;
                     break;
+	            case TOP_CENTER:
+	            case BOTTOM_CENTER:
                 case CENTER:
                     posX = (scaledWidth / scale / 2) - ((double) width / 2) - xOff;
                     break;
@@ -1371,9 +1374,12 @@ public class RenderUtils
 		switch (alignment)
 		{
 			case TOP_RIGHT:
+			case CENTER_RIGHT:
 			case BOTTOM_RIGHT:
 				posX = (scaledWidth / scale) - width - xOff - bgMargin;
 				break;
+			case TOP_CENTER:
+			case BOTTOM_CENTER:
 			case CENTER:
 				posX = (scaledWidth / scale / 2) - ((double) width / 2) - xOff;
 				break;
@@ -1468,9 +1474,12 @@ public class RenderUtils
         switch (alignment)
         {
             case BOTTOM_LEFT:
+	        case BOTTOM_CENTER:
             case BOTTOM_RIGHT:
                 posY = (int) ((scaledHeight / scale) - contentHeight - yOffset);
                 break;
+            case CENTER_LEFT:
+	        case CENTER_RIGHT:
             case CENTER:
                 posY = (int) ((scaledHeight / scale / 2.0d) - (contentHeight / 2.0d) + yOffset);
                 break;
@@ -1543,7 +1552,41 @@ public class RenderUtils
         drawBoxAllEdgesBatchedLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
     }
 
-    /**
+	/**
+	 * Assumes a BufferBuilder NOT in GL_LINES mode has been initialized
+	 */
+	public static void drawBlockBoundingBoxOutlinesBatchedFakeLines(BlockPos pos, Color4f color, double expand,
+	                                                                float lineWidth,
+	                                                                BufferBuilder buffer)
+	{
+		drawBlockBoundingBoxOutlinesBatchedFakeLines(pos, Vec3.ZERO, color, expand, lineWidth, buffer);
+	}
+
+	/**
+	 * Assumes a BufferBuilder NOT in GL_LINES mode has been initialized
+	 * The cameraPos value will be subtracted from the absolute coordinate values of the passed in BlockPos.
+	 *
+	 * @param pos
+	 * @param cameraPos
+	 * @param color
+	 * @param expand
+	 * @param buffer
+	 */
+	public static void drawBlockBoundingBoxOutlinesBatchedFakeLines(BlockPos pos, Vec3 cameraPos, Color4f color, double expand,
+	                                                                float lineWidth,
+	                                                                BufferBuilder buffer)
+	{
+		float minX = (float) (pos.getX() - expand - cameraPos.x);
+		float minY = (float) (pos.getY() - expand - cameraPos.y);
+		float minZ = (float) (pos.getZ() - expand - cameraPos.z);
+		float maxX = (float) (pos.getX() + expand - cameraPos.x + 1);
+		float maxY = (float) (pos.getY() + expand - cameraPos.y + 1);
+		float maxZ = (float) (pos.getZ() + expand - cameraPos.z + 1);
+
+		drawBoxAllEdgesBatchedFakeLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+	}
+
+	/**
      * Assumes a BufferBuilder in GL_QUADS mode has been initialized
      */
     public static void drawBoxAllSidesBatchedQuads(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
@@ -1604,7 +1647,57 @@ public class RenderUtils
         drawBoxAllEdgesBatchedLines(x1, y1, z1, x2, y2, z2, colorLines, lineWidth, bufferLines);
     }
 
-    /**
+	/**
+	 * Draws a box with outlines around the given corner positions.
+	 * Takes in buffers initialized for GL_QUADS and GL_LINES modes.
+	 *
+	 * @param posMin
+	 * @param posMax
+	 * @param colorLines
+	 * @param colorSides
+	 * @param lineWidth
+	 * @param bufferQuads
+	 * @param bufferLines
+	 */
+	public static void drawBoxWithFakeLinesBatched(BlockPos posMin, BlockPos posMax, Color4f colorLines, Color4f colorSides,
+	                                               float lineWidth,
+	                                               BufferBuilder bufferQuads, BufferBuilder bufferLines)
+	{
+		drawBoxWithFakeLinesBatched(posMin, posMax, Vec3.ZERO, colorLines, colorSides, lineWidth, bufferQuads, bufferLines);
+	}
+
+	/**
+	 * Draws a box with outlines around the given corner positions.
+	 * Takes in buffers initialized for GL_QUADS and GL_LINES modes.
+	 * The cameraPos value will be subtracted from the absolute coordinate values of the passed in block positions.
+	 *
+	 * Requires a Pipeline with a LINE_WIDTH param.
+	 *
+	 * @param posMin
+	 * @param posMax
+	 * @param cameraPos
+	 * @param colorLines
+	 * @param colorSides
+	 * @param lineWidth
+	 * @param bufferQuads
+	 * @param bufferLines
+	 */
+	public static void drawBoxWithFakeLinesBatched(BlockPos posMin, BlockPos posMax, Vec3 cameraPos, Color4f colorLines, Color4f colorSides,
+	                                               float lineWidth,
+	                                               BufferBuilder bufferQuads, BufferBuilder bufferLines)
+	{
+		final float x1 = (float) (posMin.getX() - cameraPos.x);
+		final float y1 = (float) (posMin.getY() - cameraPos.y);
+		final float z1 = (float) (posMin.getZ() - cameraPos.z);
+		final float x2 = (float) (posMax.getX() + 1 - cameraPos.x);
+		final float y2 = (float) (posMax.getY() + 1 - cameraPos.y);
+		final float z2 = (float) (posMax.getZ() + 1 - cameraPos.z);
+
+		drawBoxAllSidesBatchedQuads(x1, y1, z1, x2, y2, z2, colorSides, bufferQuads);
+		drawBoxAllEdgesBatchedFakeLines(x1, y1, z1, x2, y2, z2, colorLines, lineWidth, bufferLines);
+	}
+
+	/**
      * Assumes a BufferBuilder in GL_QUADS mode has been initialized
      */
     public static void drawBoxHorizontalSidesBatchedQuads(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
@@ -1709,6 +1802,61 @@ public class RenderUtils
         buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
     }
 
+	/*
+		Direction the Line Moves,   Minecraft Cardinal Direction,       "setNormal(x, y, z) Value"
+		minX → maxX,                East (+X),                          ".setNormal(1.0F, 0.0F, 0.0F)"
+		maxX → minX,                West (-X),                          ".setNormal(-1.0F, 0.0F, 0.0F)"
+		minY → maxY,                Up (+Y),                            ".setNormal(0.0F, 1.0F, 0.0F)"
+		maxY → minY,                Down (-Y),                          ".setNormal(0.0F, -1.0F, 0.0F)"
+		minZ → maxZ,                South (+Z),                         ".setNormal(0.0F, 0.0F, 1.0F)"
+		maxZ → minZ,                North (-Z),                         ".setNormal(0.0F, 0.0F, -1.0F)"
+	 */
+
+	public static void drawBoxAllEdgesBatchedFakeLines(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                                   Color4f color, float lineWidth,
+	                                                   BufferBuilder buffer)
+	{
+		// West side
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+
+		// East side
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+
+		// North side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		// South side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+	}
+
     public static void drawBox(IntBoundingBox bb, Vec3 cameraPos, Color4f color, float lineWidth,
                                BufferBuilder bufferQuads, BufferBuilder bufferLines)
     {
@@ -1723,7 +1871,21 @@ public class RenderUtils
         drawBoxAllEdgesBatchedLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, bufferLines);
     }
 
-    public static void drawBoxNoOutlines(IntBoundingBox bb, Vec3 cameraPos, Color4f color,
+	public static void drawBoxFakeLines(IntBoundingBox bb, Vec3 cameraPos, Color4f color, float lineWidth,
+	                                    BufferBuilder bufferQuads, BufferBuilder bufferLines)
+	{
+		float minX = (float) (bb.minX() - cameraPos.x);
+		float minY = (float) (bb.minY() - cameraPos.y);
+		float minZ = (float) (bb.minZ() - cameraPos.z);
+		float maxX = (float) (bb.maxX() + 1 - cameraPos.x);
+		float maxY = (float) (bb.maxY() + 1 - cameraPos.y);
+		float maxZ = (float) (bb.maxZ() + 1 - cameraPos.z);
+
+		drawBoxAllSidesBatchedQuads(minX, minY, minZ, maxX, maxY, maxZ, color, bufferQuads);
+		drawBoxAllEdgesBatchedFakeLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, bufferLines);
+	}
+
+	public static void drawBoxNoOutlines(IntBoundingBox bb, Vec3 cameraPos, Color4f color,
                                          BufferBuilder bufferQuads)
     {
         float minX = (float) (bb.minX() - cameraPos.x);
@@ -3060,6 +3222,12 @@ public class RenderUtils
 
     public static void renderBlockOutline(BlockPos pos, float expand, float lineWidth, Color4f color, boolean renderThrough)
     {
+		if (lineWidth > 1.0f)
+		{
+			renderBlockFakeOutline(pos, expand, lineWidth, color, renderThrough);
+			return;
+		}
+
         RenderContext ctx = new RenderContext(() -> "malilib:renderBlockOutline", renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
         BufferBuilder buffer = ctx.getBuilder();
 
@@ -3104,7 +3272,64 @@ public class RenderUtils
         drawBoxAllEdgesBatchedLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
     }
 
-    public static void drawConnectingLineBatchedLines(BlockPos pos1, BlockPos pos2, boolean center,
+	public static void renderBlockFakeOutline(BlockPos pos, float expand, float lineWidth, Color4f color)
+	{
+		renderBlockFakeOutline(pos, expand, lineWidth, color, false);
+	}
+
+	public static void renderBlockFakeOutline(BlockPos pos, float expand, float lineWidth, Color4f color, boolean renderThrough)
+	{
+		if (lineWidth <= 1.0f)
+		{
+			renderBlockOutline(pos, expand, lineWidth, color, renderThrough);
+			return;
+		}
+
+		RenderContext ctx = new RenderContext(() -> "malilib:renderBlockFakeOutline", renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
+		BufferBuilder buffer = ctx.getBuilder();
+
+		drawBlockBoundingBoxOutlinesBatchedFakeLinesSimple(pos, color, expand, lineWidth, buffer);
+
+		try
+		{
+			MeshData meshData = buffer.build();
+
+			if (meshData != null)
+			{
+//                ctx.lineWidth(lineWidth);
+				ctx.draw(meshData, false, true);
+				meshData.close();
+			}
+
+			ctx.close();
+		}
+		catch (Exception err)
+		{
+			MaLiLib.LOGGER.error("renderBlockFakeOutline(): Draw Exception; {}", err.getMessage());
+		}
+	}
+
+	public static void drawBlockBoundingBoxOutlinesBatchedFakeLinesSimple(BlockPos pos, Color4f color,
+	                                                                      double expand,
+	                                                                      float lineWidth,
+	                                                                      BufferBuilder buffer)
+	{
+		Vec3 cameraPos = camPos();
+		final double dx = cameraPos.x;
+		final double dy = cameraPos.y;
+		final double dz = cameraPos.z;
+
+		float minX = (float) (pos.getX() - dx - expand);
+		float minY = (float) (pos.getY() - dy - expand);
+		float minZ = (float) (pos.getZ() - dz - expand);
+		float maxX = (float) (pos.getX() - dx + expand + 1);
+		float maxY = (float) (pos.getY() - dy + expand + 1);
+		float maxZ = (float) (pos.getZ() - dz + expand + 1);
+
+		drawBoxAllEdgesBatchedFakeLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+	}
+
+	public static void drawConnectingLineBatchedLines(BlockPos pos1, BlockPos pos2, boolean center,
                                                       Color4f color,
 													  float lineWidth,
                                                       BufferBuilder buffer)
@@ -3135,7 +3360,56 @@ public class RenderUtils
         buffer.addVertex(x2, y2, z2).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
     }
 
-    public static void renderBlockOutlineOverlapping(BlockPos pos, float expand, float lineWidth,
+	public static void drawConnectingLineBatchedFakeLines(BlockPos pos1, BlockPos pos2, boolean center,
+	                                                      Color4f color,
+	                                                      float lineWidth,
+	                                                      BufferBuilder buffer)
+	{
+		Vec3 cameraPos = camPos();
+		final double dx = cameraPos.x;
+		final double dy = cameraPos.y;
+		final double dz = cameraPos.z;
+
+		float x1 = (float) (pos1.getX() - dx);
+		float y1 = (float) (pos1.getY() - dy);
+		float z1 = (float) (pos1.getZ() - dz);
+		float x2 = (float) (pos2.getX() - dx);
+		float y2 = (float) (pos2.getY() - dy);
+		float z2 = (float) (pos2.getZ() - dz);
+
+		if (center)
+		{
+			x1 += 0.5F;
+			y1 += 0.5F;
+			z1 += 0.5F;
+			x2 += 0.5F;
+			y2 += 0.5F;
+			z2 += 0.5F;
+		}
+
+		float nx = (float) (pos2.getX() - pos1.getX());
+		float ny = (float) (pos2.getY() - pos1.getY());
+		float nz = (float) (pos2.getZ() - pos1.getZ());
+		float invLen = org.joml.Math.invsqrt(nx * nx + ny * ny + nz * nz);
+
+		if (Float.isFinite(invLen))
+		{
+			nx *= invLen;
+			ny *= invLen;
+			nz *= invLen;
+		}
+		else
+		{
+			nx = 0.0F;
+			ny = 1.0F;
+			nz = 0.0F;
+		}
+
+		buffer.addVertex(x1, y1, z1).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+		buffer.addVertex(x2, y2, z2).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+	}
+
+	public static void renderBlockOutlineOverlapping(BlockPos pos, float expand, float lineWidth,
                                                      Color4f color1, Color4f color2, Color4f color3,
                                                      Matrix4f matrix4f)
     {
@@ -3146,6 +3420,12 @@ public class RenderUtils
                                                      Color4f color1, Color4f color2, Color4f color3, Matrix4f matrix4f,
                                                      boolean renderThrough)
     {
+		if (lineWidth > 1.0f)
+		{
+			renderBlockFakeOutlineOverlapping(pos, expand, lineWidth, color1, color2, color3, matrix4f, renderThrough);
+			return;
+		}
+
         Vec3 cameraPos = camPos();
         final double dx = cameraPos.x;
         final double dy = cameraPos.y;
@@ -3219,6 +3499,95 @@ public class RenderUtils
         }
     }
 
+	public static void renderBlockFakeOutlineOverlapping(BlockPos pos, float expand, float lineWidth,
+	                                                     Color4f color1, Color4f color2, Color4f color3, Matrix4f matrix4f)
+	{
+		renderBlockFakeOutlineOverlapping(pos, expand, lineWidth, color1, color2, color3, matrix4f, false);
+	}
+
+	public static void renderBlockFakeOutlineOverlapping(BlockPos pos, float expand, float lineWidth,
+	                                                     Color4f color1, Color4f color2, Color4f color3, Matrix4f matrix4f,
+	                                                     boolean renderThrough)
+	{
+		if (lineWidth <= 1.0f)
+		{
+			renderBlockOutlineOverlapping(pos, expand, lineWidth, color1, color2, color3, matrix4f, renderThrough);
+			return;
+		}
+
+		Vec3 cameraPos = camPos();
+		final double dx = cameraPos.x;
+		final double dy = cameraPos.y;
+		final double dz = cameraPos.z;
+
+		final float minX = (float) (pos.getX() - dx - expand);
+		final float minY = (float) (pos.getY() - dy - expand);
+		final float minZ = (float) (pos.getZ() - dz - expand);
+		final float maxX = (float) (pos.getX() - dx + expand + 1);
+		final float maxY = (float) (pos.getY() - dy + expand + 1);
+		final float maxZ = (float) (pos.getZ() - dz + expand + 1);
+
+		RenderContext ctx = new RenderContext(() -> "malilib:renderBlockOutlineOverlapping", renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
+		BufferBuilder buffer = ctx.getBuilder();
+
+		// Min corner
+		buffer.addVertex(minX, minY, minZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, minZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, minZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, minZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, minZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, maxZ).setColor(color1.r, color1.g, color1.b, color1.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		// Max corner
+		buffer.addVertex(minX, maxY, maxZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, maxZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, minZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color2.r, color2.g, color2.b, color2.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		// The rest of the edges
+		buffer.addVertex(minX, maxY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color3.r, color3.g, color3.b, color3.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		try
+		{
+			MeshData meshData = buffer.build();
+
+			if (meshData != null)
+			{
+//                ctx.lineWidth(lineWidth);
+				ctx.draw(meshData, false, true);
+				meshData.close();
+			}
+
+			ctx.close();
+		}
+		catch (Exception err)
+		{
+			MaLiLib.LOGGER.error("renderBlockOutlineOverlapping(): Draw Exception; {}", err.getMessage());
+		}
+	}
+
     public static void renderAreaOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
                                          Color4f colorX, Color4f colorY, Color4f colorZ)
     {
@@ -3240,6 +3609,12 @@ public class RenderUtils
     private static void drawBoundingBoxEdges(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
                                              Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth)
     {
+		if (lineWidth > 1.0f)
+		{
+			drawBoundingBoxFakeEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth);
+			return;
+		}
+
         // MaLiLibPipelines.LINES_NO_DEPTH_NO_CULL
         RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxEdges", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL);
         BufferBuilder buffer = ctx.getBuilder();
@@ -3315,6 +3690,108 @@ public class RenderUtils
         buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
     }
 
+	public static void renderAreaFakeOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
+	                                         Color4f colorX, Color4f colorY, Color4f colorZ)
+	{
+		Vec3 cameraPos = camPos();
+		final double dx = cameraPos.x;
+		final double dy = cameraPos.y;
+		final double dz = cameraPos.z;
+
+		double minX = Math.min(pos1.getX(), pos2.getX()) - dx;
+		double minY = Math.min(pos1.getY(), pos2.getY()) - dy;
+		double minZ = Math.min(pos1.getZ(), pos2.getZ()) - dz;
+		double maxX = Math.max(pos1.getX(), pos2.getX()) - dx + 1;
+		double maxY = Math.max(pos1.getY(), pos2.getY()) - dy + 1;
+		double maxZ = Math.max(pos1.getZ(), pos2.getZ()) - dz + 1;
+
+		drawBoundingBoxFakeEdges((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, colorX, colorY, colorZ, lineWidth);
+	}
+
+	private static void drawBoundingBoxFakeEdges(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                             Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth)
+	{
+		if (lineWidth <= 1.0f)
+		{
+			drawBoundingBoxEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth);
+			return;
+		}
+
+		// MaLiLibPipelines.LINES_NO_DEPTH_NO_CULL
+		RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxFakeEdges", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH);
+		BufferBuilder buffer = ctx.getBuilder();
+
+		drawBoundingBoxFakeLinesX(buffer, minX, minY, minZ, maxX, maxY, maxZ, colorX, lineWidth);
+		drawBoundingBoxFakeLinesY(buffer, minX, minY, minZ, maxX, maxY, maxZ, colorY, lineWidth);
+		drawBoundingBoxFakeLinesZ(buffer, minX, minY, minZ, maxX, maxY, maxZ, colorZ, lineWidth);
+
+		try
+		{
+			MeshData meshData = buffer.build();
+
+			if (meshData != null)
+			{
+//                ctx.lineWidth(lineWidth);
+				ctx.draw(meshData, false, true);
+				meshData.close();
+			}
+
+			ctx.close();
+		}
+		catch (Exception err)
+		{
+			MaLiLib.LOGGER.error("drawBoundingBoxFakeEdges(): Draw Exception; {}", err.getMessage());
+		}
+	}
+
+	private static void drawBoundingBoxFakeLinesX(BufferBuilder buffer, float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                              Color4f color, float lineWidth)
+	{
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+	}
+
+	private static void drawBoundingBoxFakeLinesY(BufferBuilder buffer, float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                              Color4f color, float lineWidth)
+	{
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+	}
+
+	private static void drawBoundingBoxFakeLinesZ(BufferBuilder buffer, float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                              Color4f color, float lineWidth)
+	{
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+	}
+
     public static void renderAreaSides(BlockPos pos1, BlockPos pos2, Color4f color, Matrix4f matrix4f)
     {
         renderAreaSides(pos1, pos2, color, matrix4f, false);
@@ -3379,6 +3856,12 @@ public class RenderUtils
     public static void renderAreaOutlineNoCorners(BlockPos pos1, BlockPos pos2,
                                                   float lineWidth, Color4f colorX, Color4f colorY, Color4f colorZ)
     {
+		if (lineWidth > 1.0f)
+		{
+			renderAreaFakeOutlineNoCorners(pos1, pos2, lineWidth, colorX, colorY, colorZ);
+			return;
+		}
+
         final int xMin = Math.min(pos1.getX(), pos2.getX());
         final int yMin = Math.min(pos1.getY(), pos2.getY());
         final int zMin = Math.min(pos1.getZ(), pos2.getZ());
@@ -3407,8 +3890,6 @@ public class RenderUtils
 		final float maxZ = (float) (zMax + dzMax);
 
         int start, end;
-
-        // RenderPipelines.LINES
         RenderContext ctx = new RenderContext(() -> "malilib:renderAreaOutlineNoCorners", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH);
         BufferBuilder buffer = ctx.getBuilder();
 
@@ -3540,6 +4021,175 @@ public class RenderUtils
             MaLiLib.LOGGER.error("drawAreaOutlineNoCorners(): Draw Exception; {}", err.getMessage());
         }
     }
+
+	public static void renderAreaFakeOutlineNoCorners(BlockPos pos1, BlockPos pos2,
+	                                                  float lineWidth, Color4f colorX, Color4f colorY, Color4f colorZ)
+	{
+		if (lineWidth <= 1.0f)
+		{
+			renderAreaOutlineNoCorners(pos1, pos2, lineWidth, colorX, colorY, colorZ);
+			return;
+		}
+
+		final int xMin = Math.min(pos1.getX(), pos2.getX());
+		final int yMin = Math.min(pos1.getY(), pos2.getY());
+		final int zMin = Math.min(pos1.getZ(), pos2.getZ());
+		final int xMax = Math.max(pos1.getX(), pos2.getX());
+		final int yMax = Math.max(pos1.getY(), pos2.getY());
+		final int zMax = Math.max(pos1.getZ(), pos2.getZ());
+
+		final double expand = 0.001;
+		Vec3 cameraPos = camPos();
+		final double dx = cameraPos.x;
+		final double dy = cameraPos.y;
+		final double dz = cameraPos.z;
+
+		final double dxMin = -dx - expand;
+		final double dyMin = -dy - expand;
+		final double dzMin = -dz - expand;
+		final double dxMax = -dx + expand;
+		final double dyMax = -dy + expand;
+		final double dzMax = -dz + expand;
+
+		final float minX = (float) (xMin + dxMin);
+		final float minY = (float) (yMin + dyMin);
+		final float minZ = (float) (zMin + dzMin);
+		final float maxX = (float) (xMax + dxMax);
+		final float maxY = (float) (yMax + dyMax);
+		final float maxZ = (float) (zMax + dzMax);
+
+		int start, end;
+		RenderContext ctx = new RenderContext(() -> "malilib:renderAreaFakeOutlineNoCorners", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH);
+		BufferBuilder buffer = ctx.getBuilder();
+
+		// Edges along the X-axis
+		start = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMin) ? xMin + 1 : xMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMin) ? xMax : xMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex((float) (start + dxMin), minY, minZ).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex((float) (end + dxMax), minY, minZ).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMin) ? xMin + 1 : xMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMin) ? xMax : xMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex((float) (start + dxMin), maxY + 1, minZ).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex((float) (end + dxMax), maxY + 1, minZ).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMax) ? xMin + 1 : xMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMax) ? xMax : xMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex((float) (start + dxMin), minY, maxZ + 1).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex((float) (end + dxMax), minY, maxZ + 1).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMax) ? xMin + 1 : xMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMax) ? xMax : xMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex((float) (start + dxMin), maxY + 1, maxZ + 1).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex((float) (end + dxMax), maxY + 1, maxZ + 1).setColor(colorX.r, colorX.g, colorX.b, colorX.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		// Edges along the Y-axis
+		start = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMin) ? yMin + 1 : yMin;
+		end = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMin) ? yMax : yMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(minX, (float) (start + dyMin), minZ).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex(minX, (float) (end + dyMax), minZ).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMin) ? yMin + 1 : yMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMin) ? yMax : yMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(maxX + 1, (float) (start + dyMin), minZ).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex(maxX + 1, (float) (end + dyMax), minZ).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMax) ? yMin + 1 : yMin;
+		end = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMax) ? yMax : yMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(minX, (float) (start + dyMin), maxZ + 1).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex(minX, (float) (end + dyMax), maxZ + 1).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMax) ? yMin + 1 : yMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMax) ? yMax : yMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(maxX + 1, (float) (start + dyMin), maxZ + 1).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+			buffer.addVertex(maxX + 1, (float) (end + dyMax), maxZ + 1).setColor(colorY.r, colorY.g, colorY.b, colorY.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		}
+
+		// Edges along the Z-axis
+		start = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMin) ? zMin + 1 : zMin;
+		end = (pos1.getX() == xMin && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMin && pos2.getZ() == zMax) ? zMax : zMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(minX, minY, (float) (start + dzMin)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+			buffer.addVertex(minX, minY, (float) (end + dzMax)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMin) ? zMin + 1 : zMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMin && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMin && pos2.getZ() == zMax) ? zMax : zMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(maxX + 1, minY, (float) (start + dzMin)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+			buffer.addVertex(maxX + 1, minY, (float) (end + dzMax)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMin) ? zMin + 1 : zMin;
+		end = (pos1.getX() == xMin && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMin && pos2.getY() == yMax && pos2.getZ() == zMax) ? zMax : zMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(minX, maxY + 1, (float) (start + dzMin)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+			buffer.addVertex(minX, maxY + 1, (float) (end + dzMax)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		}
+
+		start = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMin) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMin) ? zMin + 1 : zMin;
+		end = (pos1.getX() == xMax && pos1.getY() == yMax && pos1.getZ() == zMax) || (pos2.getX() == xMax && pos2.getY() == yMax && pos2.getZ() == zMax) ? zMax : zMax + 1;
+
+		if (end > start)
+		{
+			buffer.addVertex(maxX + 1, maxY + 1, (float) (start + dzMin)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+			buffer.addVertex(maxX + 1, maxY + 1, (float) (end + dzMax)).setColor(colorZ.r, colorZ.g, colorZ.b, colorZ.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		}
+
+		try
+		{
+			MeshData meshData = buffer.build();
+
+			if (meshData != null)
+			{
+				ctx.draw(meshData, false, true);
+				meshData.close();
+			}
+
+			ctx.close();
+		}
+		catch (Exception err)
+		{
+			MaLiLib.LOGGER.error("renderAreaFakeOutlineNoCorners(): Draw Exception; {}", err.getMessage());
+		}
+	}
 
 	/**
 	 * I really don't like this.

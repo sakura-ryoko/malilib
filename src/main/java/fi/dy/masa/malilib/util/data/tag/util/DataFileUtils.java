@@ -1,6 +1,9 @@
 package fi.dy.masa.malilib.util.data.tag.util;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibConfigs;
+import fi.dy.masa.malilib.gui.Message;
+import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.BaseData;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
@@ -44,11 +47,21 @@ public class DataFileUtils
             catch (Exception e2)
             {
                 MaLiLib.LOGGER.warn("DataFileUtils.readCompoundDataFromNbtFile: Failed to read (assumed uncompressed) NBT data from file '{}'", file.toAbsolutePath(), e2);
+
+	            if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	            {
+		            InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.uncompressed_file_read_data_failed", file.toAbsolutePath(), e2.getLocalizedMessage());
+	            }
             }
         }
         catch (Exception e)
         {
             MaLiLib.LOGGER.warn("DataFileUtils.readCompoundDataFromNbtFile: Failed to read NBT data from file '{}'", file.toAbsolutePath(), e);
+
+	        if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	        {
+		        InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.compressed_file_read_data_failed", file.toAbsolutePath(), e.getLocalizedMessage());
+	        }
         }
 
         if (data instanceof CompoundData)
@@ -73,6 +86,11 @@ public class DataFileUtils
         catch (Exception e)
         {
             MaLiLib.LOGGER.warn("DataFileUtils.writeCompoundDataToCompressedNbtFile: Failed to write NBT data to file '{}'", file.toAbsolutePath(), e);
+
+	        if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	        {
+		        InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.write_file_data_failed", file.toAbsolutePath(), e.getLocalizedMessage());
+	        }
         }
 
         return false;
@@ -104,10 +122,20 @@ public class DataFileUtils
         catch (SizeTrackerException e)
         {
 	        MaLiLib.LOGGER.warn("DataFileUtils.readFromNbtStream: SizeTrackerException while reading NBT data; {}", e.getLocalizedMessage());
+
+	        if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	        {
+		        InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.read_data_too_large_failed", e.currentSize(), e.maxSize());
+	        }
         }
         catch (IOException e)
         {
             MaLiLib.LOGGER.warn("DataFileUtils.readFromNbtStream: IOException while reading NBT data; {}", e.getLocalizedMessage());
+
+	        if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	        {
+		        InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.read_data_io_failed", e.getLocalizedMessage());
+	        }
         }
 
         return null;
@@ -137,10 +165,20 @@ public class DataFileUtils
         catch (SizeTrackerException e)
         {
 	        MaLiLib.LOGGER.warn("DataFileUtils.writeToNbtStream: SizeTrackerException while writing NBT data; {}", e.getLocalizedMessage());
+
+			if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+			{
+				InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.write_data_too_large", e.currentSize(), e.maxSize());
+			}
         }
         catch (IOException e)
         {
             MaLiLib.LOGGER.warn("DataFileUtils.writeToNbtStream: IOException while writing NBT data; {}", e.getLocalizedMessage());
+
+	        if (MaLiLibConfigs.Generic.ENABLE_DATA_TAG_ERROR_MESSAGES.getBooleanValue())
+	        {
+		        InfoUtils.showGuiOrInGameMessage(Message.MessageType.ERROR, "malilib.message.error.write_data_io_failed", e.getLocalizedMessage());
+	        }
         }
 
         return false;

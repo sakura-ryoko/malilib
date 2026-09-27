@@ -87,6 +87,19 @@ public class MaLiLibPipelines
 	public static RenderPipeline POSITION_COLOR_LINES_MASA_DEPTH_MASK;
 	public static RenderPipeline POSITION_COLOR_LINES_MASA;
 
+	// todo FAKE_LINES Snippet
+	public static RenderPipeline.Snippet FAKE_LINES_STAGE;
+	public static RenderPipeline.Snippet FAKE_LINES_TRANSLUCENT_STAGE;
+
+	// FAKE_LINES_TRANSLUCENT
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_NO_DEPTH;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT;
+
 	// todo MINIHUD_SHAPE_LINES
 	public static RenderPipeline MINIHUD_SHAPE_LINES_NO_DEPTH_OFFSET;
 	public static RenderPipeline MINIHUD_SHAPE_LINES_NO_DEPTH;
