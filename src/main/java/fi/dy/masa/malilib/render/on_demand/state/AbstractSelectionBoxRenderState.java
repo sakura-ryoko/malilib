@@ -206,6 +206,51 @@ public abstract class AbstractSelectionBoxRenderState implements IOnDemandRender
 		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
 	}
 
+	protected void renderFakeOutlinesAllSides(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+	                                          Color4f color, float lineWidth,
+	                                          VertexConsumer buffer)
+	{
+		// West side
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+
+		// East side
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, -1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 1.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, 0.0F, 1.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(0.0F, -1.0F, 0.0F).setLineWidth(lineWidth);
+
+		// North side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.addVertex(maxX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(minX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, maxY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		// South side (don't repeat the vertical lines that are done by the east/west sides)
+		buffer.addVertex(minX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(maxX, minY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+
+		buffer.addVertex(maxX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+		buffer.addVertex(minX, maxY, maxZ).setColor(color.r, color.g, color.b, color.a).setNormal(-1.0F, 0.0F, 0.0F).setLineWidth(lineWidth);
+	}
+
 	protected void renderHorizonalQuads(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
 	                                    Color4f color, VertexConsumer buffer)
 	{

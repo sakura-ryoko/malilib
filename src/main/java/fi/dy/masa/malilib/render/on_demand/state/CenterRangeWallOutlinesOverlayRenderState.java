@@ -21,19 +21,19 @@ public class CenterRangeWallOutlinesOverlayRenderState extends BoxWallOutlinesOv
 		super(posStart, posEnd, camPos, linesColor);
 	}
 
-	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, Color4f linesColor, float linesWidth)
+	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, Color4f linesColor, float lineWidth)
 	{
-		super(posStart, posEnd, camPos, linesColor, linesWidth);
+		super(posStart, posEnd, camPos, linesColor, lineWidth);
 	}
 
-	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, double lineIntervalH, double lineIntervalV, boolean alignLinesToModulo, Color4f linesColor, float linesWidth)
+	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, double lineIntervalH, double lineIntervalV, boolean alignLinesToModulo, Color4f linesColor, float lineWidth)
 	{
-		super(posStart, posEnd, camPos, lineIntervalH, lineIntervalV, alignLinesToModulo, linesColor, linesWidth);
+		super(posStart, posEnd, camPos, lineIntervalH, lineIntervalV, alignLinesToModulo, linesColor, lineWidth);
 	}
 
-	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, Vec2d lineIntervals, boolean alignLinesToModulo, Color4f linesColor, float linesWidth)
+	private CenterRangeWallOutlinesOverlayRenderState(BlockPos posStart, BlockPos posEnd, Vec3d camPos, Vec2d lineIntervals, boolean alignLinesToModulo, Color4f linesColor, float lineWidth)
 	{
-		super(posStart, posEnd, camPos, lineIntervals, alignLinesToModulo, linesColor, linesWidth);
+		super(posStart, posEnd, camPos, lineIntervals, alignLinesToModulo, linesColor, lineWidth);
 	}
 
 	private static Pair<BlockPos, BlockPos> calculatePositions(BlockPos posCenter, int chunkRange, Level level)
@@ -62,29 +62,29 @@ public class CenterRangeWallOutlinesOverlayRenderState extends BoxWallOutlinesOv
 	}
 
 	public static CenterRangeWallOutlinesOverlayRenderState create(BlockPos posCenter, int chunkRange, Level level, Vec3d camPos,
-	                                                               Color4f linesColor, float linesWidth)
+	                                                               Color4f linesColor, float lineWidth)
 	{
 		Pair<BlockPos, BlockPos> pair = calculatePositions(posCenter, chunkRange, level);
-		return new CenterRangeWallOutlinesOverlayRenderState(pair.getLeft(), pair.getRight(), camPos, linesColor, linesWidth);
+		return new CenterRangeWallOutlinesOverlayRenderState(pair.getLeft(), pair.getRight(), camPos, linesColor, lineWidth);
 	}
 
 	public static CenterRangeWallOutlinesOverlayRenderState create(BlockPos posCenter, int chunkRange, Level level, Vec3d camPos,
 	                                                               double lineIntervalH, double lineIntervalV, boolean alignLinesToModulo,
-	                                                               Color4f linesColor, float linesWidth)
+	                                                               Color4f linesColor, float lineWidth)
 	{
 		Pair<BlockPos, BlockPos> pair = calculatePositions(posCenter, chunkRange, level);
 		return new CenterRangeWallOutlinesOverlayRenderState(pair.getLeft(), pair.getRight(), camPos,
 		                                                     lineIntervalH,  lineIntervalV, alignLinesToModulo,
-		                                                     linesColor, linesWidth);
+		                                                     linesColor, lineWidth);
 	}
 
 	public static CenterRangeWallOutlinesOverlayRenderState create(BlockPos posCenter, int chunkRange, Level level, Vec3d camPos,
 	                                                               Vec2d lineIntervals, boolean alignLinesToModulo,
-	                                                               Color4f linesColor, float linesWidth)
+	                                                               Color4f linesColor, float lineWidth)
 	{
 		Pair<BlockPos, BlockPos> pair = calculatePositions(posCenter, chunkRange, level);
 		return new CenterRangeWallOutlinesOverlayRenderState(pair.getLeft(), pair.getRight(), camPos,
 		                                                     lineIntervals, alignLinesToModulo,
-		                                                     linesColor, linesWidth);
+		                                                     linesColor, lineWidth);
 	}
 }
