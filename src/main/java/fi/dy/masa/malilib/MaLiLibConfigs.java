@@ -10,10 +10,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.world.level.block.Blocks;
 
-import fi.dy.masa.malilib.config.ConfigUtils;
-import fi.dy.masa.malilib.config.IConfigBase;
-import fi.dy.masa.malilib.config.IConfigHandler;
-import fi.dy.masa.malilib.config.IConfigValue;
+import fi.dy.masa.malilib.config.*;
 import fi.dy.masa.malilib.config.options.*;
 import fi.dy.masa.malilib.config.options.table.ConfigTable;
 import fi.dy.masa.malilib.config.options.table.Label;
@@ -45,20 +42,22 @@ public class MaLiLibConfigs implements IConfigHandler
 	private static final String GENERIC_KEY = MaLiLibReference.MOD_ID+".config.generic";
     public static class Generic
     {
-        public static final ConfigInteger           ACTIONBAR_HUD_TICKS         = new ConfigInteger           ("actionbarHudTicks",       60, 1, 240).apply(GENERIC_KEY);
-        public static final ConfigOptionValues<FileWriteType> CONFIG_WRITE_METHOD = new ConfigOptionValues<>("configWriteMethod", FileWriteType.TEMP_AND_RENAME, FileWriteType.VALUES).apply(GENERIC_KEY);
-        public static final ConfigBooleanHotkeyed   ENABLE_ACTIONBAR_MESSAGES   = new ConfigBooleanHotkeyed   ("enableActionbarMessages", true, "").apply(GENERIC_KEY);
-        public static final ConfigBooleanHotkeyed   ENABLE_CHEST_DATA_TRACKER   = new ConfigBooleanHotkeyed   ("enableChestDataTracker",  false, "").apply(GENERIC_KEY);
-        public static final ConfigBooleanHotkeyed   ENABLE_CONFIG_SWITCHER      = new ConfigBooleanHotkeyed   ("enableConfigSwitcher",    true, "").apply(GENERIC_KEY);
-        public static final ConfigBooleanHotkeyed   ENABLE_LARGE_BARREL_PREVIEW = new ConfigBooleanHotkeyed   ("enableLargeBarrelPreview",false, "").apply(GENERIC_KEY);
-        public static final ConfigOptionList        KEYBOARD_TYPE               = new ConfigOptionList        ("keyboardType",      KeyboardType.QWERTY).apply(GENERIC_KEY);
-        public static final ConfigHotkey            IGNORED_KEYS                = new ConfigHotkey            ("ignoredKeys",      "").apply(GENERIC_KEY);
-        public static final ConfigFloat             IN_GAME_MESSAGE_TIMEOUT     = new ConfigFloat             ("inGameMessageTimeout",    5.0f, 0.5f, 15.0f).apply(GENERIC_KEY);
-        public static final ConfigHotkey            OPEN_GUI_CONFIGS            = new ConfigHotkey            ("openGuiConfigs",   "A,C").apply(GENERIC_KEY);
-        public static final ConfigBoolean           REALMS_COMMON_CONFIG        = new ConfigBoolean           ("realmsCommonConfig",      true).apply(GENERIC_KEY);
-        public static final ConfigOptionList        TRANSLATION_LANGUAGE        = new ConfigOptionList        ("translationLanguage",       new i18nConfig(LANG.orElseThrow())).apply(GENERIC_KEY);
-        public static final ConfigOptionList        TRANSLATION_MODE            = new ConfigOptionList        ("translationMode",           i18nMode.FOLLOW_VANILLA).apply(GENERIC_KEY);
-        public static final ConfigBooleanHotkeyed   TRANSLATION_OVERRIDES       = new ConfigBooleanHotkeyed   ("translationOverrides",    true, "").apply(GENERIC_KEY);
+        public static final ConfigInteger           ACTIONBAR_HUD_TICKS             = new ConfigInteger           ("actionbarHudTicks",             60, 1, 240).apply(GENERIC_KEY);
+        public static final ConfigOptionValues<FileWriteType> CONFIG_WRITE_METHOD   = new ConfigOptionValues<>    ("configWriteMethod",             FileWriteType.TEMP_AND_RENAME, FileWriteType.VALUES).apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_ACTIONBAR_MESSAGES       = new ConfigBooleanHotkeyed   ("enableActionbarMessages",       true, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_CHEST_DATA_TRACKER       = new ConfigBooleanHotkeyed   ("enableChestDataTracker",        false, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_CONFIG_SWITCHER          = new ConfigBooleanHotkeyed   ("enableConfigSwitcher",          true, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_DATA_TAG_ERROR_MESSAGES  = new ConfigBooleanHotkeyed   ("enableDataTagErrorMessages",    true, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_NETWORK_STATUS_MESSAGES  = new ConfigBooleanHotkeyed   ("enableNetworkStatusMessages",   false, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   ENABLE_LARGE_BARREL_PREVIEW     = new ConfigBooleanHotkeyed   ("enableLargeBarrelPreview",      false, "").apply(GENERIC_KEY);
+        public static final ConfigOptionList        KEYBOARD_TYPE                   = new ConfigOptionList        ("keyboardType",                  KeyboardType.QWERTY).apply(GENERIC_KEY);
+        public static final ConfigHotkey            IGNORED_KEYS                    = new ConfigHotkey            ("ignoredKeys",                   "").apply(GENERIC_KEY);
+        public static final ConfigFloat             IN_GAME_MESSAGE_TIMEOUT         = new ConfigFloat             ("inGameMessageTimeout",          5.0f, 0.5f, 15.0f).apply(GENERIC_KEY);
+        public static final ConfigHotkey            OPEN_GUI_CONFIGS                = new ConfigHotkey            ("openGuiConfigs",                "A,C").apply(GENERIC_KEY);
+        public static final ConfigBoolean           REALMS_COMMON_CONFIG            = new ConfigBoolean           ("realmsCommonConfig",            true).apply(GENERIC_KEY);
+        public static final ConfigOptionList        TRANSLATION_LANGUAGE            = new ConfigOptionList        ("translationLanguage",           new i18nConfig(LANG.orElseThrow())).apply(GENERIC_KEY);
+        public static final ConfigOptionList        TRANSLATION_MODE                = new ConfigOptionList        ("translationMode",               i18nMode.FOLLOW_VANILLA).apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   TRANSLATION_OVERRIDES           = new ConfigBooleanHotkeyed   ("translationOverrides",          true, "").apply(GENERIC_KEY);
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 ACTIONBAR_HUD_TICKS,
@@ -66,6 +65,8 @@ public class MaLiLibConfigs implements IConfigHandler
                 ENABLE_ACTIONBAR_MESSAGES,
                 ENABLE_CHEST_DATA_TRACKER,
                 ENABLE_CONFIG_SWITCHER,
+                ENABLE_DATA_TAG_ERROR_MESSAGES,
+                ENABLE_NETWORK_STATUS_MESSAGES,
                 ENABLE_LARGE_BARREL_PREVIEW,
                 KEYBOARD_TYPE,
                 IGNORED_KEYS,
@@ -80,7 +81,11 @@ public class MaLiLibConfigs implements IConfigHandler
         // Can't add OPEN_GUI_CONFIGS here, because things will break
         public static final List<IHotkey> HOTKEY_LIST = ImmutableList.of(
                 ENABLE_ACTIONBAR_MESSAGES,
+                ENABLE_CHEST_DATA_TRACKER,
                 ENABLE_CONFIG_SWITCHER,
+                ENABLE_DATA_TAG_ERROR_MESSAGES,
+                ENABLE_NETWORK_STATUS_MESSAGES,
+                ENABLE_LARGE_BARREL_PREVIEW,
                 OPEN_GUI_CONFIGS,
                 TRANSLATION_OVERRIDES
         );
@@ -185,6 +190,7 @@ public class MaLiLibConfigs implements IConfigHandler
         public static final ConfigBooleanHotkeyed   TEST_INVENTORY_OVERLAY_OG       = new ConfigBooleanHotkeyed("testInventoryOverlayOG", false, "").apply(TEST_KEY);
         public static final ConfigOptionList        TEST_DATE_TIME_OPTION           = new ConfigOptionList("testDateTimeList", TimeFormat.RFC1123).apply(TEST_KEY);
         public static final ConfigOptionList        TEST_DURATION_OPTION            = new ConfigOptionList("testDurationList", DurationFormat.PRETTY).apply(TEST_KEY);
+        public static final ConfigOptionList        TEST_TEXT_ALIGNMENT             = new ConfigOptionList("testTextAlignment", HudAlignment.TOP_LEFT).apply(TEST_KEY);
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 TEST_CONFIG_BOOLEAN,
@@ -211,7 +217,8 @@ public class MaLiLibConfigs implements IConfigHandler
                 TEST_INVENTORY_OVERLAY,
                 TEST_INVENTORY_OVERLAY_OG,
                 TEST_DATE_TIME_OPTION,
-                TEST_DURATION_OPTION
+                TEST_DURATION_OPTION,
+                TEST_TEXT_ALIGNMENT
         );
 
         public static final List<IHotkey> HOTKEY_LIST = ImmutableList.of(

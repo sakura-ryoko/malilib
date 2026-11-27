@@ -1022,9 +1022,12 @@ public class RenderUtils
             switch (alignment)
             {
                 case TOP_RIGHT:
+				case CENTER_RIGHT:
                 case BOTTOM_RIGHT:
                     posX = (scaledWidth / scale) - width - xOff - bgMargin;
                     break;
+	            case TOP_CENTER:
+	            case BOTTOM_CENTER:
                 case CENTER:
                     posX = (scaledWidth / scale / 2) - ((double) width / 2) - xOff;
                     break;
@@ -1137,9 +1140,12 @@ public class RenderUtils
 		switch (alignment)
 		{
 			case TOP_RIGHT:
+			case CENTER_RIGHT:
 			case BOTTOM_RIGHT:
 				posX = (scaledWidth / scale) - width - xOff - bgMargin;
 				break;
+			case TOP_CENTER:
+			case BOTTOM_CENTER:
 			case CENTER:
 				posX = (scaledWidth / scale / 2) - ((double) width / 2) - xOff;
 				break;
@@ -1234,9 +1240,12 @@ public class RenderUtils
         switch (alignment)
         {
             case BOTTOM_LEFT:
+	        case BOTTOM_CENTER:
             case BOTTOM_RIGHT:
                 posY = (int) ((scaledHeight / scale) - contentHeight - yOffset);
                 break;
+            case CENTER_LEFT:
+	        case CENTER_RIGHT:
             case CENTER:
                 posY = (int) ((scaledHeight / scale / 2.0d) - (contentHeight / 2.0d) + yOffset);
                 break;
