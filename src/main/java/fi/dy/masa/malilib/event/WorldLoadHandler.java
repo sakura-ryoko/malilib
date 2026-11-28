@@ -102,7 +102,7 @@ public class WorldLoadHandler implements IWorldLoadManager
         {
             ((ConfigManager) ConfigManager.getInstance()).loadAllConfigs();
             InputEventHandler.getKeybindManager().updateUsedKeys();
-            GamepadManager.INSTANCE.scanForMissingGamepads();
+            if (!MaLiLibReference.DISABLE_GAMEPAD) { GamepadManager.INSTANCE.scanForMissingGamepads(); }
             CachedTagManager.startCache();
             MaLiLibConfigs.checkBaseLanguage();
             Registry.ENTITY_DATA_REGISTRY.register();
