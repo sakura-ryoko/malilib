@@ -14,7 +14,7 @@ import fi.dy.masa.malilib.util.position.Vec3d;
 
 public class BlockOutlineRenderState extends AbstractSelectionBoxRenderState
 {
-	public static final BlockOutlineRenderState EMPTY = new BlockOutlineRenderState(Vec3d.ZERO, BlockPos.ZERO, 1f, 3f, Color4f.ZERO, Color4f.ZERO, false)
+	public static final BlockOutlineRenderState EMPTY = new BlockOutlineRenderState(Vec3d.ZERO, BlockPos.ZERO, 1f, 1.0f, Color4f.ZERO, Color4f.ZERO, false)
 	{
 		@Override
 		public boolean isEmpty() { return true; }
@@ -55,9 +55,13 @@ public class BlockOutlineRenderState extends AbstractSelectionBoxRenderState
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return this.renderThrough
-		       ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
-		       : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+		return this.lineWidth() > 1.0F
+		       ? this.renderThrough
+		         ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+		         : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+		       : this.renderThrough
+		         ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+		         : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
 	}
 
 	@Override
@@ -100,6 +104,13 @@ public class BlockOutlineRenderState extends AbstractSelectionBoxRenderState
 		final Color4f color = this.color2();
 		final float lineWidth = this.lineWidth();
 
-		this.renderOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+		if (this.lineWidth() > 1.0F)
+		{
+			this.renderFakeOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+		}
+		else
+		{
+			this.renderOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+		}
 	}
 }

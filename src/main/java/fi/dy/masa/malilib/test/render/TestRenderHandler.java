@@ -88,8 +88,8 @@ public class TestRenderHandler implements IRenderer
                 if (ConfigTestEnum.TEST_TEXT_LINES.getBooleanValue())
                 {
                     HudAlignment alignment = (HudAlignment) MaLiLibConfigs.Test.TEST_TEXT_ALIGNMENT.getOptionListValue();
-                    List<String> list = getTestTextStrings();
-                    RenderUtils.renderText(ctx, 4, 4, MaLiLibConfigs.Test.TEST_CONFIG_FLOAT.getFloatValue(), 0xFFE0E0E0, 0xA0505050, alignment, true, false, true, list);
+                    List<String> list = getTestTextStrings();   // MaLiLibConfigs.Test.TEST_CONFIG_FLOAT.getFloatValue()
+                    RenderUtils.renderText(ctx, 4, 4, 0.75f, 0xFFE0E0E0, 0xA0505050, alignment, true, false, true, list);
                 }
             }
         }

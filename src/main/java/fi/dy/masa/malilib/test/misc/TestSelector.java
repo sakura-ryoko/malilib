@@ -102,8 +102,9 @@ public class TestSelector implements IClientTickHandler
     public void render(ProfilerFiller profiler, Minecraft mc)
     {
         float expand = 0.001f;
-        //float lineWidthBlockBox = 2.0f;
+//        float lineWidthBlockBox = 2.0f;
         float lineWidthBlockBox = 2.2f;
+//        float lineWidthBlockBox = (float) MaLiLibConfigs.Test.TEST_CONFIG_DOUBLE.getDoubleValue();
 
         if (ConfigTestEnum.TEST_SELECTOR_HOTKEY.getBooleanValue())
         {
@@ -154,8 +155,10 @@ public class TestSelector implements IClientTickHandler
 
         float expand = 0.001f;
         float lineWidthBlockBox = 2.2f;
-        //float lineWidthArea = 1.5f;
-        float lineWidthArea = 2.0f;
+//        float lineWidthBlockBox = (float) MaLiLibConfigs.Test.TEST_CONFIG_DOUBLE.getDoubleValue();
+        float lineWidthArea = 1.5f;
+//        float lineWidthArea = 2.0f;
+//        float lineWidthArea = MaLiLibConfigs.Test.TEST_CONFIG_FLOAT.getFloatValue();
 
         profiler.push("selection");
 
