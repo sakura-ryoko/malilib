@@ -45,7 +45,7 @@ public class GuiObfuscatedUtils
 	                                                   GuiTextFieldGeneric textField, boolean addButton,
 	                                                   GuiBase gui, TextFieldType fieldType)
 	{
-		gui.addTextField(textField, new TextListener(type, modifier), fieldType);
+		gui.addTextField(textField, new ObfuscatedTextListener(), fieldType);
 
 		if (addButton)
 		{
@@ -137,21 +137,12 @@ public class GuiObfuscatedUtils
 		}
 	}
 
-	public static class TextListener implements ITextFieldListener<GuiTextFieldGeneric>
+	public static class ObfuscatedTextListener implements ITextFieldListener<GuiTextFieldGeneric>
 	{
-		protected final ICoordinateValueModifier modifier;
-		protected final PositionUtils.CoordinateType type;
-
-		public TextListener(PositionUtils.CoordinateType type, ICoordinateValueModifier modifier)
-		{
-			this.modifier = modifier;
-			this.type = type;
-		}
-
 		@Override
 		public boolean onTextChange(GuiTextFieldGeneric textField)
 		{
-			textField.setValue(OBFUSCATED_VALUE);
+			textField.setValue(GuiObfuscatedUtils.OBFUSCATED_VALUE);
 			return false;
 		}
 	}
