@@ -77,10 +77,10 @@ public class MaLiLibPipelines
 
 	// FAKE_LINES_TRANSLUCENT
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT_NO_DEPTH;
-	public static RenderPipeline FAKE_LINES_TRANSLUCENT_NO_DEPTH_OFFSET;
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1;
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2;
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3;
+	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4;
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH;
 	public static RenderPipeline FAKE_LINES_TRANSLUCENT;
 

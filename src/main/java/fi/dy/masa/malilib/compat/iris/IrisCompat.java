@@ -120,10 +120,10 @@ public class IrisCompat
 
 	        // FAKE_LINES_TRANSLUCENT
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, IrisProgram.LINES);
-	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH_OFFSET, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_1, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3, IrisProgram.LINES);
+	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_4, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, IrisProgram.LINES);
 	        IrisApi.getInstance().assignPipeline(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT, IrisProgram.LINES);
 
