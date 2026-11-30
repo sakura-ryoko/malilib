@@ -49,9 +49,16 @@ public class AreaOutlineNoCornersRenderState extends AbstractSelectionBoxRenderS
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return this.lineWidth() > 1.0F
-		       ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
-		       : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+//		return this.lineWidth() > 1.0F
+//		       ? this.renderThrough()
+//		         ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+//		         : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+//	           : this.renderThrough()
+//	             ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+//	             : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+		return this.renderThrough()
+		       ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+		       : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH;
 	}
 
 	@Override
@@ -75,14 +82,16 @@ public class AreaOutlineNoCornersRenderState extends AbstractSelectionBoxRenderS
 	@Override
 	public void update(VertexConsumer buffer)
 	{
-		if (this.lineWidth() > 1.0F)
-		{
-			this.updateFakeLines(buffer);
-		}
-		else
-		{
-			this.updateDebugLines(buffer);
-		}
+//		if (this.lineWidth() > 1.0F)
+//		{
+//			this.updateFakeLines(buffer);
+//		}
+//		else
+//		{
+//			this.updateDebugLines(buffer);
+//		}
+
+		this.updateFakeLines(buffer);
 	}
 
 	private void updateDebugLines(VertexConsumer buffer)

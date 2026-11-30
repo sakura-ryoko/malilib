@@ -3925,6 +3925,11 @@ public class RenderUtils
 		return bb.contains(pos);
 	}
 
+	public static void scheduleBlockOutline(BlockPos pos, float expand, float lineWidth, Color4f color)
+	{
+		scheduleBlockOutline(pos, expand, lineWidth, color, false);
+	}
+
 	public static void scheduleBlockOutline(BlockPos pos, float expand, float lineWidth, Color4f color, boolean renderThrough)
 	{
 		SelectionBoxRenderer.INSTANCE.scheduleBlockOutline(
@@ -3936,6 +3941,11 @@ public class RenderUtils
 		);
 	}
 
+	public static void scheduleBlockOutlineOverlapping(BlockPos pos, float expand, float lineWidth, Color4f color1, Color4f color2, Color4f colorOverlap)
+	{
+		scheduleBlockOutlineOverlapping(pos, expand, lineWidth, color1, color2, colorOverlap, false);
+	}
+
 	public static void scheduleBlockOutlineOverlapping(BlockPos pos, float expand, float lineWidth, Color4f color1, Color4f color2, Color4f colorOverlap, boolean renderThrough)
 	{
 		SelectionBoxRenderer.INSTANCE.scheduleBlockOutlineOverlapping(
@@ -3943,6 +3953,51 @@ public class RenderUtils
 						Vec3d.of(camPos()),
 						pos, expand, lineWidth,
 						color1, color2, colorOverlap, renderThrough
+				)
+		);
+	}
+
+	public static void scheduleAreaOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
+	                                     Color4f colorX, Color4f colorY, Color4f colorZ)
+	{
+		scheduleAreaOutline(pos1, pos2, lineWidth, colorX, colorY, colorZ, false);
+	}
+
+	public static void scheduleAreaOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
+	                                     Color4f colorX, Color4f colorY, Color4f colorZ, boolean renderThrough)
+	{
+		SelectionBoxRenderer.INSTANCE.scheduleAreaOutline(
+				new AreaOutlineRenderState(
+						Vec3d.of(camPos()),
+						pos1, pos2, lineWidth,
+						colorX, colorY, colorZ, renderThrough
+				)
+		);
+	}
+
+	public static void scheduleAreaSides(BlockPos pos1, BlockPos pos2, Color4f color)
+	{
+		scheduleAreaSides(pos1, pos2, color, false);
+	}
+
+	public static void scheduleAreaSides(BlockPos pos1, BlockPos pos2, Color4f color, boolean shouldResort)
+	{
+		SelectionBoxRenderer.INSTANCE.scheduleAreaSides(
+				new AreaSidesRenderState(
+						Vec3d.of(camPos()),
+						pos1, pos2,
+						color, shouldResort
+				)
+		);
+	}
+
+	public static void scheduleAreaOutlineNoCorners(BlockPos pos1, BlockPos pos2, float lineWidth, Color4f colorX, Color4f colorY, Color4f colorZ)
+	{
+		SelectionBoxRenderer.INSTANCE.scheduleAreaOutlineNoCorners(
+				new AreaOutlineNoCornersRenderState(
+						Vec3d.of(camPos()),
+						pos1, pos2, lineWidth,
+						colorX, colorY, colorZ
 				)
 		);
 	}
