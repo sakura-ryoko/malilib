@@ -3263,8 +3263,14 @@ public class RenderUtils
 		}
 	}
 
+	public static void renderAreaOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
+	                                     Color4f colorX, Color4f colorY, Color4f colorZ)
+	{
+		renderAreaOutline(pos1, pos2, lineWidth, colorX, colorY, colorZ, false);
+	}
+
     public static void renderAreaOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
-                                         Color4f colorX, Color4f colorY, Color4f colorZ)
+                                         Color4f colorX, Color4f colorY, Color4f colorZ, boolean renderThrough)
     {
         Vec3 cameraPos = camPos();
         final double dx = cameraPos.x;
@@ -3278,20 +3284,20 @@ public class RenderUtils
         double maxY = Math.max(pos1.getY(), pos2.getY()) - dy + 1;
         double maxZ = Math.max(pos1.getZ(), pos2.getZ()) - dz + 1;
 
-        drawBoundingBoxEdges((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, colorX, colorY, colorZ, lineWidth);
+        drawBoundingBoxEdges((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, colorX, colorY, colorZ, lineWidth, renderThrough);
     }
 
     private static void drawBoundingBoxEdges(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
-                                             Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth)
+                                             Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth, boolean renderThrough)
     {
 		if (lineWidth > 1.0f)
 		{
-			drawBoundingBoxFakeEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth);
+			drawBoundingBoxFakeEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth, renderThrough);
 			return;
 		}
 
         // MaLiLibPipelines.LINES_NO_DEPTH_NO_CULL
-        RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxEdges", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL, 0);
+        RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxEdges", renderThrough ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_CULL, 0);
         BufferBuilder buffer = ctx.getBuilder();
 
         drawBoundingBoxLinesX(buffer, minX, minY, minZ, maxX, maxY, maxZ, colorX, lineWidth);
@@ -3368,6 +3374,12 @@ public class RenderUtils
 	public static void renderAreaFakeOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
 	                                         Color4f colorX, Color4f colorY, Color4f colorZ)
 	{
+		renderAreaFakeOutline(pos1, pos2, lineWidth, colorX, colorY, colorZ, false);
+	}
+
+	public static void renderAreaFakeOutline(BlockPos pos1, BlockPos pos2, float lineWidth,
+	                                         Color4f colorX, Color4f colorY, Color4f colorZ, boolean renderThrough)
+	{
 		Vec3 cameraPos = camPos();
 		final double dx = cameraPos.x;
 		final double dy = cameraPos.y;
@@ -3380,20 +3392,20 @@ public class RenderUtils
 		double maxY = Math.max(pos1.getY(), pos2.getY()) - dy + 1;
 		double maxZ = Math.max(pos1.getZ(), pos2.getZ()) - dz + 1;
 
-		drawBoundingBoxFakeEdges((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, colorX, colorY, colorZ, lineWidth);
+		drawBoundingBoxFakeEdges((float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, colorX, colorY, colorZ, lineWidth, renderThrough);
 	}
 
 	private static void drawBoundingBoxFakeEdges(float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
-	                                             Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth)
+	                                             Color4f colorX, Color4f colorY, Color4f colorZ, float lineWidth, boolean renderThrough)
 	{
 		if (lineWidth <= 1.0f)
 		{
-			drawBoundingBoxEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth);
+			drawBoundingBoxEdges(minX, minY, minZ, maxX, maxY, maxZ, colorX, colorY, colorZ, lineWidth, renderThrough);
 			return;
 		}
 
 		// MaLiLibPipelines.LINES_NO_DEPTH_NO_CULL
-		RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxFakeEdges", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, 0);
+		RenderContext ctx = new RenderContext(() -> "malilib:drawBoundingBoxFakeEdges", renderThrough ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 		BufferBuilder buffer = ctx.getBuilder();
 
 		drawBoundingBoxFakeLinesX(buffer, minX, minY, minZ, maxX, maxY, maxZ, colorX, lineWidth);
