@@ -55,13 +55,16 @@ public class BlockOutlineRenderState extends AbstractSelectionBoxRenderState
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return this.lineWidth() > 1.0F
-		       ? this.renderThrough
-		         ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
-		         : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
-		       : this.renderThrough
-		         ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
-		         : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+//		return this.lineWidth() > 1.0F
+//		       ? this.renderThrough()
+//		         ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+//		         : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+//		       : this.renderThrough()
+//		         ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+//		         : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+		return this.renderThrough()
+		       ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH
+		       : MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH;
 	}
 
 	@Override
@@ -104,13 +107,15 @@ public class BlockOutlineRenderState extends AbstractSelectionBoxRenderState
 		final Color4f color = this.color2();
 		final float lineWidth = this.lineWidth();
 
-		if (this.lineWidth() > 1.0F)
-		{
-			this.renderFakeOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
-		}
-		else
-		{
-			this.renderOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
-		}
+//		if (this.lineWidth() > 1.0F)
+//		{
+//			this.renderFakeOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+//		}
+//		else
+//		{
+//			this.renderOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
+//		}
+
+		this.renderFakeOutlinesAllSides(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
 	}
 }

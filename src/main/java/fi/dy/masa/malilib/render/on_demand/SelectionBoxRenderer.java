@@ -28,6 +28,7 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 	private final List<BoxEntry> currentEntries = new ArrayList<>();
 	private RenderContext renderAreaSides;
 	private RenderContext renderAreaOutlinesNoCorners;
+	private RenderContext renderAreaOutlines;
 	private RenderContext renderBlockOutlines1;
 	private RenderContext renderBlockOutlines2;
 	private RenderContext renderBlockOutlinesOverlapping;
@@ -59,9 +60,24 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		this.addPendingEntry(new BlockOutlineOverlappingEntry(state));
 	}
 
-	public void scheduleSelectionBox(AreaOutlineNoCornersRenderState areaOutlines, AreaSidesRenderState areaSides, BlockOutlineRenderState blockOutlines1, BlockOutlineRenderState blockOutlines2)
+	public void scheduleAreaOutlineNoCorners(AreaOutlineNoCornersRenderState state)
 	{
-		this.addPendingEntry(new SelectionBoxEntry(areaOutlines, areaSides, blockOutlines1, blockOutlines2));
+		this.addPendingEntry(new AreaOutlineNoCornersEntry(state));
+	}
+
+	public void scheduleAreaOutline(AreaOutlineRenderState state)
+	{
+		this.addPendingEntry(new AreaOutlineEntry(state));
+	}
+
+	public void scheduleAreaSides(AreaSidesRenderState state)
+	{
+		this.addPendingEntry(new AreaSidesEntry(state));
+	}
+
+	public void scheduleSelectionBox(AreaOutlineNoCornersRenderState areaOutlinesNoCorners, AreaSidesRenderState areaSides, BlockOutlineRenderState blockOutlines1, BlockOutlineRenderState blockOutlines2)
+	{
+		this.addPendingEntry(new SelectionBoxEntry(areaOutlinesNoCorners, areaSides, blockOutlines1, blockOutlines2));
 	}
 
 	private void addPendingEntry(BoxEntry entry)
@@ -90,14 +106,19 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 	{
 		if (this.hasCurrentData())
 		{
-			if (this.renderAreaOutlinesNoCorners == null)
-			{
-				this.renderAreaOutlinesNoCorners = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
-			}
-
 			if (this.renderAreaSides == null)
 			{
 				this.renderAreaSides = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_sides", MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH, 0);
+			}
+
+			if (this.renderAreaOutlinesNoCorners == null)
+			{
+				this.renderAreaOutlinesNoCorners = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines_no_corners", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+			}
+
+			if (this.renderAreaOutlines == null)
+			{
+				this.renderAreaOutlines = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
 			}
 
 			if (this.renderBlockOutlines1 == null)
@@ -117,6 +138,7 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 
 			this.renderAreaSides.reset();
 			this.renderAreaOutlinesNoCorners.reset();
+			this.renderAreaOutlines.reset();
 			this.renderBlockOutlines1.reset();
 			this.renderBlockOutlines2.reset();
 			this.renderBlockOutlinesOverlapping.reset();
@@ -149,10 +171,6 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 
 		try
 		{
-			// Area Outlines (No Corners)
-			this.batchAndDraw(this.renderAreaOutlinesNoCorners,
-			                  this.currentEntries.stream().map(BoxEntry::areaOutlineNoCorners).filter(s -> !s.isEmpty()).toList());
-
 			// Area Sides (Quads)
 			List<AreaSidesRenderState> sides = this.currentEntries.stream().map(BoxEntry::areaSides).filter(s -> !s.isEmpty()).toList();
 
@@ -161,6 +179,14 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 
 			List<AreaSidesRenderState> outsideSides = sides.stream().filter(s -> !s.isCameraInside()).toList();
 			this.batchAndDraw(this.renderAreaSides, outsideSides);
+
+			// Area Outlines (No Corners)
+			this.batchAndDraw(this.renderAreaOutlinesNoCorners,
+			                  this.currentEntries.stream().map(BoxEntry::areaOutlineNoCorners).filter(s -> !s.isEmpty()).toList());
+
+			// Area Outlines
+			this.batchAndDraw(this.renderAreaOutlines,
+			                  this.currentEntries.stream().map(BoxEntry::areaOutline).filter(s -> !s.isEmpty()).toList());
 
 			// Block Outlines 1 & 2
 			this.batchAndDraw(this.renderBlockOutlines1,
@@ -208,6 +234,7 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 	{
 		AreaOutlineNoCornersRenderState areaOutlineNoCorners();
 		AreaSidesRenderState areaSides();
+		AreaOutlineRenderState areaOutline();
 		BlockOutlineRenderState blockOutlines();
 		BlockOutlineRenderState blockOutlines2();
 		BlockOutlineOverlappingRenderState blockOutlineOverlapping();
@@ -225,6 +252,12 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		public AreaSidesRenderState areaSides()
 		{
 			return AreaSidesRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
 		}
 
 		@Override
@@ -246,6 +279,12 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		public AreaOutlineNoCornersRenderState areaOutlineNoCorners()
 		{
 			return AreaOutlineNoCornersRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
 		}
 
 		@Override
@@ -276,6 +315,12 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		}
 
 		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
+		}
+
+		@Override
 		public BlockOutlineRenderState blockOutlines()
 		{
 			return BlockOutlineRenderState.EMPTY;
@@ -288,6 +333,105 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		}
 	}
 
+	public record AreaOutlineNoCornersEntry(AreaOutlineNoCornersRenderState areaOutlineNoCorners) implements BoxEntry
+	{
+		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaSidesRenderState areaSides()
+		{
+			return AreaSidesRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines2()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineOverlappingRenderState blockOutlineOverlapping()
+		{
+			return BlockOutlineOverlappingRenderState.EMPTY;
+		}
+	}
+
+	public record AreaOutlineEntry(AreaOutlineRenderState areaOutline) implements BoxEntry
+	{
+		@Override
+		public AreaOutlineNoCornersRenderState areaOutlineNoCorners()
+		{
+			return AreaOutlineNoCornersRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaSidesRenderState areaSides()
+		{
+			return AreaSidesRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines2()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineOverlappingRenderState blockOutlineOverlapping()
+		{
+			return BlockOutlineOverlappingRenderState.EMPTY;
+		}
+	}
+
+	public record AreaSidesEntry(AreaSidesRenderState areaSides) implements BoxEntry
+	{
+		@Override
+		public AreaOutlineNoCornersRenderState areaOutlineNoCorners()
+		{
+			return AreaOutlineNoCornersRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineRenderState blockOutlines2()
+		{
+			return BlockOutlineRenderState.EMPTY;
+		}
+
+		@Override
+		public BlockOutlineOverlappingRenderState blockOutlineOverlapping()
+		{
+			return BlockOutlineOverlappingRenderState.EMPTY;
+		}
+	}
+
 	public record SelectionBoxEntry(AreaOutlineNoCornersRenderState areaOutlineNoCorners, AreaSidesRenderState areaSides,
 	                                BlockOutlineRenderState blockOutlines,
 	                                BlockOutlineRenderState blockOutlines2) implements BoxEntry
@@ -296,6 +440,12 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 		public BlockOutlineOverlappingRenderState blockOutlineOverlapping()
 		{
 			return BlockOutlineOverlappingRenderState.EMPTY;
+		}
+
+		@Override
+		public AreaOutlineRenderState areaOutline()
+		{
+			return AreaOutlineRenderState.EMPTY;
 		}
 	}
 }

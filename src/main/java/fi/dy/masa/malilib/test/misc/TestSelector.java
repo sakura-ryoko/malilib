@@ -170,6 +170,10 @@ public class TestSelector implements IClientTickHandler
 //                RenderUtils.renderAreaSides(pos1, pos2, this.sideColor, false);
 //                RenderUtils.renderBlockOutline(pos1, expand, lineWidthBlockBox, this.colorPos1, false);
 //                RenderUtils.renderBlockOutline(pos2, expand, lineWidthBlockBox, this.colorPos2, false);
+//                RenderUtils.scheduleAreaOutlineNoCorners(pos1, pos2, lineWidthArea, this.colorX, this.colorY, this.colorZ);
+//                RenderUtils.scheduleAreaSides(pos1, pos2, this.sideColor, false);
+//                RenderUtils.scheduleBlockOutline(pos1, expand, lineWidthBlockBox, this.colorPos1, false);
+//                RenderUtils.scheduleBlockOutline(pos2, expand, lineWidthBlockBox, this.colorPos2, false);
                 RenderUtils.scheduleSelectionBox(pos1, pos2, expand,lineWidthArea, lineWidthBlockBox,
                                                  this.sideColor, this.colorPos1, this.colorPos2, this.colorX, colorY, colorZ);
             }
