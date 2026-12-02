@@ -1,6 +1,7 @@
 package fi.dy.masa.malilib.gui;
 
 import javax.annotation.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -85,6 +86,19 @@ public abstract class GuiListBase<TYPE, WIDGET extends WidgetListEntryBase<TYPE>
             this.getListWidget().setSize(this.getBrowserWidth(), this.getBrowserHeight());
             this.getListWidget().initGui();
         }
+
+        this.startTextInput();
+    }
+
+    /**
+     * Turn on text input so the search bar can receive text events from SDL3.
+     */
+    protected void startTextInput()
+    {
+        if (this.mc.gui.screen() == this && this.getListWidget() != null && this.getListWidget().getSearchBarWidget() != null)
+        {
+            this.mc.textInputManager().startTextInput(this);
+        }
     }
 
     @Override
@@ -96,6 +110,26 @@ public abstract class GuiListBase<TYPE, WIDGET extends WidgetListEntryBase<TYPE>
         {
             this.getListWidget().removed();
         }
+    }
+
+    @Override
+    public boolean mouseClicked(@NotNull MouseButtonEvent click, boolean doubleClick)
+    {
+        boolean handled = super.mouseClicked(click, doubleClick);
+        // re-enable text input for the screen if a text field lost focus by clicking
+        // needs to run after setFocused(false) in super.mouseClicked()
+        this.startTextInput();
+        return handled;
+    }
+
+    @Override
+    public boolean keyPressed(@NotNull KeyEvent input)
+    {
+        boolean handled = super.keyPressed(input);
+        // re-enable text input for the screen if a text field lost focus by ESC
+        // needs to run after setFocused(false) in super.keyPressed()
+        this.startTextInput();
+        return handled;
     }
 
     @Override
