@@ -2,6 +2,7 @@ package fi.dy.masa.malilib.gui.widgets;
 
 import java.util.List;
 
+import fi.dy.masa.malilib.interfaces.IHoverable;
 import net.minecraft.client.input.MouseButtonEvent;
 
 import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
@@ -10,11 +11,10 @@ import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntryType;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 
-public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
+public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> implements IHoverable
 {
     protected final IDirectoryNavigator navigator;
     protected final DirectoryEntry entry;
@@ -63,28 +63,24 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
         // Draw a lighter background for the hovered and the selected entry
         if (selected || this.isMouseOver(mouseX, mouseY))
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x70FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x70FFFFFF);
         }
         else if (this.isOdd)
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x20FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x20FFFFFF);
         }
         // Draw a slightly lighter background for even entries
         else
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x38FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x38FFFFFF);
         }
 
-        IGuiIcon icon = null;
+        IGuiIcon icon;
 
         switch (this.entry.type())
         {
-            case DIRECTORY:
-                icon = this.iconProvider.getIconDirectory();
-                break;
-
-            default:
-                icon = this.iconProvider.getIconForFile(this.entry.getFullPath());
+            case DIRECTORY -> icon = this.iconProvider.getIconDirectory();
+            default -> icon = this.iconProvider.getIconForFile(this.entry.getFullPath());
         }
 
         int iconWidth = icon != null ? icon.getWidth() : 0;
@@ -92,29 +88,19 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
 
         if (icon != null)
         {
-            icon.renderAt(ctx, this.x, this.y + (this.height - icon.getHeight()) / 2, this.zLevel + 10, false, false);
+            icon.renderAt(ctx, this.x, this.y + (this.height - icon.getHeight()) / 2, false, false);
         }
 
         // Draw an outline if this is the currently selected entry
         if (selected)
         {
-            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xEEEEEEEE);
+            ctx.drawOutline(this.x, this.y, this.width, this.height, 0xEEEEEEEE);
         }
 
         int yOffset = (this.height - this.fontHeight) / 2 + 1;
         this.drawString(ctx, this.x + xOffset + 2, this.y + yOffset, 0xFFFFFFFF, this.getDisplayName());
 
         super.render(ctx, mouseX, mouseY, selected);
-
-        if (this.isMouseOver(mouseX, mouseY) && this.entry.displayHoverInfo())
-        {
-            final String text = this.entry.getHoverText();
-
-            if (text != null && !text.isEmpty())
-            {
-                RenderUtils.drawHoverText(ctx, mouseX + 10, mouseY, List.of(text));
-            }
-        }
     }
 
     protected String getDisplayName()
@@ -127,5 +113,34 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry>
         {
             return FileNameUtils.getFileNameWithoutExtension(this.entry.getDisplayName());
         }
+    }
+
+    @Override
+    public List<String> getHoverStrings(int mouseX, int mouseY)
+    {
+        List<String> containerHover = super.getHoverStrings(mouseX, mouseY);
+
+        if (containerHover.isEmpty())
+        {
+            String text = this.entry.getHoverText();
+
+            if (text != null && !text.isEmpty())
+            {
+                return List.of(text);
+            }
+        }
+
+        return containerHover;
+    }
+
+    @Override
+    public boolean hasHoverText(int mouseX, int mouseY)
+    {
+        if (super.hasHoverText(mouseX, mouseY))
+        {
+            return true;
+        }
+
+        return this.entry.displayHoverInfo() && this.entry.getHoverText() != null && !this.entry.getHoverText().isEmpty();
     }
 }
