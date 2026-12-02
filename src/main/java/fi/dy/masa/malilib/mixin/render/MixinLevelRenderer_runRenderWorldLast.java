@@ -1,7 +1,6 @@
 package fi.dy.masa.malilib.mixin.render;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import org.joml.Vector4f;
 
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
@@ -55,8 +54,8 @@ public abstract class MixinLevelRenderer_runRenderWorldLast
 
 	@Inject(method = "render", at = @At(value = "RETURN"))
 	private void malilib_onRenderWorldLast(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
-	                                       CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor,
-	                                       boolean shouldRenderSky, boolean consistentDepthRequired, CallbackInfo ci,
+	                                       CameraRenderState cameraState, GpuBufferSlice fogBuffer,
+	                                       boolean consistentDepthRequired, CallbackInfo ci,
 	                                       @Local(name = "profiler") ProfilerFiller profiler,
 	                                       @Local(name = "frame") FrameGraphBuilder frame,
 	                                       @Local(name = "featureFrame") FeatureRenderDispatcher.PreparedFrame featureFrame)
@@ -67,7 +66,7 @@ public abstract class MixinLevelRenderer_runRenderWorldLast
 		                                                                           frame, featureFrame, this.targets,
 		                                                                           this.gameRenderer.mainCamera().getCullFrustum(), cameraState,
 		                                                                           this.renderBuffers, consistentDepthRequired,
-		                                                                           terrainFog, fogColor, profiler);
+		                                                                           fogBuffer, profiler);
 //		}
 	}
 }

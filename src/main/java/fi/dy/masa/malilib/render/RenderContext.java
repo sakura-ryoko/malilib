@@ -1,27 +1,22 @@
 package fi.dy.masa.malilib.render;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.*;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.phys.Vec3;
-import com.mojang.blaze3d.systems.*;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.SamplerCache;
+import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
@@ -29,14 +24,23 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.mixin.render.IMixinAbstractTexture;
 import fi.dy.masa.malilib.mixin.render.IMixinBufferBuilder;
 import fi.dy.masa.malilib.render.texture.MaLiLibComplexBinding;
 import fi.dy.masa.malilib.render.texture.MaLiLibComplexTexture;
@@ -58,7 +62,8 @@ public class RenderContext implements AutoCloseable
     private IndexType indexType;
     private ByteBufferBuilder alloc;
     private BufferBuilder builder;
-    private final HashMap<Integer, SimpleTexture> simpleTextures;
+    private final HashMap<Integer, TextureResources> simpleTextures;
+    private final HashMap<Integer, Identifier> simpleTextureToId;
     private final List<MaLiLibComplexTexture> complexTextures;
     @Nullable private MeshData.SortState sortState;
     private float[] offset;
@@ -89,6 +94,7 @@ public class RenderContext implements AutoCloseable
         this.sortState = null;
         this.indexCount = -1;
         this.simpleTextures = new HashMap<>();
+        this.simpleTextureToId = new HashMap<>();
         this.complexTextures = new ArrayList<>();
         this.withOverlay = false;
         this.withLightmap = false;
@@ -372,7 +378,7 @@ public class RenderContext implements AutoCloseable
 
         if (RenderSystem.isOnRenderThread())
         {
-            this.sortState = meshData.sortQuads(this.alloc, sorter);
+            this.sortState = meshData.sortQuads(this.alloc, sorter, ChunkSectionLayer.TRANSLUCENT);
             this.resortTranslucent(sorter);
         }
     }
@@ -467,7 +473,8 @@ public class RenderContext implements AutoCloseable
             // Verify that we potentially have the correct texture by checking various values
             while (!this.isTextureValid(textureId, width, height))
             {
-                this.simpleTextures.put(textureId, (SimpleTexture) RenderUtils.tex().getTexture(id));
+                this.simpleTextures.put(textureId, (TextureResources) RenderUtils.tex().getTexture(id));
+                this.simpleTextureToId.put(textureId, id);
 
                 if (this.isTextureValid(textureId, width, height))
                 {
@@ -491,24 +498,31 @@ public class RenderContext implements AutoCloseable
 
         if (this.simpleTextures.containsKey(textureId))
         {
-	        try (SimpleTexture tex = this.simpleTextures.remove(textureId))
-	        {
-				tex.close();
-	        }
-			catch (Exception ignored) {}
+            TextureResources tex = this.simpleTextures.remove(textureId);
+
+            if (tex != null)
+            {
+                try
+                {
+                    tex.close();
+                }
+                catch (Exception ignored) {}
+            }
         }
     }
 
     private boolean isTextureValid(int textureId, int width, int height)
     {
-        if (this.simpleTextures.isEmpty() || !this.simpleTextures.containsKey(textureId))
+        if (this.simpleTextures.isEmpty() || !this.simpleTextures.containsKey(textureId) ||
+            this.simpleTextureToId.isEmpty() || !this.simpleTextureToId.containsKey(textureId))
         {
             return false;
         }
 
-		SimpleTexture tex = this.simpleTextures.get(textureId);
+        TextureResources tex = this.simpleTextures.get(textureId);
+        Identifier id = this.simpleTextureToId.get(textureId);
 
-		try (TextureContents content = tex.loadContents(RenderUtils.mc().getResourceManager()))
+		try (TextureContents content = TextureContents.load(RenderUtils.mc().getResourceManager(), id))
 		{
 			NativeImage image = content.image();
 
@@ -520,13 +534,14 @@ public class RenderContext implements AutoCloseable
 		catch (Exception e)
 		{
 			this.simpleTextures.remove(textureId).close();
+            this.simpleTextureToId.remove(textureId);
 			return false;
 		}
 
-        if (((IMixinAbstractTexture) tex).malilib_getGlTextureView() == null ||
-            tex.getTextureView().isClosed())
+        if (tex.textureView() == null || tex.textureView().isClosed())
         {
 	        this.simpleTextures.remove(textureId).close();
+            this.simpleTextureToId.remove(textureId);
             return false;
         }
 
@@ -542,22 +557,28 @@ public class RenderContext implements AutoCloseable
 
 		List<Integer> list = new ArrayList<>();
 
-		for (Integer key : this.simpleTextures.keySet())
+		for (Map.Entry<Integer, Identifier> entry : this.simpleTextureToId.entrySet())
         {
-			if (this.simpleTextures.get(key).resourceId().equals(id))
+			if (entry.getValue().equals(id))
 			{
-				list.add(key);
+				list.add(entry.getKey());
 			}
         }
 
 		for (Integer key : list)
 		{
-			try (SimpleTexture tex = this.simpleTextures.remove(key))
-			{
-				RenderUtils.tex().release(tex.resourceId());
-				tex.close();
-			}
-			catch (Exception ignored) {}
+            TextureResources tex = this.simpleTextures.remove(key);
+            this.simpleTextureToId.remove(key);
+
+            if (tex != null)
+            {
+                try
+                {
+                    RenderUtils.tex().release(id);
+                    tex.close();
+                }
+                catch (Exception ignored) {}
+            }
 		}
     }
 
@@ -595,14 +616,15 @@ public class RenderContext implements AutoCloseable
 
             additional.forEach((entry) ->
                                {
-                                   AbstractTexture texture = tex.getTexture(entry.location());
+                                   TextureResources texture = (TextureResources) tex.getTexture(entry.location());
                                    GpuSampler sampler = entry.sampler().get();
 
-                                   if (((IMixinAbstractTexture) texture).malilib_getGlTextureView() != null)
+                                   if (texture.textureView() != null)
                                    {
-                                       this.complexTextures.add(new MaLiLibComplexTexture(entry.name(),
-                                                                                          texture.getTextureView(),
-                                                                                   sampler != null ? sampler : texture.getSampler())
+                                       this.complexTextures.add(
+                                               new MaLiLibComplexTexture(
+                                                       entry.name(), texture.textureView(),
+                                                       sampler != null ? sampler : texture.sampler())
                                        );
                                    }
                                });
@@ -793,20 +815,17 @@ public class RenderContext implements AutoCloseable
 
             // Attach Frame buffers
             try (RenderPass pass = device.createCommandEncoder()
-                                         .createRenderPass(this.name,
-                                      texture1, Optional.empty(),
-                                      texture2, OptionalDouble.empty())
+                                         .createRenderPass(this.name, RenderPassLayouts.COLOR_DEPTH, texture1, texture2)
             )
             {
 //                MaLiLib.LOGGER.warn("RenderContext#drawInternal() [{}] renderPass --> setPipeline() [{}] // isDevelopment [{}]", this.name.get(), this.shader.getLocation().toString(), RenderPassImpl.IS_DEVELOPMENT);
-                pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, pass.activeSubpass()));
 
-                ScissorState scissorState = RenderSystem.getScissorStateForRenderTypeDraws();
-
-                if (scissorState.enabled())
-                {
-                    pass.enableScissor(scissorState.x(), scissorState.y(), scissorState.width(), scissorState.height());
-                }
+                // TODO Add Scissor params
+//                if (scissorState.enabled())
+//                {
+//                    pass.enableScissor(scissorState.x(), scissorState.y(), scissorState.width(), scissorState.height());
+//                }
 
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", gpuSlice);
@@ -837,11 +856,11 @@ public class RenderContext implements AutoCloseable
 	                {
 						if (this.simpleTextures.containsKey(i))
 						{
-							SimpleTexture tex = this.simpleTextures.get(i);
+                            TextureResources tex = this.simpleTextures.get(i);
 
 							if (tex != null)
 							{
-								pass.setUniform("Sampler"+i, tex.getTextureView(), tex.getSampler());
+								pass.setUniform("Sampler"+i, tex.textureView(), tex.sampler());
 							}
 						}
 	                }
@@ -985,13 +1004,24 @@ public class RenderContext implements AutoCloseable
     {
         if (!this.simpleTextures.isEmpty())
         {
-			for (SimpleTexture tex : this.simpleTextures.values())
+			for (Map.Entry<Integer, TextureResources> entry : this.simpleTextures.entrySet())
 			{
-				RenderUtils.tex().release(tex.resourceId());
-				tex.close();
+                Identifier id = this.simpleTextureToId.getOrDefault(entry.getKey(), null);
+
+                if (id != null)
+                {
+                    RenderUtils.tex().release(id);
+                }
+
+                entry.getValue().close();
 			}
 
             this.simpleTextures.clear();
+        }
+
+        if (!this.simpleTextureToId.isEmpty())
+        {
+            this.simpleTextureToId.clear();
         }
 
         if (!this.complexTextures.isEmpty())

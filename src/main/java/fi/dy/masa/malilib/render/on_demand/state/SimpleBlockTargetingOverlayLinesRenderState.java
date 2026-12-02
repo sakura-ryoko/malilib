@@ -2,7 +2,7 @@ package fi.dy.masa.malilib.render.on_demand.state;
 
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public class SimpleBlockTargetingOverlayLinesRenderState extends AbstractBlockTa
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL;
+		return MaLiLibPipelines.DEBUG_LINES_TRANSLUCENT_NO_DEPTH;
 	}
 
 	@Override
@@ -51,12 +51,12 @@ public class SimpleBlockTargetingOverlayLinesRenderState extends AbstractBlockTa
 		final double z = this.z();
 
 		final int c = this.color().getIntValue();
-		final float lineWidth = this.lineWidth();
+		final float lineWidth = this.lineWidth();   // .setLineWidth(lineWidth)
 
 		// Middle rectangle
-		buffer.addVertex((float) (x - 0.375), (float) (y - 0.375), (float) z).setColor(c, c, c, c).setLineWidth(lineWidth);
-		buffer.addVertex((float) (x + 0.375), (float) (y - 0.375), (float) z).setColor(c, c, c, c).setLineWidth(lineWidth);
-		buffer.addVertex((float) (x + 0.375), (float) (y + 0.375), (float) z).setColor(c, c, c, c).setLineWidth(lineWidth);
-		buffer.addVertex((float) (x - 0.375), (float) (y + 0.375), (float) z).setColor(c, c, c, c).setLineWidth(lineWidth);
+		buffer.addVertex((float) (x - 0.375), (float) (y - 0.375), (float) z).setColor(c, c, c, c);
+		buffer.addVertex((float) (x + 0.375), (float) (y - 0.375), (float) z).setColor(c, c, c, c);
+		buffer.addVertex((float) (x + 0.375), (float) (y + 0.375), (float) z).setColor(c, c, c, c);
+		buffer.addVertex((float) (x - 0.375), (float) (y + 0.375), (float) z).setColor(c, c, c, c);
 	}
 }

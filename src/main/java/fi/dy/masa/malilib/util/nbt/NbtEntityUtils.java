@@ -642,12 +642,35 @@ public class NbtEntityUtils
         {
             drowning = nbt.getIntOr(NbtKeys.DROWNED_CONVERSION, -1);
         }
-        if (nbt.contains(NbtKeys.IN_WATER))
+        if (nbt.contains(NbtKeys.IN_WATER_TIME))
         {
-            inWater = nbt.getIntOr(NbtKeys.IN_WATER, -1);
+            inWater = nbt.getIntOr(NbtKeys.IN_WATER_TIME, -1);
         }
 
         return Pair.of(drowning, inWater);
+    }
+
+    /**
+     * Get Frostbite conversion timer from a Zombie being in Powdered Snow
+     *
+     * @param nbt ()
+     * @return ()
+     */
+    public static Pair<Integer, Integer> getFrostbiteConversionTimerFromNbt(@Nonnull CompoundTag nbt)
+    {
+        int freezing = -1;
+        int inSnow = -1;
+
+        if (nbt.contains(NbtKeys.FROSTBITE_CONVERSION))
+        {
+            freezing = nbt.getIntOr(NbtKeys.FROSTBITE_CONVERSION, -1);
+        }
+        if (nbt.contains(NbtKeys.FREEZING_TIME))
+        {
+            inSnow = nbt.getIntOr(NbtKeys.FREEZING_TIME, -1);
+        }
+
+        return Pair.of(freezing, inSnow);
     }
 
     /**
@@ -656,14 +679,21 @@ public class NbtEntityUtils
      * @param nbt ()
      * @return ()
      */
-    public static int getStrayConversionTimeFromNbt(@Nonnull CompoundTag nbt)
+    public static Pair<Integer, Integer> getStrayConversionTimeFromNbt(@Nonnull CompoundTag nbt)
     {
+        int freezing = -1;
+        int inSnow = -1;
+
         if (nbt.contains(NbtKeys.STRAY_CONVERSION))
         {
-            return nbt.getIntOr(NbtKeys.STRAY_CONVERSION, -1);
+            freezing = nbt.getIntOr(NbtKeys.STRAY_CONVERSION, -1);
+        }
+        if (nbt.contains(NbtKeys.FREEZING_TIME))
+        {
+            inSnow = nbt.getIntOr(NbtKeys.FREEZING_TIME, -1);
         }
 
-        return -1;
+        return Pair.of(freezing, inSnow);
     }
 
     /**

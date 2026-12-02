@@ -75,12 +75,12 @@ public class WallOverlayRenderer implements IOnDemandRenderer<AbstractWallOverla
 		{
 			if (this.renderQuads == null)
 			{
-				this.renderQuads = new RenderContext(() -> MaLiLibReference.MOD_ID + ":walls/quads", MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL, 0);
+				this.renderQuads = new RenderContext(() -> MaLiLibReference.MOD_ID + ":walls/quads", MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3, 0);
 			}
 
 			if (this.renderOutlines == null)
 			{
-				this.renderOutlines = new RenderContext(() -> MaLiLibReference.MOD_ID + ":walls/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderOutlines = new RenderContext(() -> MaLiLibReference.MOD_ID + ":walls/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			this.renderQuads.reset();

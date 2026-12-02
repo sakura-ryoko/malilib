@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -327,5 +328,20 @@ public class DataBlockUtils
 	public static Optional<TrialSpawnerStateData.Packed> getTrialSpawnerData(@Nonnull CompoundData data)
 	{
 		return DataTypeUtils.readFlatMap(data, TrialSpawnerStateData.Packed.MAP_CODEC);
+	}
+
+	/**
+	 * Get Potent Sulfur geyser countdown
+	 * @param data  ()
+	 * @return ()
+	 */
+	public static int getPotentSulfurCountdown(@Nonnull CompoundData data)
+	{
+		if (data.contains(NbtKeys.COUNTDOWN, Constants.NBT.TAG_INT))
+		{
+			return data.getIntOrDefault(NbtKeys.COUNTDOWN, -1);
+		}
+
+		return -1;
 	}
 }

@@ -1,6 +1,6 @@
 package fi.dy.masa.malilib.mixin.test;
 
-import net.minecraft.SharedConstants;
+import net.minecraft.util.DevUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.malilib.MaLiLibReference;
 
-@Mixin(value = SharedConstants.class)
-public class MixinSharedConstants
+@Mixin(value = DevUtil.class)
+public class MixinDevUtil
 {
     @Shadow public static boolean IS_RUNNING_IN_IDE;
 

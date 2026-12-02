@@ -2,7 +2,7 @@ package fi.dy.masa.malilib.render.on_demand.state;
 
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.core.BlockPos;
@@ -64,22 +64,25 @@ public class BoxWallOutlinesOverlayRenderState extends AbstractWallOverlayRender
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return this.linesWidth() > 1.0F
-		       ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
-		       : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+//		return this.linesWidth() > 1.0F
+//		       ? MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH
+//		       : MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
+		return MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH;
 	}
 
 	@Override
 	public void update(VertexConsumer buffer)
 	{
-		if (this.linesWidth() > 1.0F)
-		{
-			this.updateFakeLines(buffer);
-		}
-		else
-		{
-			this.updateDebugLines(buffer);
-		}
+//		if (this.linesWidth() > 1.0F)
+//		{
+//			this.updateFakeLines(buffer);
+//		}
+//		else
+//		{
+//			this.updateDebugLines(buffer);
+//		}
+
+		this.updateFakeLines(buffer);
 	}
 
 	private void updateDebugLines(VertexConsumer buffer)

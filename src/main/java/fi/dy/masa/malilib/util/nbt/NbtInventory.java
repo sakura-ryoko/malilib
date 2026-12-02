@@ -357,7 +357,7 @@ public class NbtInventory implements AutoCloseable
             return create(1);
         }
 
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         NbtInventory newInv = new NbtInventory();
         newInv.items = new HashSet<>();
 
@@ -386,7 +386,7 @@ public class NbtInventory implements AutoCloseable
             return create(1);
         }
 
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         NbtInventory newInv = new NbtInventory();
         newInv.items = new HashSet<>();
 
@@ -486,7 +486,7 @@ public class NbtInventory implements AutoCloseable
         int size = inv.getContainerSize();
         int maxSlot = 0;
 
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         newInv.items = new HashSet<>();
 
         for (int i = 0; i < size; i++)
@@ -544,7 +544,7 @@ public class NbtInventory implements AutoCloseable
             return create(1);
         }
 
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         NonNullList<@NotNull ItemStack> list = NonNullList.withSize(size, ItemStack.EMPTY);
 
         ContainerHelper.loadAllItems(Objects.requireNonNull(view.getReader()), list);
@@ -864,7 +864,7 @@ public class NbtInventory implements AutoCloseable
         }
 
         int size = list.size();
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         NbtInventory newInv = new NbtInventory();
         List<Integer> slotsUsed = new ArrayList<>();
         int maxSlot = 0;
@@ -928,7 +928,7 @@ public class NbtInventory implements AutoCloseable
         }
 
         int size = list.size();
-        size = getAdjustedSize(Mth.clamp(size, 1, MAX_SIZE));
+        size = getAdjustedSize(MathUtils.clamp(size, 1, MAX_SIZE));
         NbtInventory newInv = new NbtInventory();
         List<Integer> slotsUsed = new ArrayList<>();
         int maxSlot = 0;

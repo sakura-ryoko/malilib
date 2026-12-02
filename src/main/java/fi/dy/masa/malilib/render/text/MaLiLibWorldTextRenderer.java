@@ -4,16 +4,16 @@ import java.util.List;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.MaLiLibReference;
+import fi.dy.masa.malilib.render.MaLiLibPipelines;
 import fi.dy.masa.malilib.render.RenderContext;
 import fi.dy.masa.malilib.render.texture.MaLiLibComplexBinding;
 
@@ -37,7 +37,7 @@ public class MaLiLibWorldTextRenderer implements Font.GlyphVisitor, AutoCloseabl
 		this.shouldResort = false;
 		this.grayscale = false;
 		this.camPos = Vec3.ZERO;
-		this.context = new RenderContext(() -> MaLiLibReference.MOD_ID+"_world_text", RenderPipelines.TEXT, 0);
+		this.context = new RenderContext(() -> MaLiLibReference.MOD_ID+"_world_text", MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT, 0);
 		this.lastRenderSetup = null;
 	}
 
@@ -98,9 +98,9 @@ public class MaLiLibWorldTextRenderer implements Font.GlyphVisitor, AutoCloseabl
 	{
 		return switch (mode)
 		{
-			case NORMAL -> RenderPipelines.TEXT_GRAYSCALE;
-			case POLYGON_OFFSET -> RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET;
-			case SEE_THROUGH -> RenderPipelines.TEXT_GRAYSCALE_SEE_THROUGH;
+			case NORMAL -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_GRAYSCALE;
+			case POLYGON_OFFSET -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_GRAYSCALE;
+			case SEE_THROUGH -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_NO_DEPTH_GRAYSCALE;
 		};
 	}
 
@@ -108,9 +108,9 @@ public class MaLiLibWorldTextRenderer implements Font.GlyphVisitor, AutoCloseabl
 	{
 		return switch (mode)
 		{
-			case NORMAL -> RenderPipelines.TEXT;
-			case POLYGON_OFFSET -> RenderPipelines.TEXT_POLYGON_OFFSET;
-			case SEE_THROUGH -> RenderPipelines.TEXT_SEE_THROUGH;
+			case NORMAL -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT;
+			case POLYGON_OFFSET -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET;
+			case SEE_THROUGH -> MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_NO_DEPTH;
 		};
 	}
 

@@ -12,9 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -22,7 +22,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
-import net.minecraft.util.Mth;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -228,7 +227,7 @@ public class InventoryOverlay
 
 			for (int row = 0; row < rows; row++)
 			{
-				int rowLen = Mth.clamp(totalSlots - (row * slotsPerRow), 1, slotsPerRow);
+				int rowLen = MathUtils.clamp(totalSlots - (row * slotsPerRow), 1, slotsPerRow);
 				ctx.drawTexturedRectBatched(pair, x + 7, y + row * 18 + 7, 7, 17, rowLen * 18, 18, color);
 
 				// Render the background for the last non-existing slots on the last row,
@@ -1196,7 +1195,7 @@ public class InventoryOverlay
 	    ctx.pose().pushMatrix();
 	    ctx.pose().translate(x, y);
 	    ctx.pose().scale(scale, scale);
-	    ctx.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCKED_SLOT, 0, 0, 18, 18, color);
+	    ctx.blitSprite(GuiPipeline.TEXTURED, TEXTURE_LOCKED_SLOT, 0, 0, 18, 18, color);
 	    ctx.pose().popMatrix();
 
         if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
@@ -1217,7 +1216,7 @@ public class InventoryOverlay
 	    ctx.pose().pushMatrix();
 	    ctx.pose().translate(x, y);
 	    ctx.pose().scale(scale, scale);
-	    ctx.blitSprite(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 18, 18, color);
+	    ctx.blitSprite(GuiPipeline.TEXTURED, texture, 0, 0, 18, 18, color);
 	    ctx.pose().popMatrix();
 
         if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
@@ -1288,7 +1287,7 @@ public class InventoryOverlay
 					ctx.fontRenderer(), list, x, y,
 					DefaultTooltipPositioner.INSTANCE,
 					stack.get(DataComponents.TOOLTIP_STYLE),
-					false
+					0
 			);
 
             // Extra Hook for this tooltip style

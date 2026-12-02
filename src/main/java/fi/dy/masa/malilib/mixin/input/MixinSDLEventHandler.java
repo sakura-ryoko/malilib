@@ -1,5 +1,8 @@
 package fi.dy.masa.malilib.mixin.input;
 
+import java.nio.ByteBuffer;
+import io.netty.buffer.ByteBuf;
+import org.lwjgl.sdl.SDL_DropEvent;
 import org.lwjgl.sdl.SDL_Event;
 
 import com.mojang.blaze3d.platform.SDLEventHandler;
@@ -9,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.malilib.event.InputEventHandler;
+import fi.dy.masa.malilib.util.input.EventCodes;
 
 @Mixin(value = SDLEventHandler.class)
 public class MixinSDLEventHandler
@@ -74,10 +78,9 @@ public class MixinSDLEventHandler
 		if (cancel) { ci.cancel(); }
 	}
 
-	@Inject(method = "handleDropCompleteEvent", at = @At("HEAD"), cancellable = true)
-	private void malilib_onHandleDropCompleteEvent(SDL_Event event, CallbackInfo ci)
+	@Inject(method = "handleDropCompleteEvent", at = @At("HEAD"))
+	private void malilib_onHandleDropCompleteEvent(CallbackInfo ci)
 	{
-		final boolean cancel = ((InputEventHandler) InputEventHandler.getInputManager()).onHandleEvent(event);
-		if (cancel) { ci.cancel(); }
+		((InputEventHandler) InputEventHandler.getInputManager()).onHandleDropComplete();
 	}
 }

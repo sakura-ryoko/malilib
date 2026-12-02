@@ -276,6 +276,13 @@ public class InputEventHandler implements IKeybindManager, IInputManager
     }
 
     @ApiStatus.Internal
+    public void onHandleDropComplete()
+    {
+        // TODO
+//        MaLiLib.LOGGER.warn("onHandleDropComplete():{}:", Thread.currentThread().getName());
+    }
+
+    @ApiStatus.Internal
     public boolean onKeyInput(KeyEvent input, int action, @Nonnull Minecraft mc)
     {
 //        // Update the cached pressed keys status

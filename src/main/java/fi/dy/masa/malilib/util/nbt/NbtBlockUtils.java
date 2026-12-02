@@ -336,4 +336,19 @@ public class NbtBlockUtils
     {
         return NbtUtils.readFlatMap(nbt, TrialSpawnerStateData.Packed.MAP_CODEC);
     }
+
+    /**
+     * Get Potent Sulfur geyser countdown
+     * @param nbt  ()
+     * @return ()
+     */
+    public static int getPotentSulfurCountdownFromNbt(@Nonnull CompoundTag nbt)
+    {
+        if (nbt.contains(NbtKeys.COUNTDOWN))
+        {
+            return nbt.getIntOr(NbtKeys.COUNTDOWN, -1);
+        }
+
+        return -1;
+    }
 }

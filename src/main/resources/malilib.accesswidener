@@ -1,6 +1,6 @@
 accessWidener v2 official
 extendable class net/minecraft/client/gui/GuiGraphicsExtractor
-accessible method net/minecraft/client/gui/GuiGraphicsExtractor <init> (Lnet/minecraft/client/Minecraft;Lorg/joml/Matrix3x2fStack;Lnet/minecraft/client/renderer/state/gui/GuiRenderState;II)V
+#accessible method net/minecraft/client/gui/GuiGraphicsExtractor <init> (Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/renderer/state/gui/GuiRenderState;II)V
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor minecraft Lnet/minecraft/client/Minecraft;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor pose Lorg/joml/Matrix3x2fStack;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor sprites Lnet/minecraft/client/resources/model/sprite/SpriteGetter;
@@ -18,8 +18,8 @@ transitive-accessible field net/minecraft/client/gui/GuiGraphicsExtractor scisso
 transitive-accessible class net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 transitive-accessible class net/minecraft/client/gui/GuiGraphicsExtractor$RenderingTextCollector
 accessible method net/minecraft/client/gui/components/EditBox getMaxLength ()I
-accessible field net/minecraft/client/gui/components/debug/DebugScreenEntries ENTRIES_BY_ID Ljava/util/Map;
-accessible method net/minecraft/client/gui/components/debug/DebugScreenEntries register (Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/gui/components/debug/DebugScreenEntry;)Lnet/minecraft/resources/Identifier;
+#accessible field net/minecraft/client/gui/components/debug/DebugScreenEntries ENTRIES_BY_ID Ljava/util/Map;
+#accessible method net/minecraft/client/gui/components/debug/DebugScreenEntries register (Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/gui/components/debug/DebugScreenEntry;)Lnet/minecraft/resources/Identifier;
 accessible field net/minecraft/client/gui/components/debug/DebugScreenEntryList allStatuses Ljava/util/Map;
 accessible field net/minecraft/client/gui/components/debug/DebugScreenEntryList currentlyEnabled Ljava/util/List;
 accessible field net/minecraft/client/renderer/rendertype/RenderType state Lnet/minecraft/client/renderer/rendertype/RenderSetup;
@@ -32,3 +32,5 @@ accessible method net/minecraft/world/item/ItemStack <init> (Lnet/minecraft/core
 accessible field net/minecraft/client/Minecraft sdlEventHandler Lcom/mojang/blaze3d/platform/SDLEventHandler;
 accessible method net/minecraft/client/renderer/LevelRenderer frameHasAlwaysOnTopGizmos ()Z
 accessible method net/minecraft/client/renderer/LevelRenderer executeAlwaysOnTop (Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/pipeline/RenderTarget;Z)V
+transitive-accessible field net/minecraft/client/MouseHandler xpos D
+transitive-accessible field net/minecraft/client/MouseHandler ypos D

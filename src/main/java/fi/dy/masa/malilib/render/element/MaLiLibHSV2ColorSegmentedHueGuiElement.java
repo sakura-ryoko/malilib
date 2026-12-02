@@ -2,17 +2,18 @@ package fi.dy.masa.malilib.render.element;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 
 public record MaLiLibHSV2ColorSegmentedHueGuiElement(
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
-        Matrix3x2f pose,
+        Matrix3x2fc pose,
         int x,
         int y,
         int w,
@@ -25,7 +26,7 @@ public record MaLiLibHSV2ColorSegmentedHueGuiElement(
         @Nullable ScreenRectangle bounds
 ) implements GuiElementRenderState
 {
-    public MaLiLibHSV2ColorSegmentedHueGuiElement(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x, int y, int w, int h, int sw, int sh, int color1, int color2, @Nullable ScreenRectangle scissorArea)
+    public MaLiLibHSV2ColorSegmentedHueGuiElement(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x, int y, int w, int h, int sw, int sh, int color1, int color2, @Nullable ScreenRectangle scissorArea)
     {
         this(pipeline, textureSetup, pose, x, y, w, h, sw, sh, color1, color2, scissorArea, createBounds(x, y, (x + w + sw), (y + h + sh), pose, scissorArea));
     }

@@ -36,16 +36,16 @@
 	"accessWidener": "malilib.accesswidener",
 
 	"depends": {
-		"minecraft": ">=26.3 <26.4",
+		"minecraft": "26.4-beta.3",
 		"fabric-networking-api-v1": "*",
         "fabric-resource-loader-v1": "*"
 	},
 	"breaks": {
         "sodium": "<0.9.2-",
 		"iris": "<1.11.6-",
-		"itemscroller": "<0.33.1-",
-		"litematica": "<0.29.2-",
-		"minihud": "<0.41.3-",
-		"tweakeroo": "<0.30.2-"
+		"itemscroller": "<0.33.99-",
+		"litematica": "<0.29.99-",
+		"minihud": "<0.41.99-",
+		"tweakeroo": "<0.30.99-"
 	}
 }

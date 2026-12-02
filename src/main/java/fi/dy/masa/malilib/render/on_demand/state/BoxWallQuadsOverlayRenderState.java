@@ -2,7 +2,7 @@ package fi.dy.masa.malilib.render.on_demand.state;
 
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.core.BlockPos;
@@ -26,7 +26,7 @@ public class BoxWallQuadsOverlayRenderState extends AbstractWallOverlayRenderSta
 	@Override
 	public @NonNull RenderPipeline pipeline()
 	{
-		return MaLiLibPipelines.MINIHUD_SHAPE_OFFSET_NO_CULL;
+		return MaLiLibPipelines.POSITION_COLOR_MASA_LEQUAL_DEPTH_OFFSET_3;
 	}
 
 	@Override

@@ -27,7 +27,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.RenderBuffers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -196,49 +195,12 @@ public class RenderEventHandler implements IRenderDispatcher
     }
 
     @ApiStatus.Internal
-    @Deprecated
-    private void runAlwaysOnTop(FeatureRenderDispatcher.PreparedFrame featureFrame,
-                                LevelTargetBundle targets,
-                                RenderTarget mainTarget, boolean consistentDepthRequired)
-    {
-        // See LevelRenderer.executeAlwaysOnTop()
-        if (this.shouldCancelAlwaysOnTop)   // ConfigTestEnum.TEST_ENUM_CONFIG.getBooleanValue()
-        {
-            GpuTextureView depthTextureView = consistentDepthRequired ? targets.alwaysOnTopDepth.get().getDepthTextureView() : mainTarget.getDepthTextureView();
-
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                                                     .createCommandEncoder()
-                                                     .createRenderPass(() -> "Always on top features", mainTarget.getColorTextureView(), Optional.empty(), depthTextureView, OptionalDouble.of(0.0))) {
-                RenderSystem.bindDefaultUniforms(renderPass);
-                featureFrame.executeAlwaysOnTop(renderPass);
-            }
-
-            if (consistentDepthRequired)
-            {
-                RenderPassDescriptor integrateDepthDescriptor = RenderPassDescriptor.builder(() -> "Integrate always on top depth")
-                                                                                    .withDepthAttachment(mainTarget.getDepthTextureView())
-                                                                                    .build();
-                GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-
-                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(integrateDepthDescriptor))
-                {
-                    renderPass.setUniform("InSampler", depthTextureView, nearestSampler);
-                    renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.INTEGRATE_DEPTH));
-                    renderPass.draw(3, 1, 0, 0);
-                }
-            }
-        }
-
-        this.shouldCancelAlwaysOnTop = false;
-    }
-
-    @ApiStatus.Internal
     public void runRenderWorldLast(Minecraft mc, LevelRenderer vanilla,
                                    FrameGraphBuilder frameGraphBuilder, FeatureRenderDispatcher.PreparedFrame preparedFrame,
                                    LevelTargetBundle targets,
                                    Frustum cullFrustum, CameraRenderState cameraState,
                                    RenderBuffers buffers, boolean consistentDepthRequired,
-                                   GpuBufferSlice terrainFog, Vector4f fogColor,
+                                   GpuBufferSlice terrainFog,
                                    ProfilerFiller profiler)
     {
         if (this.worldLastRenderers.isEmpty() == false)
@@ -265,7 +227,7 @@ public class RenderEventHandler implements IRenderDispatcher
                                   profiler.push(renderer.getProfilerSectionSupplier());
                                   renderer.onRenderWorldLast(
                                           mc.gameRenderer.mainRenderTarget(),
-                                          cameraState, cullFrustum, buffers, terrainFog, fogColor, profiler);
+                                          cameraState, cullFrustum, buffers, terrainFog, cameraState.fogData.color, profiler);
                                   profiler.pop();
                               }
 
@@ -281,50 +243,6 @@ public class RenderEventHandler implements IRenderDispatcher
 //            {
 //                pass.disableCulling();
 //            }
-
-            profiler.pop();
-        }
-    }
-
-    @ApiStatus.Internal
-    @Deprecated
-    public void runRenderWorldAlwaysOnTop(Minecraft mc, LevelRenderer vanilla,
-                                          FrameGraphBuilder frameGraphBuilder, FeatureRenderDispatcher.PreparedFrame preparedFrame,
-                                          LevelTargetBundle targets,
-                                          Frustum cullFrustum, CameraRenderState cameraState,
-                                          RenderBuffers buffers, boolean consistentDepthRequired,
-                                          GpuBufferSlice terrainFog, Vector4f fogColor,
-                                          ProfilerFiller profiler)
-    {
-        boolean hasAlwaysOnTopGizmos = vanilla.frameHasAlwaysOnTopGizmos();
-
-        if (hasAlwaysOnTopGizmos)
-        {
-            profiler.push(MaLiLibReference.MOD_ID + "_render_gizmos_on_top");
-            FramePass pass = frameGraphBuilder.addPass(MaLiLibReference.MOD_ID + "_gizmos_on_top");
-
-            targets.main = pass.readsAndWrites(targets.main);
-
-            if (consistentDepthRequired)
-            {
-                targets.alwaysOnTopDepth = pass.readsAndWrites(targets.alwaysOnTopDepth);
-            }
-
-            ResourceHandle<@NotNull RenderTarget> handleMain = targets.main;
-
-            pass.executes(() ->
-                          {
-                              GpuBufferSlice fog = RenderSystem.getShaderFog();
-
-                              if (fog != null)
-                              {
-                                  RenderSystem.setShaderFog(fog);
-                              }
-
-                              // Hack Fix for "Always On Top Gizmos" to render after we do;
-                              // because it breaks our Pass's Depth Texture.
-                              this.runAlwaysOnTop(preparedFrame, targets, handleMain.get(), consistentDepthRequired);
-                          });
 
             profiler.pop();
         }

@@ -46,6 +46,7 @@ public class NbtKeys
     public static final String COOK_TIME_TOTAL     = "cooking_total_time";
     public static final String BURN_TIME           = "lit_time_remaining";
     public static final String BURN_TIME_TOTAL     = "lit_total_time";
+    public static final String COUNTDOWN           = "countdown";
 
     // Entity
     public static final String AGE                 = "Age";
@@ -107,7 +108,9 @@ public class NbtKeys
     public static final String ZOMBIE_CONVERSION   = "ConversionTime";
     public static final String CONVERSION_PLAYER   = "ConversionPlayer";
     public static final String DROWNED_CONVERSION  = "DrownedConversionTime";
-    public static final String IN_WATER            = "InWaterTime";
+    public static final String FROSTBITE_CONVERSION= "FrostbiteConversionTime";
+    public static final String IN_WATER_TIME       = "InWaterTime";
+    public static final String FREEZING_TIME       = "FreezingTime";
     public static final String STRAY_CONVERSION    = "StrayConversionTime";
     public static final String LEASH               = "leash";
     public static final String MAIN_GENE           = "MainGene";

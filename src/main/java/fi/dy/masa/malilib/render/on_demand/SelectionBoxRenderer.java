@@ -112,27 +112,27 @@ public class SelectionBoxRenderer implements IOnDemandRenderer<AbstractSelection
 
 			if (this.renderAreaOutlinesNoCorners == null)
 			{
-				this.renderAreaOutlinesNoCorners = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines_no_corners", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderAreaOutlinesNoCorners = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines_no_corners", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			if (this.renderAreaOutlines == null)
 			{
-				this.renderAreaOutlines = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderAreaOutlines = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/area_outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			if (this.renderBlockOutlines1 == null)
 			{
-				this.renderBlockOutlines1 = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines1", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderBlockOutlines1 = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines1", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			if (this.renderBlockOutlines2 == null)
 			{
-				this.renderBlockOutlines2 = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines2", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderBlockOutlines2 = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines2", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			if (this.renderBlockOutlinesOverlapping == null)
 			{
-				this.renderBlockOutlinesOverlapping = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines_overlap", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH, 0);
+				this.renderBlockOutlinesOverlapping = new RenderContext(() -> MaLiLibReference.MOD_ID + ":selection_box/block_outlines_overlap", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH, 0);
 			}
 
 			this.renderAreaSides.reset();

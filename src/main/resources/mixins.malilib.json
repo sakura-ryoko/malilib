@@ -38,7 +38,7 @@
         "server.IMixinServerTickManager",
         "server.MixinMinecraftServer",
         "test.MixinBundleItem_test",
-        "test.MixinSharedConstants"
+        "test.MixinDevUtil"
     ],
     "client": [
         "client.IMixinMinecraft",
@@ -61,6 +61,7 @@
         "recipe.IMixinClientRecipeBook",
         "render.IMixinAbstractTexture",
         "render.IMixinBufferBuilder",
+        "render.IMixinByteBufferBuilder",
         "render.IMixinEntityRenderDispatcher",
         "render.IMixinGameRenderer",
         "render.IMixinLevelRenderer",

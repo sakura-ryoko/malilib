@@ -4,31 +4,28 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
-import fi.dy.masa.malilib.config.HudAlignment;
-import fi.dy.masa.malilib.render.element.MaLiLibBasicRectGuiElement;
-import fi.dy.masa.malilib.render.element.MaLiLibGradientRectGuiElement;
-import fi.dy.masa.malilib.render.element.MaLiLibTexturedGuiElement;
-import fi.dy.masa.malilib.render.element.MaLiLibTexturedRectGuiElement;
-import fi.dy.masa.malilib.render.special.MaLiLibBlockStateGuiElement;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
+import org.joml.Matrix3x2f;
+import org.joml.Quaternionf;
 
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.renderer.state.gui.*;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
+import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -37,12 +34,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.mixin.render.IMixinAbstractTexture;
+import fi.dy.masa.malilib.config.HudAlignment;
+import fi.dy.masa.malilib.render.element.MaLiLibBasicRectGuiElement;
+import fi.dy.masa.malilib.render.element.MaLiLibGradientRectGuiElement;
+import fi.dy.masa.malilib.render.element.MaLiLibTexturedGuiElement;
+import fi.dy.masa.malilib.render.element.MaLiLibTexturedRectGuiElement;
+import fi.dy.masa.malilib.render.special.MaLiLibBlockStateGuiElement;
 import fi.dy.masa.malilib.util.WorldUtils;
-import org.joml.Matrix3x2f;
-import org.joml.Quaternionf;
 
 /**
  * Wrapper around GuiGraphics to make the AW calls, and @Accessor Mixins easier to manage from one place.
@@ -58,7 +60,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public GuiContext(GuiGraphicsExtractor from)
 	{
-		super(from.minecraft, from.pose, from.guiRenderState, from.mouseX, from.mouseY);
+		super(from.minecraft, from.guiRenderState, from.mouseX, from.mouseY);
 
 		this.guiGraphics = from;
 		this.pendingCursor = from.pendingCursor;
@@ -107,11 +109,14 @@ public class GuiContext extends GuiGraphicsExtractor
 	public Pair<GpuTextureView, GpuSampler> bindTexture(@Nullable Identifier id)
 	{
 		if (id == null) return null;
-		AbstractTexture tex = this.mc().getTextureManager().getTexture(id);
+		TextureHandle tex = this.mc().getTextureManager().getTexture(id);
 
-		if (tex != null && ((IMixinAbstractTexture) tex).malilib_getGlTextureView() != null)
+		if (tex != null && tex instanceof TextureResources res)
 		{
-			return Pair.of(tex.getTextureView(), tex.getSampler());
+			if (res.textureView() != null)
+			{
+				return Pair.of(res.textureView(), res.sampler());
+			}
 		}
 
 		MaLiLib.LOGGER.error("bindTexture: Texture Result is null for texture [{}]", id.toString());
@@ -315,7 +320,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	public void drawRect(int x, int y, int width, int height, int color, float scale)
 	{
 		this.addSimpleElement(new MaLiLibBasicRectGuiElement(
-				RenderPipelines.GUI,
+				GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(this.pose()),
 				x, y,
@@ -342,7 +347,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		}
 
 		this.addSimpleElement(new MaLiLibTexturedGuiElement(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				this.setupTexture(pair),
 				new Matrix3x2f(this.pose()),
 				x, y, x + width, y + height,
@@ -367,7 +372,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	public void drawTexturedRectBatched(@Nonnull Pair<GpuTextureView, GpuSampler> pair, int x, int y, int u, int v, int width, int height, int argb)
 	{
 		this.addSimpleElement(new MaLiLibTexturedRectGuiElement(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				this.setupTexture(pair),
 				new Matrix3x2f(this.pose()),
 				x, y, u, v,
@@ -398,7 +403,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	public void drawGradientRectBatched(float left, float top, float right, float bottom, int startColor, int endColor)
 	{
 		this.addSimpleElement(new MaLiLibGradientRectGuiElement(
-				RenderPipelines.GUI,
+				GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(this.pose()),
 				left, top, right, bottom,
@@ -440,7 +445,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		{
 			TextureAtlasSprite sprite = mc().getAtlasManager().getAtlasOrThrow(atlas).getSprite(texture);
 
-            this.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, -1);
+            this.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, -1);
         }
 	}
 
@@ -660,10 +665,10 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void renderTooltip(final Font font, final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, @Nullable final Identifier style)
 	{
-		this.tooltip(font, lines, xo, yo, positioner, style, false);
+		this.tooltip(font, lines, xo, yo, positioner, style, 0);
 	}
 
-	public void renderTooltip(final Font font, final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, @Nullable final Identifier style, boolean extraSpace)
+	public void renderTooltip(final Font font, final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, @Nullable final Identifier style, int extraSpace)
 	{
 		this.tooltip(font, lines, xo, yo, positioner, style, extraSpace);
 	}

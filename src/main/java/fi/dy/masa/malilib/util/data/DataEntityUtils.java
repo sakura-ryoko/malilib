@@ -650,12 +650,35 @@ public class DataEntityUtils
 		{
 			drowning = data.getInt(NbtKeys.DROWNED_CONVERSION);
 		}
-		if (data.contains(NbtKeys.IN_WATER, Constants.NBT.TAG_INT))
+		if (data.contains(NbtKeys.IN_WATER_TIME, Constants.NBT.TAG_INT))
 		{
-			inWater = data.getInt(NbtKeys.IN_WATER);
+			inWater = data.getInt(NbtKeys.IN_WATER_TIME);
 		}
 
 		return Pair.of(drowning, inWater);
+	}
+
+	/**
+	 * Get Frostbite conversion timer from a Zombie being in Powdered Snow
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static Pair<Integer, Integer> getFrostbiteConversionTime(@Nonnull CompoundData data)
+	{
+		int freezing = -1;
+		int inSnow = -1;
+
+		if (data.contains(NbtKeys.FROSTBITE_CONVERSION, Constants.NBT.TAG_INT))
+		{
+			freezing = data.getIntOrDefault(NbtKeys.FROSTBITE_CONVERSION, -1);
+		}
+		if (data.contains(NbtKeys.FREEZING_TIME, Constants.NBT.TAG_INT))
+		{
+			inSnow = data.getInt(NbtKeys.FREEZING_TIME);
+		}
+
+		return Pair.of(freezing, inSnow);
 	}
 
 	/**
@@ -664,14 +687,21 @@ public class DataEntityUtils
 	 * @param data ()
 	 * @return ()
 	 */
-	public static int getStrayConversionTime(@Nonnull CompoundData data)
+	public static Pair<Integer, Integer> getStrayConversionTime(@Nonnull CompoundData data)
 	{
+		int freezing = -1;
+		int inSnow = -1;
+
 		if (data.contains(NbtKeys.STRAY_CONVERSION, Constants.NBT.TAG_INT))
 		{
-			return data.getInt(NbtKeys.STRAY_CONVERSION);
+			freezing = data.getIntOrDefault(NbtKeys.STRAY_CONVERSION, -1);
+		}
+		if (data.contains(NbtKeys.FREEZING_TIME, Constants.NBT.TAG_INT))
+		{
+			inSnow = data.getInt(NbtKeys.FREEZING_TIME);
 		}
 
-		return -1;
+		return Pair.of(freezing, inSnow);
 	}
 
 	/**
