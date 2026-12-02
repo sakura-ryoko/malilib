@@ -13,10 +13,15 @@ import fi.dy.masa.malilib.util.StringUtils;
 public enum HudAlignment implements IConfigOptionListEntry, StringRepresentable
 {
     TOP_LEFT        ("top_left",        "malilib.label.alignment.top_left"),
+    TOP_CENTER      ("top_center",      "malilib.label.alignment.top_center"),
     TOP_RIGHT       ("top_right",       "malilib.label.alignment.top_right"),
+    CENTER_LEFT     ("center_left",     "malilib.label.alignment.center_left"),
+    CENTER          ("center",          "malilib.label.alignment.center"),
+    CENTER_RIGHT    ("center_right",    "malilib.label.alignment.center_right"),
     BOTTOM_LEFT     ("bottom_left",     "malilib.label.alignment.bottom_left"),
+    BOTTOM_CENTER   ("bottom_center",   "malilib.label.alignment.bottom_center"),
     BOTTOM_RIGHT    ("bottom_right",    "malilib.label.alignment.bottom_right"),
-    CENTER          ("center",          "malilib.label.alignment.center");
+    ;
 
     public static final StringRepresentable.EnumCodec<@NotNull HudAlignment> CODEC = StringRepresentable.fromEnum(HudAlignment::values);
     public static final StreamCodec<@NotNull ByteBuf, @NotNull HudAlignment> PACKET_CODEC = ByteBufCodecs.STRING_UTF8.map(HudAlignment::fromStringStatic, HudAlignment::getSerializedName);

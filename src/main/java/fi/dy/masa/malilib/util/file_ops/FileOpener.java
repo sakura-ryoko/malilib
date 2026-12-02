@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
+import com.mojang.blaze3d.Blaze3D;
+
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
 
@@ -44,6 +46,20 @@ public record FileOpener(@Nonnull Path jail)
 			return;
 		}
 
+		if (MaLiLibReference.USE_VANILLA_OPEN)
+		{
+			try
+			{
+				Blaze3D.openPath(safeDir);
+			}
+			catch (Exception e)
+			{
+				MaLiLib.LOGGER.warn("openPath (Vanilla): Exception when opening path '{}'; {}", safeDir.toAbsolutePath().toString(), e.getLocalizedMessage());
+			}
+
+			return;
+		}
+
 		ProcessBuilder pb;
 
 		switch (MaLiLibReference.OS)
@@ -62,7 +78,7 @@ public record FileOpener(@Nonnull Path jail)
 		}
 		catch (IOException e)
 		{
-			MaLiLib.LOGGER.warn("openPath: Exception when opening path '{}'; {}", safeDir.toAbsolutePath().toString(), e.getLocalizedMessage());
+			MaLiLib.LOGGER.warn("openPath (ProcessBuilder): Exception when opening path '{}'; {}", safeDir.toAbsolutePath().toString(), e.getLocalizedMessage());
 		}
 	}
 

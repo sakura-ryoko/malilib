@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.network.status.NetworkStateTracker;
 
 /**
  * Interface for ClientPlayHandler, for downstream mods.
@@ -248,4 +249,9 @@ public interface IPluginClientPlayHandler<T extends CustomPacketPayload> extends
      * @return True for safe; False for unsafe.
      */
     boolean checkFailures();
+
+    /**
+     * Network State Tracker for storing basic status messages; and channel locking.
+     */
+    NetworkStateTracker tracker();
 }

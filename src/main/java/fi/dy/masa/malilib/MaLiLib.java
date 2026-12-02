@@ -21,7 +21,7 @@ public class MaLiLib implements ModInitializer
     {
         if (MaLiLibReference.DEBUG_MODE) { ANSI_LOGGER.debug("DEBUG_MODE: Active"); }
         MaLiLibFabricData.onInitialize();
-        GamepadManager.INSTANCE.onInitialize();
+        if (!MaLiLibReference.DISABLE_GAMEPAD) { GamepadManager.INSTANCE.onInitialize(); }
         InitializationHandler.getInstance().registerInitializationHandler(new MaLiLibInitHandler());
         Registry.CONFIG_SCREEN.registerConfigScreenFactory(
                 new ModInfo(MaLiLibReference.MOD_ID, MaLiLibReference.MOD_NAME, MaLiLibConfigGui::new)

@@ -11,6 +11,7 @@ import org.lwjgl.sdl.SDLInit;
 import org.lwjgl.sdl.SDL_Event;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.InputEventHandler;
 import fi.dy.masa.malilib.util.input.*;
 
@@ -153,6 +154,7 @@ public class GamepadManager
 	@ApiStatus.Internal
 	public void onGamepadAdded(final SDL_Event event)
 	{
+		if (MaLiLibReference.DISABLE_GAMEPAD) { return; }
 		final int id = event.gdevice().which();
 
 		if (!this.hasId(id))
@@ -171,12 +173,14 @@ public class GamepadManager
 	@ApiStatus.Internal
 	public void onGamepadRemoved(final SDL_Event event)
 	{
+		if (MaLiLibReference.DISABLE_GAMEPAD) { return; }
 		this.removeId(event.gdevice().which());
 	}
 
 	@ApiStatus.Internal
 	public void onGamepadRemapped(final SDL_Event event)
 	{
+		if (MaLiLibReference.DISABLE_GAMEPAD) { return; }
 		final int id = event.gdevice().which();
 		GamepadType type = GamepadType.fromTypeCode(event.gdevice().type());
 
@@ -194,6 +198,7 @@ public class GamepadManager
 	@ApiStatus.Internal
 	public boolean onGamepadButton(final SDL_Event event)
 	{
+		if (MaLiLibReference.DISABLE_GAMEPAD) { return false; }
 		final int id = event.gbutton().which();
 		boolean cancel = false;
 
@@ -210,6 +215,7 @@ public class GamepadManager
 	@ApiStatus.Internal
 	public boolean onGamepadAxisMotion(final SDL_Event event)
 	{
+		if (MaLiLibReference.DISABLE_GAMEPAD) { return false; }
 		final int id = event.gaxis().which();
 		final int axis = event.gaxis().axis();
 		final short amount = event.gaxis().value();
