@@ -19,12 +19,12 @@ public class MaLiLibReference
 
 	public static final boolean LOCAL_DEBUG = false;                    // Enforce DEBUG_MODE ON (Or use Property/Environment Variable)
 	public static final boolean EXPERIMENTAL_MODE = false;              // Enforce EXPERIMENTAL_MODE when TRUE (Experimental code)
-	public static final boolean USE_VANILLA_OPEN = false;               // Enforce using the "Vanilla" Folder Opener (Slow)
 
 	public static final boolean RUNNING_IN_IDE = isRunningInIde();      // Enable IDE capabilities (Sets Vanilla in IDE mode)
 	public static final boolean DEBUG_MODE = isDebug();                 // Enable Debug Mode (Allows Test Library)
 	public static final boolean ANSI_MODE = isAnsiColor();              // Enable the AnsiLogger's Console Colors
 	public static final boolean DISABLE_GAMEPAD = isDisableGamepad();   // Disable the Gamepad detection / polling
+	public static final boolean IS_SANDBOXED = isSandboxed();           // Report when we are "Sandboxed"
 
 	/**
 	 * Use jvmArg {@code -Dmalilib.debug.mode=true} or the
@@ -64,6 +64,20 @@ public class MaLiLibReference
 
 		if (disableGamepadProperty != null) { return Boolean.parseBoolean(disableGamepadProperty); }
 		if (disableGamepadEnv != null) { return Boolean.parseBoolean(disableGamepadEnv); }
+
+		return false;
+	}
+
+	/**
+	 * Return if the Client marks that we are Sandboxed; so that we can warn the Player, etc.<br>
+	 * See: <a href="https://support.modrinth.com/en/articles/18689719-sandboxing-technical-details">Modrinth Sandboxing</a>
+	 */
+	@ApiStatus.Internal
+	private static boolean isSandboxed()
+	{
+		// INSIDE_MODRINTH_SANDBOX
+		final String isModrinthSandboxEnv = System.getenv("INSIDE_MODRINTH_SANDBOX");
+		if (isModrinthSandboxEnv != null) { return Boolean.parseBoolean(isModrinthSandboxEnv); }
 
 		return false;
 	}

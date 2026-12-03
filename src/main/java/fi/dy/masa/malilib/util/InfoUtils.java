@@ -145,7 +145,8 @@ public class InfoUtils
     {
         if (MaLiLibConfigs.Generic.ENABLE_ACTIONBAR_MESSAGES.getBooleanValue())
         {
-            sendVanillaMessage(Component.translatable(key, args));
+//            sendVanillaMessage(Component.translatable(key, args));
+            sendVanillaMessage(key, args);
         }
     }
 
@@ -193,6 +194,16 @@ public class InfoUtils
         int y = GuiUtils.getScaledWindowHeight() - 76;
 
         IN_GAME_MESSAGES.drawMessages(ctx, x, y);
+    }
+
+    /**
+     * Work-around to fix <b>'Component.translatable()'</b> not working.
+     * @param key Translation Key
+     * @param args [Optional Arguments]
+     */
+    public static void sendVanillaMessage(String key, Object... args)
+    {
+        sendVanillaMessage(StringUtils.translateAsText(key, args).copy());
     }
 
     public static void sendVanillaMessage(MutableComponent message)

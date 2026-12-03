@@ -59,7 +59,6 @@
         "network.MixinClientConfigurationPacketListenerImpl",
         "network.MixinClientPacketListener",
         "recipe.IMixinClientRecipeBook",
-        "render.IMixinAbstractTexture",
         "render.IMixinBufferBuilder",
         "render.IMixinByteBufferBuilder",
         "render.IMixinEntityRenderDispatcher",

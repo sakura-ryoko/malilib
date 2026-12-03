@@ -5,6 +5,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import fi.dy.masa.malilib.MaLiLib;
@@ -45,7 +46,6 @@ public record FileCopierMulti(Path destDir, @Nullable IDirectoryNavigator naviga
 		{
 			if (Files.isDirectory(source))
 			{
-//				this.walkSubDir(this.destDir(), source, filter);
 				MaLiLib.LOGGER.warn("FileCopierMulti: Skipping file '{}'; Source is a directory.", source.toAbsolutePath().toString());
 				failed++;
 				continue;
@@ -128,55 +128,6 @@ public record FileCopierMulti(Path destDir, @Nullable IDirectoryNavigator naviga
 		{
 			MaLiLib.LOGGER.warn("FileCopierMulti: Exception filtering file '{}'; {}", source.toAbsolutePath(), err.getLocalizedMessage());
 			failed++;
-		}
-	}
-
-	// fixme
-	@Deprecated
-	private void walkSubDir(Path relativeDir, Path subDir, WidgetFileBrowserBase.FileFilter filter)
-	{
-		if (Files.isDirectory(subDir))
-		{
-			Path parent = subDir.getParent();
-
-			if (parent != null)
-			{
-				Path newRelative = relativeDir.resolve(parent);
-
-				if (!Files.isDirectory(newRelative))
-				{
-					try
-					{
-						Files.createDirectory(newRelative);
-					}
-					catch (IOException err)
-					{
-						MaLiLib.LOGGER.warn("FileCopierMulti: Failed to create a directory '{}'; {}", newRelative.toAbsolutePath(), err.getLocalizedMessage());
-						failed++;
-						return;
-					}
-				}
-
-				try (DirectoryStream<Path> ds = Files.newDirectoryStream(subDir))
-				{
-					ds.forEach(p ->
-					           {
-								   if (Files.isDirectory(p))
-								   {
-									   this.walkSubDir(newRelative, p, filter);
-								   }
-								   else if (Files.isRegularFile(p))
-								   {
-									   this.walkEachFile(p, filter);
-								   }
-					           });
-				}
-				catch (Exception err)
-				{
-					MaLiLib.LOGGER.warn("FileCopierMulti: Failed to traverse sub directory '{}'; {}", subDir.toAbsolutePath(), err.getLocalizedMessage());
-					failed++;
-				}
-			}
 		}
 	}
 

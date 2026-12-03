@@ -91,6 +91,7 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> im
             icon.renderAt(ctx, this.x, this.y + (this.height - icon.getHeight()) / 2, false, false);
         }
 
+        // FIXME
         // Draw an outline if this is the currently selected entry
         if (selected)
         {
