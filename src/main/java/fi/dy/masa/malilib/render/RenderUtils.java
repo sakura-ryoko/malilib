@@ -93,6 +93,7 @@ import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.position.Vec2d;
@@ -1992,7 +1993,7 @@ public class RenderUtils
                                         ItemStack stack,
                                         int x, int y, int dimensions, boolean requireShift)
     {
-        if (stack.getItem() instanceof MapItem && (!requireShift || GuiBase.isShiftDown()))
+        if (stack.getItem() instanceof MapItem && (!requireShift || InputUtils.isShiftDown()))
         {
             int y1 = y - dimensions - 20;
             int y2 = y1 + dimensions;

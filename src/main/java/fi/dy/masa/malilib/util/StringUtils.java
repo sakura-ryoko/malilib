@@ -36,7 +36,6 @@ import net.minecraft.world.level.Level;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibConfigs;
 import fi.dy.masa.malilib.MaLiLibFabricData;
-import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.gui.LeftRight;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.render.GuiContext;
@@ -891,6 +890,10 @@ public class StringUtils
         return Minecraft.getInstance().font.width(text);
     }
 
+    /**
+     * Use {@link GuiContext}
+     */
+    @Deprecated
     public static void drawString(GuiContext ctx, int x, int y, int color, String text)
     {
 	    ctx.drawString(ctx.fontRenderer(), text, x, y, color, false);

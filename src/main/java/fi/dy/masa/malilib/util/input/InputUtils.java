@@ -20,38 +20,38 @@ public class InputUtils
     {
         Minecraft mc = Minecraft.getInstance();
         Window window = mc.getWindow();
-        return (int) (mc.mouseHandler.xpos() * (double) window.getGuiScaledWidth() / (double) window.getScreenWidth());
+        return (int) (mc.mouseHandler.xpos * (double) window.getGuiScaledWidth() / (double) window.getScreenWidth());
     }
 
     public static int getMouseY()
     {
         Minecraft mc = Minecraft.getInstance();
         Window window = mc.getWindow();
-        return (int) (mc.mouseHandler.ypos() * (double) window.getGuiScaledHeight() / (double) window.getScreenHeight());
+        return (int) (mc.mouseHandler.ypos * (double) window.getGuiScaledHeight() / (double) window.getScreenHeight());
     }
 
 	public static double getMouseXDirect()
 	{
-		return Minecraft.getInstance().mouseHandler.xpos();
+		return Minecraft.getInstance().mouseHandler.xpos;
 	}
 
 	public static double getMouseYDirect()
 	{
-		return Minecraft.getInstance().mouseHandler.ypos();
+		return Minecraft.getInstance().mouseHandler.ypos;
 	}
 
 	public static double getMouseXScaled()
 	{
 		Minecraft mc = Minecraft.getInstance();
 		Window window = mc.getWindow();
-		return (mc.mouseHandler.xpos() * ((double) window.getGuiScaledWidth() / window.getScreenWidth()));
+		return (mc.mouseHandler.xpos * ((double) window.getGuiScaledWidth() / window.getScreenWidth()));
 	}
 
 	public static double getMouseYScaled()
 	{
 		Minecraft mc = Minecraft.getInstance();
 		Window window = mc.getWindow();
-		return (mc.mouseHandler.ypos() * ((double) window.getGuiScaledHeight() / window.getScreenHeight()));
+		return (mc.mouseHandler.ypos * ((double) window.getGuiScaledHeight() / window.getScreenHeight()));
 	}
 
 	public static InputConstants.Key getDefaultKey(KeyMapping key)

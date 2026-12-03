@@ -264,7 +264,7 @@ public class GuiBlockStateEditor extends GuiDialogSplitBase
 	}
 
 	@Override
-	public void extractRenderState(@NotNull GuiGraphicsExtractor ctx, int mouseX, int mouseY, float partialTicks)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor ctx)
 	{
 		if (this.getParent() != null)
 		{
@@ -272,10 +272,10 @@ public class GuiBlockStateEditor extends GuiDialogSplitBase
 			//  removes the "white outline" from buttons in the parent screen when you
 			//  hover over them. Would need to apply this to all GUIs that render their
 			//  parent
-			this.getParent().extractRenderState(ctx, 0, 0, partialTicks);
+			this.getParent().extractRenderState(ctx);
 		}
 
-		super.extractRenderState(ctx, mouseX, mouseY, partialTicks);
+		super.extractRenderState(ctx);
 		this.drawBlockStateInGui(GuiContext.fromGuiGraphics(ctx));
 	}
 
@@ -286,18 +286,18 @@ public class GuiBlockStateEditor extends GuiDialogSplitBase
 	}
 
 	@Override
-	protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+	protected void drawScreenBackground(GuiContext ctx)
 	{
 		// Background
 		ctx.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogTotalWidth, this.dialogTotalHeight, 0xFF000000, COLOR_HORIZONTAL_BAR);
-		this.drawDividerBars(ctx, mouseX, mouseY);
+		this.drawDividerBars(ctx);
 
 		// Model Display Box
 		ctx.drawOutlinedBox(this.modelX, this.modelY, (this.modelSize), (this.modelSize), 0xFF202020, COLOR_HORIZONTAL_BAR);
 	}
 
 	@Override
-	protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+	protected void drawTitle(GuiContext ctx)
 	{
 		this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
 	}

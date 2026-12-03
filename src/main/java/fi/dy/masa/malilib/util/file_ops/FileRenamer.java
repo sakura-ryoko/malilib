@@ -5,12 +5,12 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 
 /**
  * Used to Rename / Move files via the GUI
@@ -54,7 +54,7 @@ public record FileRenamer(Path file, @Nullable IDirectoryNavigator navigator, bo
 		if (Files.exists(newFile))
 		{
 			// Hold Shift to Overwrite destination file
-			if (GuiBase.isShiftDown())
+			if (InputUtils.isShiftDown())
 			{
 				try
 				{

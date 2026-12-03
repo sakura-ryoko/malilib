@@ -74,9 +74,9 @@ public class TextFieldWrapper<T extends GuiTextFieldGeneric> extends WidgetBase
 
 	/// @deprecated Use render() instead
 	@Deprecated
-	public void draw(GuiContext ctx, int mouseX, int mouseY)
+	public void draw(GuiContext ctx)
 	{
-		this.textField.extractRenderState(ctx, mouseX, mouseY, 0f);
+		this.textField.extractRenderState(ctx);
 	}
 
 	@Override
@@ -273,8 +273,8 @@ public class TextFieldWrapper<T extends GuiTextFieldGeneric> extends WidgetBase
 	}
 
 	@Override
-	public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+	public void render(GuiContext ctx, boolean selected)
 	{
-		this.textField.renderWrapper(ctx, mouseX, mouseY, 0);
+		this.textField.renderWrapper(ctx);
 	}
 }

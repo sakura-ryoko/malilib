@@ -116,24 +116,24 @@ public class GuiTableEdit extends GuiListBase<TableRow, WidgetTableEditEntry, Wi
 	}
 
 	@Override
-	public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext)
 	{
 		if (this.getParent() != null)
 		{
-			this.getParent().extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+			this.getParent().extractRenderState(drawContext);
 		}
 
-		super.extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+		super.extractRenderState(drawContext);
 	}
 
 	@Override
-	protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+	protected void drawScreenBackground(GuiContext ctx)
 	{
 		ctx.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight, 0xFF000000, COLOR_HORIZONTAL_BAR);
 	}
 
 	@Override
-	protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+	protected void drawTitle(GuiContext ctx)
 	{
 		this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
 
@@ -164,9 +164,9 @@ public class GuiTableEdit extends GuiListBase<TableRow, WidgetTableEditEntry, Wi
             int minLabelY = this.dialogTop + 25 - leniency;
             int maxLabelY = minLabelY + ctx.fontRenderer().lineHeight + leniency;
 
-            if (label.comment().isEmpty() == false && (mouseX >= minLabelX && mouseX <= maxLabelX && mouseY >= minLabelY && mouseY <= maxLabelY))
+            if (label.comment().isEmpty() == false && (ctx.mouseX() >= minLabelX && ctx.mouseX() <= maxLabelX && ctx.mouseY() >= minLabelY && ctx.mouseY() <= maxLabelY))
             {
-				ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(label.comment()));
+				ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(label.comment()));
             }
 		}
 	}

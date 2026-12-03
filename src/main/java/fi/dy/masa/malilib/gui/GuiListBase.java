@@ -234,23 +234,23 @@ public abstract class GuiListBase<TYPE, WIDGET extends WidgetListEntryBase<TYPE>
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
         if (this.getListWidget() != null)
         {
-            this.getListWidget().drawContents(ctx, mouseX, mouseY, partialTicks);
+            this.getListWidget().drawContents(ctx);
         }
     }
 
     @Override
-    protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawHoveredWidget(GuiContext ctx)
     {
-        super.drawHoveredWidget(ctx, mouseX, mouseY);
+        super.drawHoveredWidget(ctx);
 
         if (this.getListWidget() != null && this.shouldRenderHoverStuff())
         {
-            this.getListWidget().drawHoveredWidget(ctx, mouseX, mouseY);
-            this.getListWidget().drawHoverTexts(ctx, mouseX, mouseY, 0f);
+            this.getListWidget().drawHoveredWidget(ctx);
+            this.getListWidget().drawHoverTexts(ctx);
         }
     }
 }

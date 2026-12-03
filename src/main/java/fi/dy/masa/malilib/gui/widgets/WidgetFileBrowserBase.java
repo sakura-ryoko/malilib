@@ -79,17 +79,17 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
         // Draw an outline around the entire file browser
         ctx.drawOutlinedBox(this.posX, this.posY, this.browserWidth, this.browserHeight, 0xB0000000, COLOR_HORIZONTAL_BAR);
 
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
 
-        this.drawAdditionalContents(ctx, mouseX, mouseY);
+        this.drawAdditionalContents(ctx);
     }
 
-    protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawAdditionalContents(GuiContext ctx)
     {
     }
 

@@ -14,6 +14,7 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.interfaces.ICoordinateValueModifier;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
 import fi.dy.masa.malilib.util.position.Vec3d;
@@ -225,8 +226,8 @@ public class GuiUtils
             if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
 
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_LEFT ? -1 : 1;
-            if (GuiBase.isShiftDown()) { amount *= 8; }
-            if (GuiBase.isAltDown())   { amount *= 4; }
+            if (InputUtils.isShiftDown()) {amount *= 8; }
+            if (InputUtils.isAltDown())   { amount *= 4; }
 
             this.modifier.modifyValue(this.type, amount);
             return true;

@@ -49,8 +49,10 @@ public class Message
 
         for (String text : this.messageLines)
         {
-            StringUtils.drawString(ctx, x, y, textColor, format + text + GuiBase.TXT_RST);
-            y += StringUtils.getFontHeight() + 1;
+//            StringUtils.drawString(ctx, x, y, textColor, format + text + GuiBase.TXT_RST);
+            ctx.drawString(ctx.fontRenderer(), format + text + GuiBase.TXT_RST, x, y, textColor, false);
+//            y += StringUtils.getFontHeight() + 1;
+            y += ctx.mc().font.lineHeight + 1;
         }
 
         return y + 3;

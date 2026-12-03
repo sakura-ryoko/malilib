@@ -94,11 +94,11 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
     }
 
     @Override
-    public void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+    public void drawScreenBackground(GuiContext ctx)
     {
         if (this.getParent() != null)
         {
-            this.getParent().extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0);
+            this.getParent().extractRenderState(ctx.getGuiGraphics());
         }
 
 	    ctx.pose().pushMatrix();
@@ -111,7 +111,7 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
         this.drawStringWithShadow(ctx, this.getTitleString(), this.dialogLeft + 10, this.dialogTop + 4, COLOR_WHITE);
 
         //super.drawScreen(mouseX, mouseY, partialTicks);
-        this.textField.extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0);
+        this.textField.extractRenderState(ctx.getGuiGraphics());
 
 	    ctx.pose().popMatrix();
     }

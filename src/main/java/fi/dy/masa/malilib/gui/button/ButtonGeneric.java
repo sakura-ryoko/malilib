@@ -1,8 +1,10 @@
 package fi.dy.masa.malilib.gui.button;
 
 import javax.annotation.Nullable;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.apache.commons.lang3.StringUtils;
+
+import net.minecraft.client.gui.GuiPipeline;
+
 import fi.dy.masa.malilib.gui.LeftRight;
 import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 import fi.dy.masa.malilib.render.GuiContext;
@@ -87,13 +89,13 @@ public class ButtonGeneric extends ButtonBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         if (this.visible)
         {
-            this.hovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+            this.hovered = ctx.mouseX() >= this.x && ctx.mouseY() >= this.y && ctx.mouseX() < this.x + this.width && ctx.mouseY() < this.y + this.height;
 
             this.drawBackground(ctx);
             this.drawIcon(ctx);
@@ -105,7 +107,7 @@ public class ButtonGeneric extends ButtonBase
     {
         if (this.renderDefaultBackground)
         {
-	        ctx.blitSprite(RenderPipelines.GUI_TEXTURED, this.getTexture(this.hovered), this.x, this.y, this.width, this.height);
+	        ctx.blitSprite(GuiPipeline.TEXTURED, this.getTexture(this.hovered), this.x, this.y, this.width, this.height);
         }
     }
 

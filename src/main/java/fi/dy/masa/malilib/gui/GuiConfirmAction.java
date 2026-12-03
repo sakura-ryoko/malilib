@@ -83,11 +83,11 @@ public class GuiConfirmAction extends GuiDialogBase implements ICompletionListen
     }
 
     @Override
-    public void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+    public void drawScreenBackground(GuiContext ctx)
     {
         if (this.getParent() != null)
         {
-            this.getParent().extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0);
+            this.getParent().extractRenderState(ctx.getGuiGraphics());
         }
 
 	    ctx.pose().pushMatrix();

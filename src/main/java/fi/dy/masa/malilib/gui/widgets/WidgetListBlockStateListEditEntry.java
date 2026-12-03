@@ -282,7 +282,7 @@ public class WidgetListBlockStateListEditEntry extends WidgetConfigOptionBase<Bl
 	}
 
 	@Override
-	public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+	public void render(GuiContext ctx, boolean selected)
 	{
 		if (this.isOdd)
 		{
@@ -294,9 +294,9 @@ public class WidgetListBlockStateListEditEntry extends WidgetConfigOptionBase<Bl
 			ctx.drawRect(this.x, this.y, this.width, this.height, 0x30FFFFFF);
 		}
 
-		this.drawSubWidgets(ctx, mouseX, mouseY);
-		this.drawTextFields(ctx, mouseX, mouseY);
-		super.render(ctx, mouseX, mouseY, selected);
+		this.drawSubWidgets(ctx);
+		this.drawTextFields(ctx);
+		super.render(ctx, selected);
 	}
 
 	public static class ChangeListenerTextField extends ConfigOptionChangeListenerTextField

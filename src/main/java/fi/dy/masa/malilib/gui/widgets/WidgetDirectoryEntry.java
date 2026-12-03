@@ -56,12 +56,12 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> im
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-//        super.render(ctx, mouseX, mouseY, selected);
+//        super.render(ctx, selected);
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || this.isMouseOver(mouseX, mouseY))
+        if (selected || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
             ctx.drawRect(this.x, this.y, this.width, this.height, 0x70FFFFFF);
         }
@@ -100,7 +100,7 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> im
         int yOffset = (this.height - this.fontHeight) / 2 + 1;
         this.drawString(ctx, this.x + xOffset + 2, this.y + yOffset, 0xFFFFFFFF, this.getDisplayName());
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 
     protected String getDisplayName()

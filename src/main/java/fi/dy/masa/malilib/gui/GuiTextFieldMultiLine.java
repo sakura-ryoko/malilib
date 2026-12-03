@@ -231,13 +231,10 @@ public class GuiTextFieldMultiLine extends MultiLineEditBox
     /**
      * For Compat/Crash prevention reasons
      * @param context ()
-     * @param mouseX ()
-     * @param mouseY ()
-     * @param delta ()
      */
-    public void renderWrapper(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+    public void renderWrapper(GuiGraphicsExtractor context)
     {
-        this.extractWidgetRenderState(context, mouseX, mouseY, delta);
+        this.extractWidgetRenderState(context);
     }
 
     /**

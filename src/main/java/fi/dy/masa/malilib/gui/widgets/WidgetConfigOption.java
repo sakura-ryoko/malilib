@@ -476,16 +476,16 @@ public class WidgetConfigOption extends WidgetConfigOptionBase<ConfigOptionWrapp
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-//        super.render(ctx, mouseX, mouseY, selected);
+//        super.render(ctx, selected);
 
-        this.drawSubWidgets(ctx, mouseX, mouseY);
+        this.drawSubWidgets(ctx);
 
         if (this.wrapper.getType() == ConfigOptionWrapper.Type.CONFIG)
         {
-            this.drawTextFields(ctx, mouseX, mouseY);
-            super.render(ctx, mouseX, mouseY, selected);
+            this.drawTextFields(ctx);
+            super.render(ctx, selected);
         }
     }
 

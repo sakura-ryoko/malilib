@@ -10,14 +10,14 @@ import org.joml.Matrix3x2f;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
@@ -27,6 +27,7 @@ import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.element.*;
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 
@@ -63,7 +64,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
     protected float relG;
     protected float relB;
     protected float relA;
-    private Pair<Identifier, DynamicTexture> dynamicTexture = null;
+    private Pair<Identifier, TextureResources> dynamicTexture = null;
 
     public GuiColorEditorHSV(IConfigColor config, @Nullable IDialogHandler dialogHandler, Screen parent)
     {
@@ -169,34 +170,34 @@ public class GuiColorEditorHSV extends GuiDialogBase
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks)
+    public void extractRenderState(@NotNull GuiGraphicsExtractor extractor)
     {
         if (this.getParent() != null)
         {
-            this.getParent().extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+            this.getParent().extractRenderState(extractor);
         }
 
-        super.extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+        super.extractRenderState(extractor);
 
         if (this.mouseDown)
         {
             if (this.clickedElement != null)
             {
-                this.updateColorFromMouseInput(this.clickedElement, mouseX, mouseY);
+                this.updateColorFromMouseInput(this.clickedElement, extractor.mouseX, extractor.mouseY);
             }
         }
 
-        this.drawColorSelector(GuiContext.fromGuiGraphics(drawContext), mouseX, mouseY);
+        this.drawColorSelector(GuiContext.fromGuiGraphics(extractor));
     }
 
     @Override
-    protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawScreenBackground(GuiContext ctx)
     {
         ctx.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight, 0xFF000000, COLOR_HORIZONTAL_BAR);
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
     }
@@ -331,8 +332,8 @@ public class GuiColorEditorHSV extends GuiDialogBase
     {
         if (element == Element.SV)
         {
-            mouseX = Mth.clamp(mouseX, this.xHS, this.xHS + this.sizeHS);
-            mouseY = Mth.clamp(mouseY, this.yHS, this.yHS + this.sizeHS);
+            mouseX = MathUtils.clamp(mouseX, this.xHS, this.xHS + this.sizeHS);
+            mouseY = MathUtils.clamp(mouseY, this.yHS, this.yHS + this.sizeHS);
             int relX = mouseX - this.xHS;
             int relY = mouseY - this.yHS;
             float saturation = 1f - ((float) relY / (float) this.sizeHS);
@@ -347,7 +348,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
         }
         else if (element == Element.H_FULL_SV)
         {
-            mouseY = Mth.clamp(mouseY, this.yHS, this.yHS + this.sizeHS);
+            mouseY = MathUtils.clamp(mouseY, this.yHS, this.yHS + this.sizeHS);
             int relY = mouseY - this.yHS;
             float hue = 1f - ((float) relY / (float) this.sizeHS);
 
@@ -357,7 +358,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
         }
         else
         {
-            mouseX = Mth.clamp(mouseX, this.xH, this.xH + this.widthSlider);
+            mouseX = MathUtils.clamp(mouseX, this.xH, this.xH + this.widthSlider);
             int relX = mouseX - this.xH;
             float relVal = (float) relX / (float) this.widthSlider;
 
@@ -479,9 +480,9 @@ public class GuiColorEditorHSV extends GuiDialogBase
         }
     }
 
-    protected void drawColorSelector(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawColorSelector(GuiContext ctx)
     {
-        if (this.minecraft == null) return;
+        if (this.minecraft == null) { return; }
 
         int x = this.xH - 1;
         int y = this.yH - 1;
@@ -533,10 +534,10 @@ public class GuiColorEditorHSV extends GuiDialogBase
         this.generateDynamicTextureForHSVSelector();
 
         ctx.addSimpleElement(new MaLiLibTexturedGuiElement(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TextureSetup.singleTexture(
-                        this.dynamicTexture.getRight().getTextureView(),
-                        this.dynamicTexture.getRight().getSampler()
+                        this.dynamicTexture.getRight().textureView(),
+                        this.dynamicTexture.getRight().sampler()
                 ),
                 new Matrix3x2f(ctx.pose()),
                 x, y,
@@ -559,7 +560,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
         // Element Selectors --
         // Current color indicator
 	    ctx.addSimpleElement(new MaLiLibHSV1ColorIndicatorGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				cx, cx + cw,
@@ -573,7 +574,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
 
         // SV selection marker for saturation, horizontal marker, vertical range
 	    ctx.addSimpleElement(new MaLiLibHSV1ColorIndicatorGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				x - 1, x + w + 1,
@@ -587,7 +588,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
 
         // SV selection marker for value, vertical marker, horizontal range
 	    ctx.addSimpleElement(new MaLiLibHSV1ColorIndicatorGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				xt, xt + 1,
@@ -683,11 +684,11 @@ public class GuiColorEditorHSV extends GuiDialogBase
         try (NativeImage image = new NativeImage(sizeW, sizeH, false))
         {
             Identifier id = Identifier.fromNamespaceAndPath(MaLiLibReference.MOD_ID, UUID.randomUUID().toString());
-            this.dynamicTexture = Pair.of(
-                    id,
-                    new DynamicTexture(id::toString, image)
-            );
-            this.mc.getTextureManager().register(id, this.dynamicTexture.getRight());
+//            this.dynamicTexture = Pair.of(
+//                    id,
+//                    new DynamicTexture(id::toString, image)
+//            );
+//            this.mc.getTextureManager().register(id, this.dynamicTexture.getRight());
 
             for (int x = 0; x < sizeW; x++)
             {
@@ -702,7 +703,13 @@ public class GuiColorEditorHSV extends GuiDialogBase
                 }
             }
 
-//            if (MaLiLibReference.DEBUG_MODE)
+            this.dynamicTexture = Pair.of(
+                    id,
+                    TextureResources.from2dImage(id::toString, image)
+            );
+            this.mc.getTextureManager().registerProvider(id, new ExternalTextureProvider(this.dynamicTexture.getRight()));
+
+            //            if (MaLiLibReference.DEBUG_MODE)
 //            {
 //                Path dir = MaLiLibReference.CONFIG_DIR.resolve(id.getNamespace());
 //                FileUtils.createDirectoriesIfMissing(dir);
@@ -710,7 +717,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
 //                image.writeToFile(file);
 //            }
 
-            this.dynamicTexture.getRight().upload();
+//            this.dynamicTexture.getRight().upload();
         }
         catch (Throwable err)
         {
@@ -731,7 +738,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
     public static void renderGradientColorBar(GuiContext ctx, int x, int y, int width, int height, int colorStart, int colorEnd)
     {
 	    ctx.addSimpleElement(new MaLiLibHSV2ColorGradientGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				x, x + width,
@@ -793,7 +800,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
             int segmentWidth, int segmentHeight, int color1, int color2)
     {
 	    ctx.addSimpleElement(new MaLiLibHSV2ColorSegmentedHueGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				x, y,
@@ -807,7 +814,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
     public static void renderHSSelector(GuiContext ctx, int xStart, int yStart, int width, int height, float hue)
     {
 	    ctx.addSimpleElement(new MaLiLibHSVColorSelectorGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				xStart, yStart,
@@ -820,7 +827,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
     public static void renderBarMarkerHorizontalBar(GuiContext ctx, int x, int y, int barWidth, int barHeight, float value)
     {
 	    ctx.addSimpleElement(new MaLiLibHSVColorHorizontalBarMarkerGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				x, y,
@@ -833,7 +840,7 @@ public class GuiColorEditorHSV extends GuiDialogBase
     public static void renderBarMarkerVerticalBar(GuiContext ctx, int x, int y, int barWidth, int barHeight, float value)
     {
 	    ctx.addSimpleElement(new MaLiLibHSVColorVerticalBarMarkerGuiElement(
-				RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				new Matrix3x2f(ctx.pose()),
 				x, y,
@@ -900,34 +907,34 @@ public class GuiColorEditorHSV extends GuiDialogBase
 					switch (this.type)
 					{
 						case H:
-							val = Mth.clamp(val, 0, 360);
+							val = MathUtils.clamp(val, 0, 360);
 							float h = (float) val / 360f;
 							colorNew = Color.HSBtoRGB(h, hsv[1], hsv[2]);
 							break;
 						case S:
-							val = Mth.clamp(val, 0, 100);
+							val = MathUtils.clamp(val, 0, 100);
 							float s = (float) val / 100f;
 							colorNew = Color.HSBtoRGB(hsv[0], s, hsv[2]);
 							break;
 						case V:
-							val = Mth.clamp(val, 0, 100);
+							val = MathUtils.clamp(val, 0, 100);
 							float v = (float) val / 100f;
 							colorNew = Color.HSBtoRGB(hsv[0], hsv[1], v);
 							break;
 						case R:
-							val = Mth.clamp(val, 0, 255);
+							val = MathUtils.clamp(val, 0, 255);
 							colorNew = (colorOld & 0x00FFFF) | (val << 16);
 							break;
 						case G:
-							val = Mth.clamp(val, 0, 255);
+							val = MathUtils.clamp(val, 0, 255);
 							colorNew = (colorOld & 0xFF00FF) | (val << 8);
 							break;
 						case B:
-							val = Mth.clamp(val, 0, 255);
+							val = MathUtils.clamp(val, 0, 255);
 							colorNew = (colorOld & 0xFFFF00) | val;
 							break;
 						case A:
-							val = Mth.clamp(val, 0, 255);
+							val = MathUtils.clamp(val, 0, 255);
 							colorNew = (colorOld & 0x00FFFFFF) | (val << 24);
 							break;
 						default:

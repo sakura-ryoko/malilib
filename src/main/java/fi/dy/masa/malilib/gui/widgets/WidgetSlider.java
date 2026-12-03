@@ -1,11 +1,12 @@
 package fi.dy.masa.malilib.gui.widgets;
 
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.Identifier;
+
 import fi.dy.masa.malilib.gui.interfaces.ISliderCallback;
 import fi.dy.masa.malilib.render.GuiContext;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import fi.dy.masa.malilib.util.MathUtils;
 
 public class WidgetSlider extends WidgetBase
 {
@@ -22,7 +23,7 @@ public class WidgetSlider extends WidgetBase
 
         this.callback = callback;
         int usableWidth = this.width - 4;
-        this.sliderWidth = Mth.clamp(usableWidth / callback.getMaxSteps(), 8, usableWidth / 2);
+        this.sliderWidth = MathUtils.clamp(usableWidth / callback.getMaxSteps(), 8, usableWidth / 2);
     }
 
     @Override
@@ -52,17 +53,17 @@ public class WidgetSlider extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
-	    ctx.blitSprite(RenderPipelines.GUI_TEXTURED, WidgetSlider.BUTTON_DISABLE_TEXTURE, this.x + 1, this.y, this.width - 3, this.height);
+	    ctx.blitSprite(GuiPipeline.TEXTURED, WidgetSlider.BUTTON_DISABLE_TEXTURE, this.x + 1, this.y, this.width - 3, this.height);
 
         double relPos = this.callback.getValueRelative();
         int sw = this.sliderWidth;
         int usableWidth = this.width - 4 - sw;
 
-	    ctx.blitSprite(RenderPipelines.GUI_TEXTURED, WidgetSlider.BUTTON_TEXTURE, this.x + 2 + (int) (relPos * usableWidth), this.y, sw, this.height);
+	    ctx.blitSprite(GuiPipeline.TEXTURED, WidgetSlider.BUTTON_TEXTURE, this.x + 2 + (int) (relPos * usableWidth), this.y, sw, this.height);
 
         String str = this.callback.getFormattedDisplayValue();
         int w = this.getStringWidth(str);
@@ -72,6 +73,6 @@ public class WidgetSlider extends WidgetBase
     protected double getRelativePosition(int mouseX)
     {
         int relPos = mouseX - this.x;
-        return Mth.clamp((double) relPos / (double) (this.width - this.sliderWidth - 4), 0, 1);
+        return MathUtils.clamp((double) relPos / (double) (this.width - this.sliderWidth - 4), 0, 1);
     }
 }

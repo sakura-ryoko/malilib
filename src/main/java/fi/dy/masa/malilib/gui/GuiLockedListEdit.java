@@ -16,6 +16,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetLockedListEditEntry;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.KeyCodes;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public class GuiLockedListEdit extends GuiListBase<String, WidgetLockedListEditEntry, WidgetListLockedListEdit>
@@ -120,24 +121,24 @@ public class GuiLockedListEdit extends GuiListBase<String, WidgetLockedListEditE
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks)
+    public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext)
     {
         if (this.getParent() != null)
         {
-            this.getParent().extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+            this.getParent().extractRenderState(drawContext);
         }
 
-        super.extractRenderState(drawContext, mouseX, mouseY, partialTicks);
+        super.extractRenderState(drawContext);
     }
 
     @Override
-    protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawScreenBackground(GuiContext ctx)
     {
         ctx.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight, 0xFF000000, COLOR_HORIZONTAL_BAR);
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
     }
@@ -152,7 +153,7 @@ public class GuiLockedListEdit extends GuiListBase<String, WidgetLockedListEditE
         }
         else if (input.key() == ScanCodes.SCAN_ESCAPE)
         {
-			return super.onKeyTyped(new KeyEvent(ScanCodes.SCAN_ESCAPE, ScanCodes.SCAN_UNKNOWN, 0));
+			return super.onKeyTyped(new KeyEvent(ScanCodes.SCAN_ESCAPE, KeyCodes.KEY_UNKNOWN, KeyCodes.KMOD_NONE, false));
         }
 
         return false;

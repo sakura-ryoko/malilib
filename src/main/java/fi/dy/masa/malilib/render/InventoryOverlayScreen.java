@@ -47,7 +47,7 @@ import fi.dy.masa.malilib.util.nbt.NbtKeys;
 
 public class InventoryOverlayScreen extends Screen implements Renderable
 {
-    String modId;
+    protected String modId;
 	private InventoryOverlayContext previewData;
     private final boolean shulkerBGColors;
     private final boolean villagerBGColors;
@@ -73,21 +73,21 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 	}
 
 	@Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks)
+    public void extractBackground(@NotNull GuiGraphicsExtractor extractor)
     {
         // NO BLUR / MASKING
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta)
+    public void extractRenderState(@NotNull GuiGraphicsExtractor extractor)
     {
 		if (this.previewData != null)
 	    {
-		    this.renderData(GuiContext.fromGuiGraphics(drawContext), mouseX, mouseY, delta);
+		    this.renderData(GuiContext.fromGuiGraphics(extractor));
 	    }
     }
 
-	private void renderData(GuiContext ctx, int mouseX, int mouseY, float delta)
+	private void renderData(GuiContext ctx)
 	{
 		this.ticks++;
 		Minecraft mc = Minecraft.getInstance();
@@ -177,7 +177,7 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 				Container horseInv = new SimpleContainer(armourItems.toArray(new ItemStack[0]));
 				InventoryOverlay.renderInventoryBackground(ctx, type, xInv, yInv, 1, horseInv.getContainerSize());
 				InventoryOverlay.renderInventoryBackgroundSlots(ctx, type, horseInv, xInv + props.slotOffsetX, yInv + props.slotOffsetY);
-				InventoryOverlay.renderInventoryStacks(ctx, type, horseInv, xInv + props.slotOffsetX, yInv + props.slotOffsetY, 1, 0, horseInv.getContainerSize(), mouseX, mouseY);
+				InventoryOverlay.renderInventoryStacks(ctx, type, horseInv, xInv + props.slotOffsetX, yInv + props.slotOffsetY, 1, 0, horseInv.getContainerSize());
 				xInv += 32 + 4;
 			}
 
@@ -198,7 +198,7 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 					InventoryOverlay.renderBrewerBackgroundSlots(ctx, this.previewData.inv(), xInv, yInv);
 				}
 
-				InventoryOverlay.renderInventoryStacks(ctx, type, this.previewData.inv(), xInv + props.slotOffsetX, yInv + props.slotOffsetY, props.slotsPerRow, startSlot, totalSlots, lockedSlots, mouseX, mouseY);
+				InventoryOverlay.renderInventoryStacks(ctx, type, this.previewData.inv(), xInv + props.slotOffsetX, yInv + props.slotOffsetY, props.slotsPerRow, startSlot, totalSlots, lockedSlots);
 			}
 
 			// EnderItems Display
@@ -219,14 +219,14 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 
 				yInv = yCenter + 6;
 				InventoryOverlay.renderInventoryBackground(ctx, InventoryOverlayType.GENERIC, xInv, yInv, 9, 27, color);
-				InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, enderItems, xInv + props.slotOffsetX, yInv + props.slotOffsetY, 9, 0, 27, mouseX, mouseY);
+				InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, enderItems, xInv + props.slotOffsetX, yInv + props.slotOffsetY, 9, 0, 27);
 			}
 			// Player Inventory Display
 			else if (this.previewData.entity() instanceof Player player)
 			{
 				yInv = yCenter + 6;
 				InventoryOverlay.renderInventoryBackground(ctx, InventoryOverlayType.GENERIC, xInv, yInv, 9, 27, color);
-				InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, player.getEnderChestInventory(), xInv + props.slotOffsetX, yInv + props.slotOffsetY, 9, 0, 27, mouseX, mouseY);
+				InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, player.getEnderChestInventory(), xInv + props.slotOffsetX, yInv + props.slotOffsetY, 9, 0, 27);
 			}
 
 			// Villager Trades Display
@@ -251,7 +251,7 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 
 					color = RenderUtils.setVillagerBackgroundTintColor(DataEntityUtils.getVillagerData(this.previewData.data()), this.villagerBGColors);
 					InventoryOverlay.renderInventoryBackground(ctx, InventoryOverlayType.GENERIC, xInvOffset - props.slotOffsetX, yInv, 9, offerSlotCount, color);
-					InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, tradeOffers, xInvOffset, yInv + props.slotOffsetY, 9, 0, offerSlotCount, mouseX, mouseY);
+					InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, tradeOffers, xInvOffset, yInv + props.slotOffsetY, 9, 0, offerSlotCount);
 				}
 			}
 			// Villager Trades Display
@@ -280,7 +280,7 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 					}
 
 					InventoryOverlay.renderInventoryBackground(ctx, InventoryOverlayType.GENERIC, xInvOffset - props.slotOffsetX, yInv, 9, offerSlotCount, color);
-					InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, tradeOffers, xInvOffset, yInv + props.slotOffsetY, 9, 0, offerSlotCount, mouseX, mouseY);
+					InventoryOverlay.renderInventoryStacks(ctx, InventoryOverlayType.GENERIC, tradeOffers, xInvOffset, yInv + props.slotOffsetY, 9, 0, offerSlotCount);
 				}
 			}
 
@@ -288,7 +288,7 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 			if (this.previewData.entity() != null)
 			{
 				InventoryOverlay.renderEquipmentOverlayBackground(ctx, x, y, this.previewData.entity());
-				InventoryOverlay.renderEquipmentStacks(ctx, this.previewData.entity(), x, y, mouseX, mouseY);
+				InventoryOverlay.renderEquipmentStacks(ctx, this.previewData.entity(), x, y);
 			}
 
 			// Refresh

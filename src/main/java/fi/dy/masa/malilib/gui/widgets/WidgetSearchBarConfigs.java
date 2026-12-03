@@ -100,13 +100,13 @@ public class WidgetSearchBarConfigs extends WidgetSearchBar
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         if (this.searchOpen)
         {
-            this.button.render(ctx, mouseX, mouseY, false);
+            this.button.render(ctx, false);
 
             if (!this.hasFilter())
             {

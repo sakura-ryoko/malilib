@@ -96,6 +96,18 @@ public class GuiContext extends GuiGraphicsExtractor
 		return Minecraft.getInstance();
 	}
 
+	@Override
+	public int mouseX()
+	{
+		return this.mouseX;
+	}
+
+	@Override
+	public int mouseY()
+	{
+		return this.mouseY;
+	}
+
 	public Font fontRenderer()
 	{
 		return Minecraft.getInstance().font;
@@ -382,7 +394,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	}
 
 	/**
-	 * Draw a 'Hover Text' Bubble object, simillar to Vanilla.
+	 * Draw a 'Hover Text' Bubble object, similar to Vanilla.
 	 */
 	public void drawHoverText(int x, int y, List<String> textLines)
 	{
@@ -395,6 +407,22 @@ public class GuiContext extends GuiGraphicsExtractor
 	public void drawHoverText(int x, int y, Component text)
 	{
 		RenderUtils.drawHoverText(this, x, y, text);
+	}
+
+	/**
+	 * Draw a 'Hover Text' Bubble object, similar to Vanilla.
+	 */
+	public void drawHoverTextAtMouse(List<String> textLines)
+	{
+		RenderUtils.drawHoverText(this, this.mouseX(), this.mouseY(), textLines);
+	}
+
+	/**
+	 * Draw a 'Hover Text' Bubble object, similar to Vanilla.
+	 */
+	public void drawHoverTextAtMouse(Component text)
+	{
+		RenderUtils.drawHoverText(this, this.mouseX(), this.mouseY(), text);
 	}
 
 	/**

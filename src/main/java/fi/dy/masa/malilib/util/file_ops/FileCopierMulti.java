@@ -8,12 +8,12 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.interfaces.IPathListConsumerFeedback;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 
 /**
  * Used to Copy Multiple Files via the GUI (Using the "File Drag" mechanism)
@@ -86,7 +86,7 @@ public record FileCopierMulti(Path destDir, @Nullable IDirectoryNavigator naviga
 				if (Files.exists(newFile))
 				{
 					// Hold Shift to Overwrite destination file
-					if (GuiBase.isShiftDown())
+					if (InputUtils.isShiftDown())
 					{
 						try
 						{
@@ -132,6 +132,7 @@ public record FileCopierMulti(Path destDir, @Nullable IDirectoryNavigator naviga
 	}
 
 	// fixme
+	@Deprecated
 	private void walkSubDir(Path relativeDir, Path subDir, WidgetFileBrowserBase.FileFilter filter)
 	{
 		if (Files.isDirectory(subDir))

@@ -243,13 +243,10 @@ public class GuiTextFieldGeneric extends EditBox
     /**
      * For Compat/Crash prevention reasons
      * @param context ()
-     * @param mouseX ()
-     * @param mouseY ()
-     * @param delta ()
      */
-    public void renderWrapper(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+    public void renderWrapper(GuiGraphicsExtractor context)
     {
-        this.extractRenderState(context, mouseX, mouseY, delta);
+        this.extractRenderState(context);
     }
 
     /**

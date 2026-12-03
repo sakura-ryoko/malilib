@@ -6,12 +6,12 @@ import javax.annotation.Nullable;
 import org.jetbrains.annotations.ApiStatus;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.interfaces.IStringDualConsumerFeedback;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 
 /**
  * Used to Copy Files via the GUI (EXPERIMENTAL)
@@ -54,7 +54,7 @@ public record FileCopierDualInput(Path dir, @Nullable IDirectoryNavigator naviga
 		if (Files.exists(newFile))
 		{
 			// Hold Shift to Overwrite destination file
-			if (GuiBase.isShiftDown())
+			if (InputUtils.isShiftDown())
 			{
 				try
 				{

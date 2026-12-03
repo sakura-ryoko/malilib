@@ -51,6 +51,7 @@ import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.ListData;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
 import fi.dy.masa.malilib.util.time.TickUtils;
@@ -282,7 +283,7 @@ public class TestRenderHandler implements IRenderer
 
         if (item instanceof MapItem)
         {
-            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
             {
                 profiler.push(MaLiLibReference.MOD_ID + "_map_preview");
                 RenderUtils.renderMapPreview(ctx, stack, x, y, 160, false);
@@ -291,7 +292,7 @@ public class TestRenderHandler implements IRenderer
         }
         else if (stack.getComponents().has(DataComponents.CONTAINER) && InventoryUtils.shulkerBoxHasItems(stack))
         {
-            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
             {
                 profiler.push(MaLiLibReference.MOD_ID + "_shulker_preview");
                 RenderUtils.renderShulkerBoxPreview(ctx, stack, x, y, true);
@@ -300,7 +301,7 @@ public class TestRenderHandler implements IRenderer
         }
         else if (stack.getComponents().has(DataComponents.BUNDLE_CONTENTS) && InventoryUtils.bundleHasItems(stack))
         {
-            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
             {
                 profiler.push(MaLiLibReference.MOD_ID + "_bundle_preview");
                 RenderUtils.renderBundlePreview(ctx, stack, x, y, MaLiLibConfigs.Test.TEST_BUNDLE_PREVIEW_WIDTH.getIntegerValue(), true);
@@ -309,7 +310,7 @@ public class TestRenderHandler implements IRenderer
         }
         else if (stack.is(Items.ENDER_CHEST))
         {
-            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
             {
                 Minecraft mc = Minecraft.getInstance();
                 Level world = WorldUtils.getBestWorld(mc);
@@ -380,7 +381,7 @@ public class TestRenderHandler implements IRenderer
             mc.hitResult != null &&
             mc.hitResult.getType() == HitResult.Type.BLOCK &&
             MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() &&
-            GuiBase.isCtrlDown())
+            InputUtils.isCtrlDown())
         {
             BlockHitResult hitResult = (BlockHitResult) mc.hitResult;
             Color4f color = Color4f.fromColor(StringUtils.getColor("#C03030F0", 0));

@@ -69,9 +69,9 @@ public class WidgetKeybindSettings extends WidgetBase implements IHoverable
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         int w = 18;
         int v1 = this.settings.getActivateOn().ordinal() * w;

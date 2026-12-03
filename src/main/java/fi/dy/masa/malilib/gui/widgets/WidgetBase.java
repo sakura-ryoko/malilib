@@ -206,7 +206,7 @@ public abstract class WidgetBase
         ctx.drawTexturedRect(GuiBase.BG_TEXTURE, this.x + 1, this.y + 1, 0, 0, this.width - 2, this.height - 2);
     }
 
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         if (this.guiContext == null || !this.guiContext.equals(ctx))
         {
@@ -214,7 +214,7 @@ public abstract class WidgetBase
         }
     }
 
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
         if (this.guiContext == null || !this.guiContext.equals(ctx))
         {

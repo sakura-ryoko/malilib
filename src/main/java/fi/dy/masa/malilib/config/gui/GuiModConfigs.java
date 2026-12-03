@@ -34,7 +34,7 @@ public class GuiModConfigs extends GuiConfigsBase
     }
 
     @Override
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         // NO-OP
     }

@@ -87,9 +87,9 @@ public class WidgetCheckBox extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
         IGuiIcon icon = this.checked ? this.widgetChecked : this.widgetUnchecked;
 
         icon.renderAt(ctx, this.x, this.y, false, false);
@@ -102,13 +102,13 @@ public class WidgetCheckBox extends WidgetBase
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
+        super.postRenderHovered(ctx, selected);
 
         if (this.hoverInfo.isEmpty() == false)
         {
-            ctx.drawHoverText(mouseX, mouseY, this.hoverInfo);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), this.hoverInfo);
         }
     }
 }

@@ -138,13 +138,13 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         if (this.searchOpen == false)
         {
-            WidgetIcon hoveredIcon = this.getHoveredIcon(mouseX, mouseY);
+            WidgetIcon hoveredIcon = this.getHoveredIcon(ctx.mouseX(), ctx.mouseY());
 
             this.iconRoot.render(ctx, false, hoveredIcon == this.iconRoot);
             this.iconUp.render(ctx, false, hoveredIcon == this.iconUp);
@@ -164,29 +164,29 @@ public class WidgetDirectoryNavigation extends WidgetSearchBar
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
+        super.postRenderHovered(ctx, selected);
 
         if (this.searchOpen == false)
         {
-            WidgetIcon hoveredIcon = this.getHoveredIcon(mouseX, mouseY);
+            WidgetIcon hoveredIcon = this.getHoveredIcon(ctx.mouseX(), ctx.mouseY());
 
             if (hoveredIcon == this.iconRoot)
             {
-                ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.root")));
+                ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.root")));
             }
             else if (hoveredIcon == this.iconUp)
             {
-                ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.up")));
+                ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.up")));
             }
             else if (hoveredIcon == this.iconCreateDir)
             {
-                ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.create_directory")));
+                ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.create_directory")));
             }
             else if (hoveredIcon == this.iconOpenDir)
             {
-                ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.open_directory")));
+                ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(StringUtils.translate("malilib.gui.button.hover.directory_widget.open_directory")));
             }
         }
     }

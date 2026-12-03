@@ -291,7 +291,7 @@ public class InventoryOverlay
 
 	public static void renderBrewerBackgroundSlots(GuiContext ctx, Container inv, int x, int y)
     {
-        renderBrewerBackgroundSlots(ctx, inv, x, y, 0.9f, 0, 0);
+        renderBrewerBackgroundSlots(ctx, inv, x, y, 0.9f, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderBrewerBackgroundSlots(GuiContext ctx, Container inv, int x, int y, float scale, double mouseX, double mouseY)
@@ -316,7 +316,7 @@ public class InventoryOverlay
 
     public static void renderHorseArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y)
     {
-        renderHorseArmorBackgroundSlots(ctx, inv, x, y, 0.9f, 0, 0);
+        renderHorseArmorBackgroundSlots(ctx, inv, x, y, 0.9f, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderHorseArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y, float scale, double mouseX, double mouseY)
@@ -334,7 +334,7 @@ public class InventoryOverlay
 
 	public static void renderNautilusArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y)
 	{
-		renderNautilusArmorBackgroundSlots(ctx, inv, x, y, 0.9f, 0, 0);
+		renderNautilusArmorBackgroundSlots(ctx, inv, x, y, 0.9f, ctx.mouseX(), ctx.mouseY());
 	}
 
 	public static void renderNautilusArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y, float scale, double mouseX, double mouseY)
@@ -352,7 +352,7 @@ public class InventoryOverlay
 
 	public static void renderLlamaArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y)
     {
-        renderLlamaArmorBackgroundSlots(ctx, inv, x, y, 0.9f, 0, 0);
+        renderLlamaArmorBackgroundSlots(ctx, inv, x, y, 0.9f, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderLlamaArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y, float scale, double mouseX, double mouseY)
@@ -365,7 +365,7 @@ public class InventoryOverlay
 
     public static void renderWolfArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y)
     {
-        renderWolfArmorBackgroundSlots(ctx, inv, x, y, 0.9f, 0, 0);
+        renderWolfArmorBackgroundSlots(ctx, inv, x, y, 0.9f, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderWolfArmorBackgroundSlots(GuiContext ctx, Container inv, int x, int y, float scale, double mouseX, double mouseY)
@@ -956,7 +956,7 @@ public class InventoryOverlay
 
 	public static void renderInventoryStacks(GuiContext ctx, InventoryOverlayType type, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
 	{
-		renderInventoryStacks(ctx, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), 0, 0);
+		renderInventoryStacks(ctx, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), ctx.mouseX(), ctx.mouseY());
 	}
 
 	/**
@@ -973,7 +973,7 @@ public class InventoryOverlay
 	 */
 	public static void renderInventoryStacks(GuiContext ctx, InventoryOverlayType type, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots)
 	{
-		renderInventoryStacks(ctx, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, 0, 0);
+		renderInventoryStacks(ctx, type, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, ctx.mouseX(), ctx.mouseY());
 	}
 
 	public static void renderInventoryStacks(GuiContext ctx, InventoryOverlayType type, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, double mouseX, double mouseY)
@@ -1067,7 +1067,7 @@ public class InventoryOverlay
 
 	public static void renderEquipmentStacks(GuiContext ctx, LivingEntity entity, int x, int y)
     {
-        renderEquipmentStacks(ctx, entity, x, y, 0, 0);
+        renderEquipmentStacks(ctx, entity, x, y, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderEquipmentStacks(GuiContext ctx, LivingEntity entity, int x, int y, double mouseX, double mouseY)
@@ -1143,7 +1143,7 @@ public class InventoryOverlay
                 if (disabledSlots.contains(slot))
                 {
                     // Requires -1 offset, because locked texture is 18 x 18.
-                    renderLockedSlotAt(ctx, x - 1, y - 1, 1, 0, 0);
+                    renderLockedSlotAt(ctx, x - 1, y - 1, 1);
                 }
                 else if (!stack.isEmpty())
                 {
@@ -1160,7 +1160,7 @@ public class InventoryOverlay
 
     public static void renderStackAt(GuiContext ctx, ItemStack stack, float x, float y, float scale)
     {
-        renderStackAt(ctx, stack, x, y, scale, 0, 0);
+        renderStackAt(ctx, stack, x, y, scale, ctx.mouseX(), ctx.mouseY());
     }
 
     public static void renderStackAt(GuiContext ctx, ItemStack stack, float x, float y, float scale, double mouseX, double mouseY)
@@ -1177,6 +1177,11 @@ public class InventoryOverlay
             hoveredStack = stack.copy();
         }
     }
+
+	public static void renderLockedSlotAt(GuiContext ctx, float x, float y, float scale)
+	{
+		renderLockedSlotAt(ctx, x, y, scale, ctx.mouseX(), ctx.mouseY());
+	}
 
     /**
      * Render's a locked Crafter Slot at the specified location.
@@ -1206,10 +1211,15 @@ public class InventoryOverlay
 
     public static void renderBackgroundSlotAt(GuiContext ctx, Identifier texture, float x, float y)
     {
-        renderBackgroundSlotAt(ctx, texture, x, y, 0.9f, 0, 0);
+        renderBackgroundSlotAt(ctx, texture, x, y, 0.9f);
     }
 
-    public static void renderBackgroundSlotAt(GuiContext ctx, Identifier texture, float x, float y, float scale, double mouseX, double mouseY)
+	public static void renderBackgroundSlotAt(GuiContext ctx, Identifier texture, float x, float y, float scale)
+	{
+		renderBackgroundSlotAt(ctx, texture, x, y, scale, ctx.mouseX(), ctx.mouseY());
+	}
+
+	public static void renderBackgroundSlotAt(GuiContext ctx, Identifier texture, float x, float y, float scale, double mouseX, double mouseY)
     {
         int color = CommonColors.WHITE;
 

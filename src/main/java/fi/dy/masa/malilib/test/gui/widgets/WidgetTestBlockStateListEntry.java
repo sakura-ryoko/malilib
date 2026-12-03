@@ -89,7 +89,7 @@ public class WidgetTestBlockStateListEntry extends WidgetListEntrySortable<GuiTe
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         // Default color for even entries
         int color = 0xA0303030;
@@ -99,7 +99,7 @@ public class WidgetTestBlockStateListEntry extends WidgetListEntrySortable<GuiTe
         {
             color = 0xA0707070;
         }
-        else if (this.isMouseOver(mouseX, mouseY))
+        else if (this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
             color = 0xA0505050;
         }
@@ -137,6 +137,6 @@ public class WidgetTestBlockStateListEntry extends WidgetListEntrySortable<GuiTe
             y += 3;
         }
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 }

@@ -4,19 +4,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
+import com.google.common.collect.ImmutableList;
+import org.jetbrains.annotations.NotNull;
 
-import fi.dy.masa.malilib.interfaces.IHoverable;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import com.google.common.collect.ImmutableList;
-import org.jetbrains.annotations.NotNull;
 
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetBase;
+import fi.dy.masa.malilib.interfaces.IHoverable;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 
 public abstract class ButtonBase extends WidgetBase implements IHoverable
 {
@@ -85,14 +85,14 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
             boolean handled = this.actionListener.handleAction(this, click.input());
             if (handled)
             {
-                this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
             return false;
         }
         else
         {
-            this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
     }
@@ -143,7 +143,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
     @Override
     public List<String> getHoverStrings(int mouseX, int mouseY)
     {
-        if (this.hoverInfoRequiresShift && GuiBase.isShiftDown() == false)
+        if (this.hoverInfoRequiresShift && InputUtils.isShiftDown() == false)
         {
             return this.hoverHelp;
         }
@@ -172,13 +172,13 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
+        super.postRenderHovered(ctx, selected);
 
-        if (this.hasHoverText(mouseX, mouseY) && this.isMouseOver(mouseX, mouseY))
+        if (this.hasHoverText(ctx.mouseX(), ctx.mouseY()) && this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            ctx.drawHoverText(mouseX, mouseY, this.getHoverStrings(mouseX, mouseY));
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), this.getHoverStrings(ctx.mouseX(), ctx.mouseY()));
         }
     }
 }

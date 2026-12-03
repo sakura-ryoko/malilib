@@ -15,10 +15,10 @@ public interface IGuiIcon
 
     void renderAt(GuiContext ctx, int x, int y, boolean enabled, boolean selected);
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     default void renderAt(GuiContext ctx, int x, int y, float z, boolean enabled, boolean selected)
     {
-        renderAt(ctx, x, y, enabled, selected);
+        this.renderAt(ctx, x, y, enabled, selected);
     }
 
     Identifier getTexture();

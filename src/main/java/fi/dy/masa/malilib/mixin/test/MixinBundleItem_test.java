@@ -1,6 +1,7 @@
 package fi.dy.masa.malilib.mixin.test;
 
 import java.util.Optional;
+
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import fi.dy.masa.malilib.MaLiLibConfigs;
 import fi.dy.masa.malilib.MaLiLibReference;
-import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.util.input.InputUtils;
 
 @Mixin(value = BundleItem.class, priority = 1001)
 public class MixinBundleItem_test
@@ -21,7 +22,7 @@ public class MixinBundleItem_test
     {
         if (!MaLiLibReference.DEBUG_MODE) return;
 
-        if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+        if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
         {
             cir.setReturnValue(Optional.empty());
         }

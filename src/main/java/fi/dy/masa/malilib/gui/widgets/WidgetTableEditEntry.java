@@ -429,9 +429,9 @@ public class WidgetTableEditEntry extends WidgetConfigOptionBase<TableRow>
 	}
 
 	@Override
-	public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+	public void render(GuiContext ctx, boolean selected)
 	{
-//		super.render(ctx, mouseX, mouseY, selected);
+//		super.render(ctx, selected);
 
 		if (this.isOdd)
 		{
@@ -442,13 +442,13 @@ public class WidgetTableEditEntry extends WidgetConfigOptionBase<TableRow>
 			ctx.drawRect(this.x, this.y, this.width, this.height, 0x30FFFFFF);
 		}
 
-		this.drawSubWidgets(ctx, mouseX, mouseY);
+		this.drawSubWidgets(ctx);
 
 		for (TextFieldWrapper<? extends GuiTextFieldGeneric> wrapper : this.textFields)
 		{
 			if (wrapper != null)
 			{
-				wrapper.textField().extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0f);
+				wrapper.textField().extractRenderState(ctx.getGuiGraphics());
 			}
 		}
 		for (Pair<@NotNull ConfigButtonKeybind, @NotNull WidgetKeybindSettings> pair : this.keybindWidgets)
@@ -459,16 +459,16 @@ public class WidgetTableEditEntry extends WidgetConfigOptionBase<TableRow>
 				WidgetKeybindSettings settings = pair.getRight();
 				if (button != null)
 				{
-					button.render(ctx, mouseX, mouseY, selected);
+					button.render(ctx, selected);
 				}
 				if (settings != null)
 				{
-					settings.render(ctx, mouseX, mouseY, selected);
+					settings.render(ctx, selected);
 				}
 			}
 		}
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         if (this.hoveredSubWidget instanceof WidgetLabel widgetLabel)
         {
@@ -477,7 +477,7 @@ public class WidgetTableEditEntry extends WidgetConfigOptionBase<TableRow>
             {
                 if (correspondingLabel.comment().isEmpty() == false)
                 {
-					ctx.drawHoverText(mouseX, mouseY, Collections.singletonList(correspondingLabel.comment()));
+					ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), Collections.singletonList(correspondingLabel.comment()));
                 }
             }
         }

@@ -126,14 +126,14 @@ public class WidgetSearchBar extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
-        this.iconSearch.render(ctx, false, this.iconSearch.isMouseOver(mouseX, mouseY));
+        super.render(ctx, selected);
+        this.iconSearch.render(ctx, false, this.iconSearch.isMouseOver(ctx.mouseX(), ctx.mouseY()));
 
         if (this.searchOpen)
         {
-            this.searchBox.extractRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0);
+            this.searchBox.extractRenderState(ctx.getGuiGraphics());
         }
     }
 }

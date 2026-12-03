@@ -21,7 +21,6 @@ import net.minecraft.world.phys.HitResult;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.IConfigBoolean;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 import fi.dy.masa.malilib.interfaces.IOnDemandRenderer;
 import fi.dy.masa.malilib.render.RenderContext;
@@ -31,6 +30,7 @@ import fi.dy.masa.malilib.render.on_demand.state.SimpleBlockTargetingOverlayLine
 import fi.dy.masa.malilib.render.on_demand.state.SimpleBlockTargetingOverlayQuadsRenderState;
 import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.position.Vec3d;
 
 public class SimpleBlockTargetingOverlayRenderer implements IOnDemandRenderer<AbstractBlockTargetingOverlayRenderState>
@@ -130,7 +130,7 @@ public class SimpleBlockTargetingOverlayRenderer implements IOnDemandRenderer<Ab
 			}
 			else if (this.useCtrl)
 			{
-				if (GuiBase.isCtrlDown())
+				if (InputUtils.isCtrlDown())
 				{
 					this.scheduleTarget(entity.getDirection(), hitResult.getBlockPos(), hitResult.getDirection());
 				}
@@ -138,7 +138,7 @@ public class SimpleBlockTargetingOverlayRenderer implements IOnDemandRenderer<Ab
 			}
 			else if (this.useAlt)
 			{
-				if (GuiBase.isAltDown())
+				if (InputUtils.isAltDown())
 				{
 					this.scheduleTarget(entity.getDirection(), hitResult.getBlockPos(), hitResult.getDirection());
 				}

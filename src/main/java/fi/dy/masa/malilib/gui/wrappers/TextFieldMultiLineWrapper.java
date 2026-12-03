@@ -54,9 +54,9 @@ public class TextFieldMultiLineWrapper<T extends GuiTextFieldMultiLine> extends 
 	}
 
 	// Using the GuiContext here breaks the Hover Text from working
-	public void draw(GuiContext ctx, int mouseX, int mouseY)
+	public void draw(GuiContext ctx)
 	{
-		this.textField.extractWidgetRenderState(ctx.getGuiGraphics(), mouseX, mouseY, 0f);
+		this.textField.extractWidgetRenderState(ctx.getGuiGraphics());
 	}
 
 	public boolean onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
@@ -142,7 +142,8 @@ public class TextFieldMultiLineWrapper<T extends GuiTextFieldMultiLine> extends 
 
 
 	@Override
-	public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected) {
-		this.textField.renderWrapper(ctx, mouseX, mouseY, 0);
+	public void render(GuiContext ctx, boolean selected)
+	{
+		this.textField.renderWrapper(ctx);
 	}
 }

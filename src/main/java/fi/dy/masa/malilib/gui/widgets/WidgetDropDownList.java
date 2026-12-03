@@ -372,9 +372,9 @@ public class WidgetDropDownList<T> extends WidgetBase
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
 
         Matrix4fStack matrixStack = RenderSystem.getModelViewStack();
         matrixStack.pushMatrix();
@@ -396,7 +396,7 @@ public class WidgetDropDownList<T> extends WidgetBase
 
         if (this.isOpen)
         {
-            this.renderOpen(ctx, mouseX, mouseY, txtX, txtY);
+            this.renderOpen(ctx, txtX, txtY);
 
             MaLiLibIcons i = MaLiLibIcons.ARROW_UP;
             ctx.drawTexturedRect(MaLiLibIcons.TEXTURE, this.x + this.width - 16, this.y + 1, i.getU() + i.getWidth(), i.getV(), i.getWidth(), i.getHeight());
@@ -411,7 +411,7 @@ public class WidgetDropDownList<T> extends WidgetBase
         matrixStackIn.popMatrix();
     }
 
-    private void renderOpen(GuiContext ctx, int mouseX, int mouseY, int txtX, int txtY)
+    private void renderOpen(GuiContext ctx, int txtX, int txtY)
     {
         List<T> list = this.filteredEntries;
         int visibleEntries = MathUtils.min(this.maxVisibleEntries, list.size());
@@ -421,7 +421,7 @@ public class WidgetDropDownList<T> extends WidgetBase
 
         if (this.searchBar.textField().getValue().isEmpty() == false)
         {
-            this.searchBar.render(ctx, mouseX, mouseY, false);
+            this.searchBar.render(ctx, false);
         }
 
 //        RenderUtils.drawOutline(ctx, this.x, this.y + this.height, this.width, visibleEntries * this.height + 2, 0xFFE0E0E0);
@@ -446,8 +446,8 @@ public class WidgetDropDownList<T> extends WidgetBase
         {
             int bg = (i & 0x1) != 0 ? 0x20FFFFFF : 0x30FFFFFF;
 
-            if (mouseX >= this.x && mouseX < this.x + maxWidthEntry-1 &&
-                mouseY >= y && mouseY < y + this.height)
+            if (ctx.mouseX() >= this.x && ctx.mouseX() < this.x + maxWidthEntry-1 &&
+                ctx.mouseY() >= y && ctx.mouseY() < y + this.height)
             {
                 bg = 0x60FFFFFF;
             }
@@ -474,14 +474,14 @@ public class WidgetDropDownList<T> extends WidgetBase
             int totalHeight = Math.max(h, list.size() * this.height);
 
             ctx.drawRect(x-1, y, 1, h, 0xFFE0E0E0);
-            this.scrollBar.render(ctx, mouseX, mouseY, 0, x, y, this.scrollbarWidth, h, totalHeight);
+            this.scrollBar.render(ctx, x, y, this.scrollbarWidth, h, totalHeight);
         }
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
+        super.postRenderHovered(ctx, selected);
 
         // Draw it again to cover up other elements, when open
         if (this.isOpen)
@@ -490,7 +490,7 @@ public class WidgetDropDownList<T> extends WidgetBase
             int txtY = this.y + this.height / 2 - this.fontHeight / 2;
 
             ctx.elementUp();
-            this.renderOpen(ctx, mouseX, mouseY, txtX, txtY);
+            this.renderOpen(ctx, txtX, txtY);
         }
     }
 

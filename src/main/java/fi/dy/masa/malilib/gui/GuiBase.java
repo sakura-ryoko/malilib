@@ -5,15 +5,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
-
-import com.mojang.blaze3d.platform.cursor.CursorType;
-import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
-import fi.dy.masa.malilib.interfaces.IHoverable;
-import net.minecraft.client.input.PreeditEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -22,14 +17,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IMessageConsumer;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldMultiLineListener;
@@ -38,9 +34,11 @@ import fi.dy.masa.malilib.gui.widgets.WidgetLabel;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldMultiLineWrapper;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldWrapper;
+import fi.dy.masa.malilib.interfaces.IHoverable;
 import fi.dy.masa.malilib.interfaces.IStringConsumer;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.MessageRenderer;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public abstract class GuiBase extends Screen implements IMessageConsumer, IStringConsumer
@@ -197,31 +195,33 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks)
+    public void extractRenderState(@NotNull GuiGraphicsExtractor extractor)
     {
-		GuiContext ctx = GuiContext.fromGuiGraphics(drawContext);
-	    ctx.nextStratum();
+		GuiContext ctx = GuiContext.fromGuiGraphics(extractor);
+//        float partialTicks = extractor.deltaTracker().getGameTimeDeltaPartialTick(false);
+
+        ctx.nextStratum();
 
         // Draw Background / Title
-        this.drawScreenBackground(ctx, mouseX, mouseY);
-        this.drawTitle(ctx, mouseX, mouseY, partialTicks);
+        this.drawScreenBackground(ctx);
+        this.drawTitle(ctx);
 
         // Draw base widgets
-        this.drawWidgets(ctx, mouseX, mouseY);
-        this.drawContents(ctx, mouseX, mouseY, partialTicks);
-        this.drawHoveredWidget(ctx, mouseX, mouseY);
-        this.drawHoverTexts(ctx, mouseX, mouseY, partialTicks);
+        this.drawWidgets(ctx);
+        this.drawContents(ctx);
+        this.drawHoveredWidget(ctx);
+        this.drawHoverTexts(ctx);
         this.drawGuiMessages(ctx);
 
-        if (drawContext.pendingCursor == CursorType.DEFAULT) drawContext.pendingCursor = ctx.pendingCursor;
-        if (drawContext.deferredTooltip == null) drawContext.deferredTooltip = ctx.deferredTooltip;
-        if (drawContext.hoveredTextStyle == null) drawContext.hoveredTextStyle = ctx.hoveredTextStyle;
-        if (drawContext.clickableTextStyle == null) drawContext.clickableTextStyle = ctx.clickableTextStyle;
-        if (drawContext.preeditOverlay == null) drawContext.preeditOverlay = ctx.preeditOverlay;
+        if (extractor.pendingCursor == CursorType.DEFAULT) extractor.pendingCursor = ctx.pendingCursor;
+        if (extractor.deferredTooltip == null) extractor.deferredTooltip = ctx.deferredTooltip;
+        if (extractor.hoveredTextStyle == null) extractor.hoveredTextStyle = ctx.hoveredTextStyle;
+        if (extractor.clickableTextStyle == null) extractor.clickableTextStyle = ctx.clickableTextStyle;
+        if (extractor.preeditOverlay == null) extractor.preeditOverlay = ctx.preeditOverlay;
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks)
+    public void extractBackground(@NotNull GuiGraphicsExtractor extractor)
     {
         // NO BLUR / MASKING
     }
@@ -636,10 +636,8 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     /**
      * Draw a Screen Tooltip Background
      * @param ctx ()
-     * @param mouseX ()
-     * @param mouseY ()
      */
-    protected void drawScreenBackground(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawScreenBackground(GuiContext ctx)
     {
         // Draw the dark background
         ctx.drawRect(0, 0, this.width, this.height, TOOLTIP_BACKGROUND);
@@ -667,12 +665,12 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         super.extractMenuBackground(ctx.getGuiGraphics(), topX, topY, width, height);
     }
 
-    protected void drawTitle(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawTitle(GuiContext ctx)
     {
         this.drawString(ctx, this.getTitleString(), LEFT, TOP, COLOR_WHITE);
     }
 
-    protected void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawContents(GuiContext ctx)
     {
     }
 
@@ -680,24 +678,24 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
      * @implSpec No longer used
      */
     @Deprecated
-    protected void drawButtons(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawButtons(GuiContext ctx)
     {
         for (WidgetBase widget : this.widgets.stream().toList())
         {
             if (widget instanceof ButtonBase)
             {
-                widget.render(ctx, mouseX, mouseY, widget.isMouseOver(mouseX, mouseY));
+                widget.render(ctx, widget.isMouseOver(ctx.mouseX(), ctx.mouseY()));
             }
         }
     }
 
-    protected void drawWidgets(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawWidgets(GuiContext ctx)
     {
         if (this.widgets.isEmpty() == false)
         {
             for (WidgetBase widget : this.widgets.stream().toList())
             {
-                widget.render(ctx, mouseX, mouseY, isSelected(widget));
+                widget.render(ctx, isSelected(widget));
             }
         }
     }
@@ -707,32 +705,32 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         return this.focusedWidget != null && this.focusedWidget.equals(widget);
     }
 
-    protected void drawHoverTexts(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    protected void drawHoverTexts(GuiContext ctx)
     {
         if (this.shouldRenderHoverStuff() == false)
         {
             return;
         }
 
-        if (this.focusedWidget != null  && this.focusedWidget.isMouseOver(mouseX, mouseY))
+        if (this.focusedWidget != null  && this.focusedWidget.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            this.focusedWidget.render(ctx, mouseX, mouseY, true);
-            this.focusedWidget.postRenderHovered(ctx, mouseX, mouseY, true);
+            this.focusedWidget.render(ctx, true);
+            this.focusedWidget.postRenderHovered(ctx, true);
         }
 
         for (WidgetBase widget : this.widgets.stream().toList())
         {
             if (widget instanceof IHoverable hoverable)
             {
-                if (hoverable.hasHoverText(mouseX, mouseY) && widget.isMouseOver(mouseX, mouseY))
+                if (hoverable.hasHoverText(ctx.mouseX(), ctx.mouseY()) && widget.isMouseOver(ctx.mouseX(), ctx.mouseY()))
                 {
-                    ctx.drawHoverText(mouseX, mouseY, hoverable.getHoverStrings(mouseX, mouseY));
+                    ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), hoverable.getHoverStrings(ctx.mouseX(), ctx.mouseY()));
                 }
             }
 
-            if (widget.isMouseOver(mouseX, mouseY))
+            if (widget.isMouseOver(ctx.mouseX(), ctx.mouseY()))
             {
-                widget.postRenderHovered(ctx, mouseX, mouseY, widget == this.focusedWidget);
+                widget.postRenderHovered(ctx, widget == this.focusedWidget);
             }
         }
     }
@@ -742,7 +740,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         return this.mc.gui.screen() == this;
     }
 
-    protected void drawHoveredWidget(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawHoveredWidget(GuiContext ctx)
     {
         if (this.shouldRenderHoverStuff() == false)
         {
@@ -751,7 +749,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 
         if (this.focusedWidget != null )
         {
-            this.focusedWidget.postRenderHovered(ctx, mouseX, mouseY, false);
+            this.focusedWidget.postRenderHovered(ctx, false);
         }
     }
 
@@ -792,24 +790,30 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         Minecraft.getInstance().gui.setScreen(gui);
     }
 
+    /**
+     * See {@link InputUtils}
+     */
+    @Deprecated
 	public static boolean isShiftDown()
 	{
-		return InputConstants.isKeyDown(ScanCodes.SCAN_LEFT_SHIFT)
-                || InputConstants.isKeyDown(ScanCodes.SCAN_RIGHT_SHIFT);
+		return InputUtils.isShiftDown();
 	}
 
+    /**
+     * See {@link InputUtils}
+     */
+    @Deprecated
 	public static boolean isCtrlDown()
 	{
-		return Util.getPlatform() == Util.OS.OSX
-			   ? InputConstants.isKeyDown(ScanCodes.SCAN_LEFT_GUI)
-					   || InputConstants.isKeyDown(ScanCodes.SCAN_RIGHT_GUI)
-			   : InputConstants.isKeyDown(ScanCodes.SCAN_LEFT_CONTROL)
-					   || InputConstants.isKeyDown(ScanCodes.SCAN_RIGHT_CONTROL);
+		return InputUtils.isCtrlDown();
 	}
 
+    /**
+     * See {@link InputUtils}
+     */
+    @Deprecated
 	public static boolean isAltDown()
 	{
-		return InputConstants.isKeyDown(ScanCodes.SCAN_LEFT_ALT)
-                || InputConstants.isKeyDown(ScanCodes.SCAN_RIGHT_ALT);
+        return InputUtils.isAltDown();
 	}
 }

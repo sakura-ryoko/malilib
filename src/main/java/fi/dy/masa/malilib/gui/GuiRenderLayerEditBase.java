@@ -10,6 +10,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.util.EntityUtils;
 import fi.dy.masa.malilib.util.LayerMode;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -201,12 +202,12 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
 			if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
 			int change = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
-			if (GuiBase.isShiftDown())
+			if (InputUtils.isShiftDown())
 			{
 				change *= 16;
 			}
 
-			if (GuiBase.isCtrlDown())
+			if (InputUtils.isCtrlDown())
 			{
 				change *= 64;
 			}

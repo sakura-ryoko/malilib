@@ -188,7 +188,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
                 this.lastScanCode = keyEvent.scancode();
 
                 // Update the cached pressed keys status
-                KeybindMulti.onKeyInputPre(new KeyEvent(keyEvent.scancode(), keyEvent.key(), keyEvent.mod()), this.lastAction);
+                KeybindMulti.onKeyInputPre(new KeyEvent(keyEvent.scancode(), keyEvent.key(), keyEvent.mod(), keyEvent.repeat()), this.lastAction);
             }
             case EventCodes.EVENT_KEY_RELEASE ->
             {
@@ -197,7 +197,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
                 this.lastScanCode = keyEvent.scancode();
 
                 // Update the cached pressed keys status
-                KeybindMulti.onKeyInputPre(new KeyEvent(keyEvent.scancode(), keyEvent.key(), keyEvent.mod()), ActionCodes.RELEASED);
+                KeybindMulti.onKeyInputPre(new KeyEvent(keyEvent.scancode(), keyEvent.key(), keyEvent.mod(), keyEvent.repeat()), ActionCodes.RELEASED);
             }
             case EventCodes.EVENT_MOUSE_PRESS ->
             {
@@ -207,7 +207,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
                 this.setLastMousePos(buttonEvent.x(), buttonEvent.y());
 
                 // Update the cached pressed keys status
-                KeybindMulti.onKeyInputPre(new KeyEvent(buttonEvent.button() - ScanCodes.OFFSET_MOUSE, KeyCodes.KEY_UNKNOWN, SDLKeyboard.SDL_GetModState()), ActionCodes.PRESSED);
+                KeybindMulti.onKeyInputPre(new KeyEvent(buttonEvent.button() - ScanCodes.OFFSET_MOUSE, KeyCodes.KEY_UNKNOWN, SDLKeyboard.SDL_GetModState(), false), ActionCodes.PRESSED);
             }
             case EventCodes.EVENT_MOUSE_RELEASE ->
             {
@@ -217,7 +217,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
                 this.setLastMousePos(buttonEvent.x(), buttonEvent.y());
 
                 // Update the cached pressed keys status
-                KeybindMulti.onKeyInputPre(new KeyEvent(buttonEvent.button() - ScanCodes.OFFSET_MOUSE, KeyCodes.KEY_UNKNOWN, SDLKeyboard.SDL_GetModState()), ActionCodes.RELEASED);
+                KeybindMulti.onKeyInputPre(new KeyEvent(buttonEvent.button() - ScanCodes.OFFSET_MOUSE, KeyCodes.KEY_UNKNOWN, SDLKeyboard.SDL_GetModState(), false), ActionCodes.RELEASED);
             }
             case EventCodes.EVENT_GAMEPAD_ADDED -> GamepadManager.INSTANCE.onGamepadAdded(event);
             case EventCodes.EVENT_GAMEPAD_REMOVED -> GamepadManager.INSTANCE.onGamepadRemoved(event);
@@ -312,7 +312,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
         final int scanCode = input.scanCode() - ScanCodes.OFFSET_GAMEPAD;
         final int action = input.action();
         // Wrap it into a KeyEvent
-        KeyEvent key = new KeyEvent(scanCode, KeyCodes.KEY_UNKNOWN, KeyCodes.KMOD_NONE);
+        KeyEvent key = new KeyEvent(scanCode, KeyCodes.KEY_UNKNOWN, KeyCodes.KMOD_NONE, false);
         Minecraft mc = Minecraft.getInstance();
 
         this.lastAction = action;
@@ -340,7 +340,7 @@ public class InputEventHandler implements IKeybindManager, IInputManager
         final int scanCode = input.scanCode() - ScanCodes.OFFSET_GAMEPAD_AXIS;
         final int action = input.action();
         // Wrap it into a KeyEvent
-        KeyEvent key = new KeyEvent(scanCode, KeyCodes.KEY_UNKNOWN, KeyCodes.KMOD_NONE);
+        KeyEvent key = new KeyEvent(scanCode, KeyCodes.KEY_UNKNOWN, KeyCodes.KMOD_NONE, false);
         Minecraft mc = Minecraft.getInstance();
 
         this.lastAction = action;

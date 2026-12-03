@@ -187,20 +187,20 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
-        super.render(ctx, mouseX, mouseY, selected);
-        this.drawSubWidgets(ctx, mouseX, mouseY);
+        super.render(ctx, selected);
+        this.drawSubWidgets(ctx);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        super.postRenderHovered(ctx, mouseX, mouseY, selected);
-        this.drawHoveredSubWidget(ctx, mouseX, mouseY);
+        super.postRenderHovered(ctx, selected);
+        this.drawHoveredSubWidget(ctx);
     }
 
-    protected void drawSubWidgets(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawSubWidgets(GuiContext ctx)
     {
         this.hoveredSubWidget = null;
 
@@ -208,9 +208,9 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
         {
             for (WidgetBase widget : this.subWidgets)
             {
-                widget.render(ctx, mouseX, mouseY, false);
+                widget.render(ctx, false);
 
-                if (widget.isMouseOver(mouseX, mouseY))
+                if (widget.isMouseOver(ctx.mouseX(), ctx.mouseY()))
                 {
                     this.hoveredSubWidget = widget;
                 }
@@ -218,16 +218,17 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
         }
     }
 
-    protected void drawHoveredSubWidget(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawHoveredSubWidget(GuiContext ctx)
     {
         if (this.hoveredSubWidget != null)
         {
-            this.hoveredSubWidget.postRenderHovered(ctx, mouseX, mouseY, false);
+            this.hoveredSubWidget.postRenderHovered(ctx, false);
         }
     }
 
     @Override
-    public List<String> getHoverStrings(int mouseX, int mouseY) {
+    public List<String> getHoverStrings(int mouseX, int mouseY)
+    {
         for (var widget : this.subWidgets)
         {
             if (widget instanceof IHoverable hoverable)
@@ -242,7 +243,8 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
     }
 
     @Override
-    public boolean hasHoverText(int mouseX, int mouseY) {
+    public boolean hasHoverText(int mouseX, int mouseY)
+    {
         for (var widget : this.subWidgets)
         {
             if (widget instanceof IHoverable hoverable)
@@ -253,6 +255,7 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
                 }
             }
         }
+
         return false;
     }
 }
