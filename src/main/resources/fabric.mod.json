@@ -36,7 +36,7 @@
 	"accessWidener": "malilib.accesswidener",
 
 	"depends": {
-		"minecraft": "26.4-rc-1",
+		"minecraft": "26.4-rc.1",
 		"fabric-networking-api-v1": "*",
         "fabric-resource-loader-v1": "*"
 	},
