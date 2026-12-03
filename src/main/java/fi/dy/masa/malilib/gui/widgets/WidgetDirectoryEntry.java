@@ -61,7 +61,7 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> im
 //        super.render(ctx, selected);
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
+        if (selected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
             ctx.drawRect(this.x, this.y, this.width, this.height, 0x70FFFFFF);
         }
@@ -93,7 +93,7 @@ public class WidgetDirectoryEntry extends WidgetListEntryBase<DirectoryEntry> im
 
         // FIXME
         // Draw an outline if this is the currently selected entry
-        if (selected)
+        if (selected || this.isSelected())
         {
             ctx.drawOutline(this.x, this.y, this.width, this.height, 0xEEEEEEEE);
         }

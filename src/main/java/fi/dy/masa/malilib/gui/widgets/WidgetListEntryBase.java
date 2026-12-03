@@ -6,6 +6,7 @@ public class WidgetListEntryBase<TYPE> extends WidgetContainer
 {
     @Nullable protected final TYPE entry;
     protected final int listIndex;
+    protected boolean selected;
 
     public WidgetListEntryBase(int x, int y, int width, int height, @Nullable TYPE entry, int listIndex)
     {
@@ -13,6 +14,7 @@ public class WidgetListEntryBase<TYPE> extends WidgetContainer
 
         this.entry = entry;
         this.listIndex = listIndex;
+        this.selected = false;
     }
 
     @Nullable
@@ -24,5 +26,15 @@ public class WidgetListEntryBase<TYPE> extends WidgetContainer
     public int getListIndex()
     {
         return this.listIndex;
+    }
+
+    public boolean isSelected()
+    {
+        return this.selected;
+    }
+
+    public void setSelected(boolean selected)
+    {
+        this.selected = selected;
     }
 }

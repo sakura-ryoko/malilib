@@ -412,7 +412,7 @@ public abstract class WidgetFileBrowserBase extends WidgetListBase<DirectoryEntr
 
             return "";
         }
-	}
+    }
 
     public enum DirectoryEntryType
     {

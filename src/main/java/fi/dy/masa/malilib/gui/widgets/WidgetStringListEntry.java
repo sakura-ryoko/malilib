@@ -19,7 +19,7 @@ public class WidgetStringListEntry extends WidgetListEntryBase<String>
 //        super.render(ctx, selected);
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
+        if (selected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
             ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0707070);
         }
@@ -33,7 +33,7 @@ public class WidgetStringListEntry extends WidgetListEntryBase<String>
             ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0303030);
         }
 
-        if (selected)
+        if (selected || this.isSelected())
         {
             ctx.drawOutline(this.x, this.y, this.width, this.height, 0xFF90D0F0);
         }

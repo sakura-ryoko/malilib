@@ -56,6 +56,12 @@ public abstract class GuiTextInputBase extends GuiDialogBase
         this.createButton(x, y, ButtonType.CANCEL);
     }
 
+    @Override
+    protected void drawTitle(GuiContext ctx)
+    {
+//        this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 4, COLOR_WHITE);
+    }
+
     protected int createButton(int x, int y, ButtonType type)
     {
         ButtonGeneric button = new ButtonGeneric(x, y, -1, this.buttonHeight, type.getDisplayName());

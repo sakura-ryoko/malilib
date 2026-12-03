@@ -95,6 +95,22 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
                             {
                                 // IMPORTANT
                                 this.onEntryClicked(this.listContents.get(entryIndex), entryIndex);
+
+                                // FIXME for focus system / Browser Widget, etc.
+                                widget.setSelected(!widget.isSelected());
+
+                                // Unselect other widgets
+                                if (!this.allowMultiSelection)
+                                {
+                                    for (int j = 0; j < this.widgets.size(); j++)
+                                    {
+
+                                        if (j != i && this.widgets.get(j) instanceof WidgetListEntryBase<?> w2)
+                                        {
+                                            w2.setSelected(false);
+                                        }
+                                    }
+                                }
                             }
                         }
 

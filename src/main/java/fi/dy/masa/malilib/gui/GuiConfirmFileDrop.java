@@ -73,6 +73,12 @@ public class GuiConfirmFileDrop<T extends WidgetFileBrowserBase.FileFilter> exte
         this.createButton(x, y, buttonWidth, ButtonType.CANCEL);
     }
 
+    @Override
+    protected void drawTitle(GuiContext ctx)
+    {
+//        this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 4, COLOR_WHITE);
+    }
+
     public void setTextColor(int textColor)
     {
         this.textColor = textColor;
