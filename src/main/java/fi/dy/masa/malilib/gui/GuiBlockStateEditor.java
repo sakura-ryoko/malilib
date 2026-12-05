@@ -268,10 +268,6 @@ public class GuiBlockStateEditor extends GuiDialogSplitBase
 	{
 		if (this.getParent() != null)
 		{
-			// TODO sakura: decide whether or not this (0, 0) is better, it effectively
-			//  removes the "white outline" from buttons in the parent screen when you
-			//  hover over them. Would need to apply this to all GUIs that render their
-			//  parent
 			this.getParent().extractRenderState(ctx);
 		}
 
