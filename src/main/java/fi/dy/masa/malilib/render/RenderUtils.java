@@ -3,6 +3,7 @@ package fi.dy.masa.malilib.render;
 import java.util.*;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.ApiStatus;
@@ -151,7 +152,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutlinedBox(GuiContext ctx, int x, int y, int width, int height, int colorBg, int colorBorder)
@@ -164,7 +165,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutlinedBox(GuiContext ctx, int x, int y, int width, int height, float scale, int colorBg, int colorBorder)
@@ -177,7 +178,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutline(GuiContext ctx, int x, int y, int width, int height, int colorBorder)
@@ -186,7 +187,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutline(GuiContext ctx, int x, int y, int width, int height, float scale, int colorBorder)
@@ -195,7 +196,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutline(GuiContext ctx, int x, int y, int width, int height, int borderWidth, int colorBorder)
@@ -207,7 +208,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawOutline(GuiContext ctx, int x, int y, int width, int height, float scale, int borderWidth, int colorBorder)
@@ -219,7 +220,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawRect.
+	 * Use the {@link GuiContext} method instead.
 	 */
     @Deprecated(forRemoval = true)
     public static void drawRect(int x, int y, int width, int height, int color)
@@ -228,7 +229,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawRect.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawRect(int x, int y, int width, int height, int color, boolean depthMask)
@@ -237,7 +238,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawRect.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawRect(int x, int y, int width, int height, int color, float zLevel)
@@ -246,7 +247,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawRect.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawRect(int x, int y, int width, int height, int color, float zLevel, boolean depthMask)
@@ -255,7 +256,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawRect.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawRect(int x, int y, int width, int height, int color, float zLevel, float scale, boolean depthMask)
@@ -293,7 +294,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawRect(GuiContext ctx, int x, int y, int width, int height, int color)
@@ -302,7 +303,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
     @Deprecated
     public static void drawRect(GuiContext ctx, int x, int y, int width, int height, int color, float scale)
@@ -327,7 +328,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTextuedRect
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRect(Matrix4f posMatrix, int x, int y, int u, int v, int width, int height, VertexConsumer buffer)
@@ -336,17 +337,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTextuedRect
-	 *
-	 * @param posMatrix
-	 * @param x
-	 * @param y
-	 * @param u
-	 * @param v
-	 * @param width
-	 * @param height
-	 * @param color
-	 * @param buffer
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRect(Matrix4f posMatrix, int x, int y, int u, int v, int width, int height, int color, VertexConsumer buffer)
@@ -355,18 +346,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTextuedRect
-	 *
-	 * @param posMatrix
-	 * @param x
-	 * @param y
-	 * @param u
-	 * @param v
-	 * @param width
-	 * @param height
-	 * @param zLevel
-	 * @param color
-	 * @param buffer
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRect(Matrix4f posMatrix, int x, int y, int u, int v, int width, int height, float zLevel, int color, VertexConsumer buffer)
@@ -381,7 +361,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRect(GuiContext ctx, Identifier texture, int x, int y, int u, int v, int width, int height)
@@ -390,7 +370,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRect(GuiContext ctx, Identifier texture, int x, int y, int u, int v, int width, int height, float zLevel)
@@ -399,7 +379,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRect(GuiContext ctx, Identifier texture, int x, int y, int u, int v, int width, int height, float zLevel, int argb)
@@ -426,7 +406,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTexturedRectBatched
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRectBatched(int x, int y, int u, int v, int width, int height, VertexConsumer buffer)
@@ -435,7 +415,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTexturedRectBatched
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRectBatched(int x, int y, int u, int v, int width, int height, int argb, VertexConsumer buffer)
@@ -444,7 +424,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawTexturedRectBatched
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawTexturedRectBatched(int x, int y, int u, int v, int width, int height, float zLevel, int argb, VertexConsumer buffer)
@@ -458,7 +438,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRectBatched(GuiContext ctx, @Nonnull Pair<GpuTextureView, GpuSampler> pair, int x, int y, int u, int v, int width, int height)
@@ -467,7 +447,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRectBatched(GuiContext ctx, @Nonnull Pair<GpuTextureView, GpuSampler> pair, int x, int y, int u, int v, int width, int height, int argb)
@@ -476,7 +456,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawTexturedRectBatched(GuiContext ctx, @Nonnull Pair<GpuTextureView, GpuSampler> pair, int x, int y, int u, int v, int width, int height, float zLevel, int argb)
@@ -606,7 +586,7 @@ public class RenderUtils
 	}
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawGradientRectBatched(GuiContext ctx, float left, float top, float right, float bottom, int startColor, int endColor)
@@ -622,7 +602,7 @@ public class RenderUtils
     }
 
 	/**
-	 * Old DrawGradientRect
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated(forRemoval = true)
     public static void drawGradientRect(float left, float top, float right, float bottom, float zLevel, int startColor, int endColor)
@@ -664,7 +644,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawCenteredString(GuiContext ctx, int x, int y, int color, String text)
@@ -673,7 +653,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawHorizontalLine(GuiContext ctx, int x, int y, int width, int color)
@@ -682,7 +662,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void drawVerticalLine(GuiContext ctx, int x, int y, int height, int color)
@@ -691,7 +671,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void renderSprite(GuiContext ctx, Identifier atlas, Identifier texture, int x, int y, int width, int height)
@@ -708,7 +688,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void renderText(GuiContext ctx, int x, int y, int color, String text)
@@ -724,7 +704,7 @@ public class RenderUtils
     }
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
 	public static void renderText(GuiContext ctx, int x, int y, int color, Component text)
@@ -733,7 +713,7 @@ public class RenderUtils
 	}
 
 	/**
-	 * @implSpec Use the GuiContext method instead.
+	 * Use the {@link GuiContext} method instead.
 	 */
 	@Deprecated
     public static void renderText(GuiContext ctx, int x, int y, int color, List<String> lines)

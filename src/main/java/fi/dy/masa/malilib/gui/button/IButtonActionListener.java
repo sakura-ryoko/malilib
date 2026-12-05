@@ -1,7 +1,7 @@
 package fi.dy.masa.malilib.gui.button;
 
 /**
- * See {@link IButtonActionHandler} instead --
+ * Migrate to {@link IButtonActionHandler} instead
  */
 @Deprecated
 public interface IButtonActionListener extends IButtonActionHandler

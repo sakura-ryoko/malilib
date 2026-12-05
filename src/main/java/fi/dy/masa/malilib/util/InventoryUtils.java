@@ -8,6 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.apache.commons.lang3.math.Fraction;
 import org.apache.commons.lang3.tuple.Pair;
@@ -55,7 +56,9 @@ import fi.dy.masa.malilib.compat.carpet.CarpetCompat;
 import fi.dy.masa.malilib.mixin.entity.IMixinPlayerEntity;
 import fi.dy.masa.malilib.mixin.menu.*;
 import fi.dy.masa.malilib.render.InventoryOverlay;
+import fi.dy.masa.malilib.render.InventoryOverlaySlot;
 import fi.dy.masa.malilib.render.InventoryOverlayType;
+import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.DataEntityUtils;
 import fi.dy.masa.malilib.util.data.ItemType;
@@ -2340,22 +2343,194 @@ public class InventoryUtils
 
 		for (int i = 0; i < containerSize; i++)
 		{
-			Slot slot = slots.get(i);
-
-			if (slot.getContainerSlot() == slot.index ||
-				slot.getContainerSlot() > containerSize)
+			// Don't crash if the slots *happen* to be smaller than containerSize
+			if (slots.size() > i)
 			{
-				if (slot.hasItem() && !slot.isFake())
+				Slot slot = slots.get(i);
+
+				if (slot.getContainerSlot() == slot.index ||
+					slot.getContainerSlot() > containerSize)
 				{
-					list.set(i, slot.getItem().copy());
+					if (slot.hasItem() && !slot.isFake())
+					{
+						list.set(i, slot.getItem().copy());
+					}
+					else
+					{
+						list.set(i, ItemStack.EMPTY);
+					}
 				}
-				else
-				{
-					list.set(i, ItemStack.EMPTY);
-				}
+			}
+			else
+			{
+				list.set(i, ItemStack.EMPTY);
 			}
 		}
 
 		return list;
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv)
+	{
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, Set.of(), Color4f.ZERO, false);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots)
+	{
+		return getSlotsFromContainer(inv, disabledSlots, Set.of(), Color4f.ZERO, Set.of(), Color4f.ZERO, false);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	{
+		return getSlotsFromContainer(inv, Set.of(), bgSlots, bgColor, Set.of(), Color4f.ZERO, false);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	{
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, fgSlots, fgColor, fgBorder);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	{
+		return getSlotsFromContainer(inv, disabledSlots, bgSlots, bgColor, Set.of(), Color4f.ZERO, false);
+	}
+
+	/**
+	 * Build a List of InventoryOverlaySlot's with locked slots, or Highlight Colors
+	 * @param inv The Container
+	 * @param disabledSlots Any Locked Slots
+	 * @param bgSlots Any Slots that needs a Background Highlight
+	 * @param bgColor The Color to use for the Background Highlight
+	 * @param fgSlots Any Slots that needs a Foreground Highlight
+	 * @param fgColor The Color to use for the Foreground Highlight
+	 * @return -
+	 */
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	{
+		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+		for (int i = 0; i < inv.getContainerSize(); i++)
+		{
+			InventoryOverlaySlot result;
+			ItemStack stack = inv.getItem(i);
+
+			if (disabledSlots.contains(i))
+			{
+				result = InventoryOverlaySlot.LOCKED;
+			}
+			else if (stack.isEmpty())
+			{
+				result = InventoryOverlaySlot.EMPTY;
+			}
+			else
+			{
+				result = InventoryOverlaySlot.item(stack.copy());
+			}
+
+			if (bgSlots.contains(i))
+			{
+				result = result.withBackground(bgColor);
+			}
+
+			if (fgSlots.contains(i))
+			{
+				if (fgBorder)
+				{
+					result = result.withBorderedForeground(fgColor);
+				}
+				else
+				{
+					result = result.withForeground(fgColor);
+				}
+			}
+
+			builder.add(result);
+		}
+
+		return builder.build();
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv)
+	{
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, Set.of(), Color4f.ZERO, false);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots)
+	{
+		return getSlotsFromInventory(inv, disabledSlots, Set.of(), Color4f.ZERO, Set.of(), Color4f.ZERO, false);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	{
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, fgSlots, fgColor, fgBorder);
+	}
+
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	{
+		return getSlotsFromInventory(inv, disabledSlots, bgSlots, bgColor, Set.of(), Color4f.ZERO, false);
+	}
+
+	/**
+	 * Build a List of InventoryOverlaySlot's with locked slots, or Highlight Colors
+	 * @param inv The Inventory
+	 * @param disabledSlots Any Locked Slots
+	 * @param bgSlots Any Slots that needs a Background Highlight
+	 * @param bgColor The Color to use for the Background Highlight
+	 * @param fgSlots Any Slots that needs a Foreground Highlight
+	 * @param fgColor The Color to use for the Foreground Highlight
+	 * @return -
+	 */
+	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	{
+		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+		for (int i = 0; i < inv.size(); i++)
+		{
+			InventoryOverlaySlot result;
+			ItemStack stack = inv.get(i);
+
+			if (disabledSlots.contains(i))
+			{
+				result = InventoryOverlaySlot.LOCKED;
+			}
+			else if (stack.isEmpty())
+			{
+				result = InventoryOverlaySlot.EMPTY;
+			}
+			else
+			{
+				result = InventoryOverlaySlot.item(stack.copy());
+			}
+
+			if (bgSlots.contains(i))
+			{
+				result = result.withBackground(bgColor);
+			}
+
+			if (fgSlots.contains(i))
+			{
+				if (fgBorder)
+				{
+					result = result.withBorderedForeground(fgColor);
+				}
+				else
+				{
+					result = result.withForeground(fgColor);
+				}
+			}
+
+			builder.add(result);
+		}
+
+		return builder.build();
 	}
 }

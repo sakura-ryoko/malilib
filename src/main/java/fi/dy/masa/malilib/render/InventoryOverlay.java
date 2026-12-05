@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.google.common.collect.ImmutableList;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,6 +54,7 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
 import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.WorldUtils;
+import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.util.data.DataEntityUtils;
@@ -1065,6 +1067,60 @@ public class InventoryOverlay
 		}
 	}
 
+	public static void renderInventoryStacks(GuiContext ctx, InventoryOverlayType type, ImmutableList<InventoryOverlaySlot> slots, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
+	{
+		renderInventoryStacks(ctx, type, slots, startX, startY, slotsPerRow, startSlot, maxSlots, ctx.mouseX(), ctx.mouseY());
+	}
+
+	public static void renderInventoryStacks(GuiContext ctx, InventoryOverlayType type, ImmutableList<InventoryOverlaySlot> slots, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, double mouseX, double mouseY)
+	{
+		if (slots == null || slots.isEmpty())
+		{
+			// Only so this doesn't crash if inv was set to null
+			int totalSlots = maxSlots > 0 ? maxSlots : INV_PROPS_TEMP.totalSlots;
+			ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
+
+			for (int i = 0; i < totalSlots; i++)
+			{
+				builder.add(InventoryOverlaySlot.EMPTY);
+			}
+
+			slots = builder.build();
+		}
+
+		if (type == InventoryOverlayType.FURNACE && slots.size() >= 3)
+		{
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 8, startY + 8);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 8, startY + 44);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 68, startY + 26);
+		}
+		else if (type == InventoryOverlayType.BREWING_STAND && slots.size() >= 5)
+		{
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 47, startY + 42);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 70, startY + 49);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 93, startY + 42);
+			renderBatchedSlotAt(ctx, slots.get(3), startX + 70, startY +  8);
+			renderBatchedSlotAt(ctx, slots.get(4), startX +  8, startY +  8);
+		}
+		else
+		{
+			if (maxSlots < 0)
+			{
+				maxSlots = slots.size();
+			}
+
+			renderItemStacks(ctx, slots, startX, startY, slotsPerRow, startSlot, maxSlots);
+		}
+
+		if (hoveredStack != null)
+		{
+			var stack = hoveredStack.copy();
+			hoveredStack = null;
+			// Some mixin / side effects can happen here
+			renderStackToolTipStyled(ctx, (int) mouseX, (int) mouseY, stack);
+		}
+	}
+
 	public static void renderEquipmentStacks(GuiContext ctx, LivingEntity entity, int x, int y)
     {
         renderEquipmentStacks(ctx, entity, x, y, ctx.mouseX(), ctx.mouseY());
@@ -1158,7 +1214,86 @@ public class InventoryOverlay
         }
     }
 
-    public static void renderStackAt(GuiContext ctx, ItemStack stack, float x, float y, float scale)
+	/**
+	 * Renders an InventoryOverlaySlot List.
+	 *
+	 * @param ctx ()
+	 * @param items ()
+	 * @param startX ()
+	 * @param startY ()
+	 * @param slotsPerRow ()
+	 * @param startSlot ()
+	 * @param maxSlots ()
+	 */
+	public static void renderItemStacks(GuiContext ctx, ImmutableList<InventoryOverlaySlot> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
+	{
+		final int slots = items.size();
+		int x = startX;
+		int y = startY;
+
+		if (maxSlots < 0)
+		{
+			maxSlots = slots;
+		}
+
+		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
+		{
+			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
+			{
+				renderBatchedSlotAt(ctx, items.get(slot), x, y);
+				x += 18;
+			}
+
+			x = startX;
+			y += 18;
+		}
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y)
+	{
+		// Render behind the Item
+		if (slot.showBg())
+		{
+			renderBgHighlightAt(ctx, x, y, 16, slot.bgColor());
+		}
+
+		if (slot.locked())
+		{
+			renderLockedSlotAt(ctx, x - 1, y - 1, 1.0f);
+		}
+		else if (!slot.stack().isEmpty())
+		{
+			renderStackAt(ctx, slot.stack().copy(), x, y, 1.0f);
+		}
+
+		// Render Over the Item
+		if (slot.showFg())
+		{
+			renderFgHighlightAt(ctx, x, y, 16, slot.fgColor(), slot.fgBorder());
+		}
+	}
+
+	public static void renderBgHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color)
+	{
+		// 18x18 Slot with a olored inset
+		ctx.drawRect(x, y, size, size, color.getIntValue());
+	}
+
+	public static void renderFgHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border)
+	{
+		// 18x18 Slot with a colored inset, and optional border
+		if (border)
+		{
+			ctx.drawRect(x + 1, y + 1, size - 2, size - 2, color.getIntValue());
+			ctx.drawOutline(x, y, size, size, 1, color.getIntValue() | 0xFF000000);
+		}
+		else
+		{
+			ctx.drawRect(x, y, size, size, color.getIntValue());
+		}
+	}
+
+	public static void renderStackAt(GuiContext ctx, ItemStack stack, float x, float y, float scale)
     {
         renderStackAt(ctx, stack, x, y, scale, ctx.mouseX(), ctx.mouseY());
     }
