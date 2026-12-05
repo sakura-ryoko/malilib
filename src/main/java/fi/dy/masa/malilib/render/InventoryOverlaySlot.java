@@ -1,5 +1,6 @@
 package fi.dy.masa.malilib.render;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.GuiPipeline;
@@ -12,83 +13,92 @@ import fi.dy.masa.malilib.util.data.Color4f;
  * Used to Render Inventory Overlay slots with locks, and BG / FG colored highlights
  * @param stack
  * @param locked
- * @param showBg
- * @param showFg
- * @param bgColor
- * @param fgColor
- * @param bgBorder
- * @param fgBorder
+ * @param background
+ * @param foreground
  */
-public record InventoryOverlaySlot(ItemStack stack, boolean locked, boolean showBg, boolean showFg, Color4f bgColor, Color4f fgColor, boolean bgBorder, boolean fgBorder)
+public record InventoryOverlaySlot(@Nonnull ItemStack stack, boolean locked, @Nonnull Highlight background, @Nonnull Highlight foreground)
 {
-	public static final InventoryOverlaySlot EMPTY = new InventoryOverlaySlot(ItemStack.EMPTY, false, false, false, Color4f.ZERO, Color4f.ZERO, false, false);
-	public static final InventoryOverlaySlot LOCKED = new InventoryOverlaySlot(ItemStack.EMPTY, true, false, false, Color4f.ZERO, Color4f.ZERO, false, false);
+	public static final InventoryOverlaySlot EMPTY = new InventoryOverlaySlot(ItemStack.EMPTY, false, Highlight.EMPTY, Highlight.EMPTY);
+	public static final InventoryOverlaySlot LOCKED = new InventoryOverlaySlot(ItemStack.EMPTY, true, Highlight.EMPTY, Highlight.EMPTY);
 
 	public static InventoryOverlaySlot item(ItemStack stack)
 	{
-		return new InventoryOverlaySlot(stack, false, false, false, Color4f.ZERO, Color4f.ZERO, false, false);
+		return new InventoryOverlaySlot(stack, false, Highlight.EMPTY, Highlight.EMPTY);
 	}
 
-	public static InventoryOverlaySlot itemWithForeground(ItemStack stack, Color4f fgColor, boolean withBorder)
+	public static InventoryOverlaySlot itemWithForeground(@Nonnull ItemStack stack, @Nonnull Color4f color)
 	{
-		return new InventoryOverlaySlot(stack, false, false, true, Color4f.ZERO, fgColor, false, withBorder);
+		return new InventoryOverlaySlot(stack, false, Highlight.EMPTY, new Highlight(true, color, false, null));
 	}
 
-	public static InventoryOverlaySlot itemWithBackground(ItemStack stack, Color4f bgColor, boolean withBorder)
+	public static InventoryOverlaySlot itemWithForeground(@Nonnull ItemStack stack, @Nonnull Color4f color, boolean withBorder, @Nullable Color4f borderColor)
 	{
-		return new InventoryOverlaySlot(stack, false, true, false, bgColor, Color4f.ZERO, withBorder, false);
+		return new InventoryOverlaySlot(stack, false, Highlight.EMPTY, new Highlight(true, color, withBorder, borderColor));
+	}
+
+	public static InventoryOverlaySlot itemWithBackground(@Nonnull ItemStack stack, @Nonnull Color4f color)
+	{
+		return new InventoryOverlaySlot(stack, false, new Highlight(true, color, false, null), Highlight.EMPTY);
+	}
+
+	public static InventoryOverlaySlot itemWithBackground(@Nonnull ItemStack stack, @Nonnull Color4f color, boolean withBorder, @Nullable Color4f borderColor)
+	{
+		return new InventoryOverlaySlot(stack, false, new Highlight(true, color, withBorder, borderColor), Highlight.EMPTY);
 	}
 
 	public InventoryOverlaySlot withLock()
 	{
-		return new InventoryOverlaySlot(this.stack(), true, this.showBg(), this.showFg(), this.bgColor(), this.fgColor(), this.bgBorder(), this.fgBorder());
+		return new InventoryOverlaySlot(this.stack(), true, Highlight.EMPTY, Highlight.EMPTY);
 	}
 
-	public InventoryOverlaySlot withForeground(Color4f fgColor)
+	public InventoryOverlaySlot withForeground(@Nonnull Color4f color)
 	{
-		return new InventoryOverlaySlot(this.stack(), this.locked(), this.showBg(), true, this.bgColor(), fgColor, this.bgBorder(), this.fgBorder());
+		return new InventoryOverlaySlot(this.stack(), this.locked(), this.background(), new Highlight(true, color, false, null));
 	}
 
-	public InventoryOverlaySlot withBorderedForeground(Color4f fgColor)
+	public InventoryOverlaySlot withBorderedForeground(@Nonnull Color4f color)
 	{
-		return new InventoryOverlaySlot(this.stack(), this.locked(), this.showBg(), true, this.bgColor(), fgColor, this.bgBorder(), true);
+		return withBorderedForeground(color, null);
 	}
 
-	public InventoryOverlaySlot withBackground(Color4f bgColor)
+	public InventoryOverlaySlot withBorderedForeground(@Nonnull Color4f color, @Nullable Color4f borderColor)
 	{
-		return new InventoryOverlaySlot(this.stack(), this.locked(), true, this.showFg(), bgColor, this.fgColor(), this.bgBorder(), this.fgBorder());
+		return new InventoryOverlaySlot(this.stack(), this.locked(), this.background(), new Highlight(true, color, true, borderColor));
 	}
 
-	public InventoryOverlaySlot withBorderedBackground(Color4f bgColor)
+	public InventoryOverlaySlot withBackground(@Nonnull Color4f color)
 	{
-		return new InventoryOverlaySlot(this.stack(), this.locked(), true, this.showFg(), bgColor, this.fgColor(), true, this.fgBorder());
+		return new InventoryOverlaySlot(this.stack(), this.locked(), new Highlight(true, color, false, null), this.foreground());
 	}
 
-	public void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border)
+	public InventoryOverlaySlot withBorderedBackground(@Nonnull Color4f color)
 	{
-		this.renderHighlightAt(ctx, x, y, size, color, border, null);
+		return withBorderedBackground(color, null);
 	}
 
-	public void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border, @Nullable Color4f borderColor)
+	public InventoryOverlaySlot withBorderedBackground(@Nonnull Color4f color, @Nullable Color4f borderColor)
 	{
-		// 18x18 Slot with a colored inset, and optional fgBorder
-		if (border)
-		{
-			ctx.drawRect(x + 1, y + 1, size - 2, size - 2, color.getIntValue());
+		return new InventoryOverlaySlot(this.stack(), this.locked(), new Highlight(true, color, true, borderColor), this.foreground());
+	}
 
-			if (borderColor != null)
-			{
-				ctx.drawOutline(x, y, size, size, 1, borderColor.withAlpha(1.0f).getIntValue());
-			}
-			else
-			{
-				ctx.drawOutline(x, y, size, size, 1, color.getIntValue() | 0xFF000000);
-			}
-		}
-		else
-		{
-			ctx.drawRect(x, y, size, size, color.getIntValue());
-		}
+	public void renderForegroundHighlightAt(GuiContext ctx, int x, int y)
+	{
+		this.renderForegroundHighlightAt(ctx, x, y, 16);
+	}
+
+	public void renderForegroundHighlightAt(GuiContext ctx, int x, int y, int size)
+	{
+		this.foreground().renderHighlightAt(ctx, x, y, size);
+	}
+
+	public void renderBackgroundHighlightAt(GuiContext ctx, int x, int y)
+	{
+		this.renderBackgroundHighlightAt(ctx, x, y, 16);
+	}
+
+	public void renderBackgroundHighlightAt(GuiContext ctx, int x, int y, int size)
+	{
+		this.background().renderHighlightAt(ctx, x, y, size);
 	}
 
 	public void renderStackAt(GuiContext ctx, float x, float y)
@@ -120,5 +130,35 @@ public record InventoryOverlaySlot(ItemStack stack, boolean locked, boolean show
 		ctx.pose().scale(scale, scale);
 		ctx.blitSprite(GuiPipeline.TEXTURED, InventoryOverlay.TEXTURE_LOCKED_SLOT, 0, 0, 18, 18, color);
 		ctx.pose().popMatrix();
+	}
+
+	public record Highlight(boolean enabled, @Nonnull Color4f color, boolean border, @Nullable Color4f borderColor)
+	{
+		public static final Highlight EMPTY = new Highlight(false, Color4f.ZERO, false, null);
+
+		public void renderHighlightAt(GuiContext ctx, int x, int y, int size)
+		{
+			if (this.enabled())
+			{
+				// 18x18 Slot with a colored inset, and optional fgBorder
+				if (this.border())
+				{
+					ctx.drawRect(x + 1, y + 1, size - 2, size - 2, this.color().getIntValue());
+
+					if (this.borderColor() != null)
+					{
+						ctx.drawOutline(x, y, size, size, 1, this.borderColor().getIntValue() | 0xFF000000);
+					}
+					else
+					{
+						ctx.drawOutline(x, y, size, size, 1, this.color().getIntValue() | 0xFF000000);
+					}
+				}
+				else
+				{
+					ctx.drawRect(x, y, size, size, this.color().getIntValue());
+				}
+			}
+		}
 	}
 }

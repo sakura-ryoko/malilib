@@ -2372,30 +2372,30 @@ public class InventoryUtils
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv)
 	{
-		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots)
 	{
-		return getSlotsFromContainer(inv, disabledSlots, Set.of(), Color4f.ZERO, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromContainer(inv, disabledSlots, Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv,
 	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
 	{
-		return getSlotsFromContainer(inv, Set.of(), bgSlots, bgColor, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromContainer(inv, Set.of(), bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv,
 	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
 	{
-		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, fgSlots, fgColor, fgBorder);
+		return getSlotsFromContainer(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, fgSlots, fgColor, fgBorder, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots,
 	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
 	{
-		return getSlotsFromContainer(inv, disabledSlots, bgSlots, bgColor, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromContainer(inv, disabledSlots, bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	/**
@@ -2405,14 +2405,16 @@ public class InventoryUtils
 	 * @param bgSlots Any Slots that needs a Background Highlight
 	 * @param bgColor The Color to use for the Background Highlight
 	 * @param bgBorder Display a colored Border
+	 * @param bgBorderColor Optional Border color
 	 * @param fgSlots Any Slots that needs a Foreground Highlight
 	 * @param fgColor The Color to use for the Foreground Highlight
 	 * @param fgBorder Display a colored Border
+	 * @param fgBorderColor Optional Border color
 	 * @return -
 	 */
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromContainer(@Nonnull Container inv, @Nonnull Set<Integer> disabledSlots,
-	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder,
-	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder, @Nullable Color4f bgBorderColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder, @Nullable Color4f fgBorderColor)
 	{
 		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
 
@@ -2438,7 +2440,7 @@ public class InventoryUtils
 			{
 				if (bgBorder)
 				{
-					result = result.withBorderedBackground(bgColor);
+					result = result.withBorderedBackground(bgColor, bgBorderColor);
 				}
 				else
 				{
@@ -2450,7 +2452,7 @@ public class InventoryUtils
 			{
 				if (fgBorder)
 				{
-					result = result.withBorderedForeground(fgColor);
+					result = result.withBorderedForeground(fgColor, fgBorderColor);
 				}
 				else
 				{
@@ -2466,24 +2468,24 @@ public class InventoryUtils
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv)
 	{
-		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots)
 	{
-		return getSlotsFromInventory(inv, disabledSlots, Set.of(), Color4f.ZERO, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromInventory(inv, disabledSlots, Set.of(), Color4f.ZERO, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv,
-	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	                                                                        @Nonnull Set<Integer> fgSlots, @Nonnull Color4f fgColor, boolean fgBorder)
 	{
-		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, fgSlots, fgColor, fgBorder);
+		return getSlotsFromInventory(inv, Set.of(), Set.of(), Color4f.ZERO, false, null, fgSlots, fgColor, fgBorder, null);
 	}
 
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
-	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor)
+	                                                                        @Nonnull Set<Integer> bgSlots, @Nonnull Color4f bgColor)
 	{
-		return getSlotsFromInventory(inv, disabledSlots, bgSlots, bgColor, false, Set.of(), Color4f.ZERO, false);
+		return getSlotsFromInventory(inv, disabledSlots, bgSlots, bgColor, false, null, Set.of(), Color4f.ZERO, false, null);
 	}
 
 	/**
@@ -2493,14 +2495,16 @@ public class InventoryUtils
 	 * @param bgSlots Any Slots that needs a Background Highlight
 	 * @param bgColor The Color to use for the Background Highlight
 	 * @param bgBorder Display a colored Border
+	 * @param bgBorderColor Optional Border color
 	 * @param fgSlots Any Slots that needs a Foreground Highlight
 	 * @param fgColor The Color to use for the Foreground Highlight
 	 * @param fgBorder Display a colored Border
+	 * @param fgBorderColor Optional Border color
 	 * @return -
 	 */
 	public static ImmutableList<InventoryOverlaySlot> getSlotsFromInventory(@Nonnull NonNullList<ItemStack> inv, @Nonnull Set<Integer> disabledSlots,
-	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder,
-	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder)
+	                                                                        @Nonnull Set<Integer> bgSlots, Color4f bgColor, boolean bgBorder, @Nullable Color4f bgBorderColor,
+	                                                                        @Nonnull Set<Integer> fgSlots, Color4f fgColor, boolean fgBorder, @Nullable Color4f fgBorderColor)
 	{
 		ImmutableList.Builder<InventoryOverlaySlot> builder = ImmutableList.builder();
 
@@ -2526,7 +2530,7 @@ public class InventoryUtils
 			{
 				if (bgBorder)
 				{
-					result = result.withBorderedBackground(bgColor);
+					result = result.withBorderedBackground(bgColor, bgBorderColor);
 				}
 				else
 				{
@@ -2538,7 +2542,7 @@ public class InventoryUtils
 			{
 				if (fgBorder)
 				{
-					result = result.withBorderedForeground(fgColor);
+					result = result.withBorderedForeground(fgColor, fgBorderColor);
 				}
 				else
 				{
