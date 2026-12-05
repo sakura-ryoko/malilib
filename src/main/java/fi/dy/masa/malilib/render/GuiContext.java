@@ -67,6 +67,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		this.deferredTooltip = from.deferredTooltip;
 		this.hoveredTextStyle = from.hoveredTextStyle;
 		this.preeditOverlay = from.preeditOverlay;
+		this.pose.set(from.pose);
 	}
 
 	/**

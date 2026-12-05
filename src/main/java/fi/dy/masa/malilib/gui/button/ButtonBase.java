@@ -54,6 +54,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
 
         this.displayString = text;
         this.hoverHelp = ImmutableList.of(StringUtils.translate("malilib.gui.button.hover.hold_shift_for_info"));
+        this.setActionListener(actionListener);
     }
 
     public ButtonBase setActionListener(@Nullable IButtonActionHandler actionListener)
