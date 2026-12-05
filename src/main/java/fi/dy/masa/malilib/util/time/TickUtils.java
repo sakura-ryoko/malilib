@@ -393,6 +393,13 @@ public class TickUtils
                 {
                     final long elapsed = timeUpdate - this.lastNanoTick;
 
+                    // Vanilla only sends time updates every 20 ticks, but some servers send them
+                    // every tick (Purpur for example), which would leave only one tick per measurement
+                    if (elapsed > 0 && elapsed < 20)
+                    {
+                        return;
+                    }
+
                     if (elapsed > 0)
                     {
                         // Check if Remote Server Direct Data is stale, and
