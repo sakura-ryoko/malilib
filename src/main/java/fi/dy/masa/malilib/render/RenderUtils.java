@@ -160,7 +160,7 @@ public class RenderUtils
         // Draw the background
         drawRect(ctx, x, y, width, height, colorBg);
 
-        // Draw the border
+        // Draw the fgBorder
         drawOutline(ctx, x - 1, y - 1, width + 2, height + 2, colorBorder);
     }
 
@@ -173,7 +173,7 @@ public class RenderUtils
         // Draw the background
         drawRect(ctx, x, y, width, height, colorBg, scale);
 
-        // Draw the border
+        // Draw the fgBorder
         drawOutline(ctx, x - 1, y - 1, width + 2, height + 2, scale, colorBorder);
     }
 

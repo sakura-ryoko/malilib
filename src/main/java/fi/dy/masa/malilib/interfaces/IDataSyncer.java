@@ -54,6 +54,7 @@ import fi.dy.masa.malilib.util.data_syncer.EntityDataRequestTracker;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
 import fi.dy.masa.malilib.util.nbt.NbtView;
+import fi.dy.masa.malilib.util.time.TickUtils;
 
 /**
  * Used as a common Server Data Syncer interface used by the IInventoryOverlayHandler Interface.
@@ -323,6 +324,7 @@ public interface IDataSyncer
 	@Nullable
 	default Pair<BlockEntity, CompoundData> requestBlockEntity(Level world, BlockPos pos)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -416,6 +418,7 @@ public interface IDataSyncer
 	 */
 	default @Nullable Pair<BlockEntity, CompoundData> refreshBlockEntityFromWorld(Level world, BlockPos pos)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world != null && world.getBlockState(pos).hasBlockEntity())
 		{
 			BlockEntity be = world.getChunkAt(pos).getBlockEntity(pos);
@@ -446,7 +449,7 @@ public interface IDataSyncer
 	default boolean requestBlockEntityFromLocalServer(Minecraft mc, Level world, BlockPos pos)
 	{
 		if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null &&
-				!mc.getSingleplayerServer().isSameThread())
+			!mc.getSingleplayerServer().isSameThread())
 		{
 			mc.getSingleplayerServer().execute(() ->
 			                                   {
@@ -487,6 +490,7 @@ public interface IDataSyncer
 	@Nullable
 	default Pair<Entity, CompoundData> requestEntity(Level world, int entityId)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -570,6 +574,7 @@ public interface IDataSyncer
 	 */
 	default @Nullable Pair<Entity, CompoundData> refreshEntityFromWorld(Level world, int entityId)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world != null)
 		{
 			Entity entity = world.getEntity(entityId);
@@ -604,7 +609,7 @@ public interface IDataSyncer
 	default boolean requestEntityFromLocalServer(Minecraft mc, Level world, int entityId)
 	{
 		if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null &&
-				!this.isOnLocalServerThread())
+			!this.isOnLocalServerThread())
 		{
 			mc.getSingleplayerServer().execute(() ->
 			                                   {
@@ -635,6 +640,7 @@ public interface IDataSyncer
 	@Nullable
 	default Container getBlockInventory(Level world, BlockPos pos, boolean useNbt)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();
@@ -827,6 +833,7 @@ public interface IDataSyncer
 	@Nullable
 	default Container getEntityInventory(Level world, int entityId, boolean useData)
 	{
+		if (Minecraft.getInstance().hasSingleplayerServer() && TickUtils.isSprinting()) { return null; }
 		if (world == null)
 		{
 			world = this.getBestWorld();

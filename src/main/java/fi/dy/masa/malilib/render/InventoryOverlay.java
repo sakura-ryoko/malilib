@@ -1,5 +1,6 @@
 package fi.dy.masa.malilib.render;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -1251,41 +1252,53 @@ public class InventoryOverlay
 
 	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y)
 	{
+		renderBatchedSlotAt(ctx, slot, x, y, null);
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, @Nullable Color4f borderColor)
+	{
 		// Render behind the Item
 		if (slot.showBg())
 		{
-			renderBgHighlightAt(ctx, x, y, 16, slot.bgColor());
+			slot.renderHighlightAt(ctx, x, y, 16, slot.bgColor(), slot.bgBorder(), borderColor);
 		}
 
 		if (slot.locked())
 		{
-			renderLockedSlotAt(ctx, x - 1, y - 1, 1.0f);
+			slot.renderLockedSlotAt(ctx, x - 1, y - 1);
 		}
 		else if (!slot.stack().isEmpty())
 		{
-			renderStackAt(ctx, slot.stack().copy(), x, y, 1.0f);
+			slot.renderStackAt(ctx, x, y);
 		}
 
 		// Render Over the Item
 		if (slot.showFg())
 		{
-			renderFgHighlightAt(ctx, x, y, 16, slot.fgColor(), slot.fgBorder());
+			slot.renderHighlightAt(ctx, x, y, 16, slot.fgColor(), slot.fgBorder(), borderColor);
 		}
 	}
 
-	public static void renderBgHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color)
+	public static void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border)
 	{
-		// 18x18 Slot with a olored inset
-		ctx.drawRect(x, y, size, size, color.getIntValue());
+		renderHighlightAt(ctx, x, y, size, color, border, null);
 	}
 
-	public static void renderFgHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border)
+	public static void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color, boolean border, @Nullable Color4f borderColor)
 	{
 		// 18x18 Slot with a colored inset, and optional border
 		if (border)
 		{
 			ctx.drawRect(x + 1, y + 1, size - 2, size - 2, color.getIntValue());
-			ctx.drawOutline(x, y, size, size, 1, color.getIntValue() | 0xFF000000);
+
+			if (borderColor != null)
+			{
+				ctx.drawOutline(x, y, size, size, 1, borderColor.withAlpha(1.0f).getIntValue());
+			}
+			else
+			{
+				ctx.drawOutline(x, y, size, size, 1, color.getIntValue() | 0xFF000000);
+			}
 		}
 		else
 		{

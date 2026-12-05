@@ -283,7 +283,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		// Draw the background
 		drawRect(x, y, width, height, colorBg);
 
-		// Draw the border
+		// Draw the fgBorder
 		drawOutline(x - 1, y - 1, width + 2, height + 2, colorBorder);
 	}
 
@@ -292,7 +292,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		// Draw the background
 		drawRect(x, y, width, height, colorBg, scale);
 
-		// Draw the border
+		// Draw the fgBorder
 		drawOutline(x - 1, y - 1, width + 2, height + 2, scale, colorBorder);
 	}
 
