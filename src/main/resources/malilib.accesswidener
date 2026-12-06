@@ -34,3 +34,4 @@ accessible method net/minecraft/client/renderer/LevelRenderer frameHasAlwaysOnTo
 accessible method net/minecraft/client/renderer/LevelRenderer executeAlwaysOnTop (Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/pipeline/RenderTarget;Z)V
 transitive-accessible field net/minecraft/client/MouseHandler xpos D
 transitive-accessible field net/minecraft/client/MouseHandler ypos D
+mutable field net/minecraft/client/main/GameConfig$GameData offlineDeveloperMode Z

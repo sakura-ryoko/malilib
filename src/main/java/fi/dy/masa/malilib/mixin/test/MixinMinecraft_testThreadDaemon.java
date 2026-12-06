@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = Minecraft.class, priority = 1001)
-public abstract class MixinMinecraft_test
+public abstract class MixinMinecraft_testThreadDaemon
 {
 	@Inject(method = "stop", at = @At("HEAD"))
 	private void malilib_onStop(CallbackInfo ci)
