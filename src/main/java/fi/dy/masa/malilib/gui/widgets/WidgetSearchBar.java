@@ -57,6 +57,16 @@ public class WidgetSearchBar extends WidgetBase
         }
     }
 
+    public void setSearchBoxFocused(boolean focused)
+    {
+        this.searchBox.setFocused(focused);
+    }
+
+    public boolean isSearchBoxFocused()
+    {
+        return this.searchBox.isFocusedWrapper();
+    }
+
     @Override
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
