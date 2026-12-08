@@ -447,9 +447,11 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
             if (input.key() == ScanCodes.SCAN_TAB)
             {
                 List<WidgetBase> textFields = this.widgets.stream().filter(it -> it instanceof TextFieldWrapper<?> || it instanceof TextFieldMultiLineWrapper<?>).toList();
-                int index = this.widgets.indexOf(wrapper);
-                int nextIndex = index + 1;
-                this.focusedWidget = textFields.get(nextIndex);
+                int index = textFields.indexOf(wrapper);
+                int direction = InputUtils.isShiftDown() ? -1 : 1;
+                int nextIndex = (index + direction) % textFields.size();
+                if (nextIndex == -1) nextIndex += textFields.size();
+                this.setFocusedWidget(textFields.get(nextIndex));
             }
         }
 
