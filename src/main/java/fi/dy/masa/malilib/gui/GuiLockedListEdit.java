@@ -140,7 +140,7 @@ public class GuiLockedListEdit extends GuiListBase<String, WidgetLockedListEditE
     @Override
     protected void drawTitle(GuiContext ctx)
     {
-        this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
+        ctx.drawStringWithShadow(this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
     }
 
     @Override

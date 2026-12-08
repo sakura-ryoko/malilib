@@ -183,22 +183,22 @@ public abstract class WidgetBase
 
     public void drawString(GuiContext ctx, int x, int y, int color, String text)
     {
-	    ctx.drawString(this.textRenderer, text, x, y, color, false);
+	    ctx.drawString(text, x, y, color, false);
     }
 
     public void drawCenteredString(GuiContext ctx, int x, int y, int color, String text)
     {
-	    ctx.drawString(this.textRenderer, text, x - this.getStringWidth(text) / 2, y, color, false);
+	    ctx.drawString(text, x - this.getStringWidth(text) / 2, y, color, false);
     }
 
     public void drawStringWithShadow(GuiContext ctx, int x, int y, int color, String text)
     {
-	    ctx.text(this.textRenderer, text, x, y, color);
+	    ctx.drawStringWithShadow(text, x, y, color);
     }
 
     public void drawCenteredStringWithShadow(GuiContext ctx, int x, int y, int color, String text)
     {
-	    ctx.centeredText(this.textRenderer, text, x, y, color);
+	    ctx.drawCenteredString(text, x, y, color);
     }
 
     public void drawBackgroundMask(GuiContext ctx)

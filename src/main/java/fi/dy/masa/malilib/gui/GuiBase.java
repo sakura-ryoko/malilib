@@ -447,8 +447,15 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
             if (input.key() == ScanCodes.SCAN_TAB)
             {
                 List<WidgetBase> textFields = this.widgets.stream().filter(it -> it instanceof TextFieldWrapper<?> || it instanceof TextFieldMultiLineWrapper<?>).toList();
-                int index = this.widgets.indexOf(wrapper);
-                int nextIndex = index + 1;
+                int index = textFields.indexOf(wrapper);
+                int direction = InputUtils.isShiftDown() ? -1 : 1;
+                int nextIndex = (index + direction) % textFields.size();
+
+                if (nextIndex == -1)
+                {
+                    nextIndex = textFields.size() - 1;
+                }
+
                 this.focusedWidget = textFields.get(nextIndex);
             }
         }
@@ -667,7 +674,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 
     protected void drawTitle(GuiContext ctx)
     {
-        this.drawString(ctx, this.getTitleString(), LEFT, TOP, COLOR_WHITE);
+        ctx.drawString(this.getTitleString(), LEFT, TOP, COLOR_WHITE);
     }
 
     protected void drawContents(GuiContext ctx)
@@ -758,16 +765,27 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
+    /**
+     * @implNote Utilize {@link GuiContext} when possible
+     */
     public int getStringWidth(String text)
     {
         return this.font.width(text);
     }
 
+    /**
+     * @implNote Utilize {@link GuiContext} when possible
+     */
+    @Deprecated
     public void drawString(GuiContext ctx, String text, int x, int y, int color)
     {
-	    ctx.text(ctx.fontRenderer(), text, x, y, color, false);
+        ctx.text(ctx.fontRenderer(), text, x, y, color, false);
     }
 
+    /**
+     * @implNote Utilize {@link GuiContext} when possible
+     */
+    @Deprecated
     public void drawStringWithShadow(GuiContext ctx, String text, int x, int y, int color)
     {
         ctx.text(ctx.fontRenderer(), text, x, y, color, true);
@@ -791,7 +809,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     }
 
     /**
-     * See {@link InputUtils}
+     * @implNote See {@link InputUtils}
      */
     @Deprecated
 	public static boolean isShiftDown()
@@ -800,7 +818,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 	}
 
     /**
-     * See {@link InputUtils}
+     * @implNote See {@link InputUtils}
      */
     @Deprecated
 	public static boolean isCtrlDown()
@@ -809,7 +827,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 	}
 
     /**
-     * See {@link InputUtils}
+     * @implNote See {@link InputUtils}
      */
     @Deprecated
 	public static boolean isAltDown()

@@ -3,7 +3,6 @@ package fi.dy.masa.malilib.render;
 import java.util.*;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.ApiStatus;
@@ -30,7 +29,6 @@ import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -73,7 +71,6 @@ import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.HudAlignment;
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.interfaces.IGuiRendererInvoker;
 import fi.dy.masa.malilib.mixin.gui.IMixinGuiRenderer;
 import fi.dy.masa.malilib.mixin.render.IMixinGameRenderer;
@@ -478,7 +475,7 @@ public class RenderUtils
     {
         if (textLines.isEmpty() == false && GuiUtils.getCurrentScreen() != null)
         {
-            Font font = mc().font;
+//            Font font = mc().font;
             int maxLineLength = 0;
             int maxWidth = GuiUtils.getCurrentScreen().width;
             List<String> linesNew = new ArrayList<>();
@@ -489,7 +486,7 @@ public class RenderUtils
 
                 for (String line : lines)
                 {
-                    int length = font.width(line);
+                    int length = ctx.getStringWidth(line);
 
                     if (length > maxLineLength)
                     {
@@ -502,7 +499,7 @@ public class RenderUtils
 
             textLines = linesNew;
 
-            final int lineHeight = font.lineHeight + 1;
+            final int lineHeight = ctx.lineHeight() + 1;
             int textHeight = textLines.size() * lineHeight - 2;
             int textStartX = x + 4;
             int textStartY = Math.max(8, y - textHeight - 6);
@@ -533,7 +530,7 @@ public class RenderUtils
             for (int i = 0; i < textLines.size(); ++i)
             {
                 String str = textLines.get(i);
-	            ctx.text(font, str, textStartX, textStartY, 0xFFFFFFFF, false);
+	            ctx.drawString(str, textStartX, textStartY, 0xFFFFFFFF, false);
                 textStartY += lineHeight;
             }
 
@@ -753,9 +750,9 @@ public class RenderUtils
                                  boolean useBackground, boolean useShadow, boolean useStatusShift,
                                  List<String> lines)
     {
-        Font fontRenderer = mc().font;
+//        Font fontRenderer = mc().font;
         final int scaledWidth = GuiUtils.getScaledWindowWidth();
-        final int lineHeight = fontRenderer.lineHeight + 2;
+        final int lineHeight = ctx.lineHeight() + 2;
         final int contentHeight = lines.size() * lineHeight - 2;
         final int bgMargin = 2;
 
@@ -792,7 +789,7 @@ public class RenderUtils
 
         for (String line : lines)
         {
-            final int width = fontRenderer.width(line);
+            final int width = ctx.getStringWidth(line);
 
             switch (alignment)
             {
@@ -816,10 +813,10 @@ public class RenderUtils
             if (useBackground)
             {
 //                drawRect(drawContext, x - bgMargin, y - bgMargin, width + bgMargin, bgMargin + fontRenderer.fontHeight, backgroundColor, (float) (scale * 2));
-                drawRect(ctx, x - bgMargin, y - bgMargin, width + bgMargin, bgMargin + fontRenderer.lineHeight, bgColor);
+                drawRect(ctx, x - bgMargin, y - bgMargin, width + bgMargin, bgMargin + ctx.lineHeight(), bgColor);
             }
 
-	        ctx.text(fontRenderer, line, x, y, textColor, useShadow);
+	        ctx.drawString(line, x, y, textColor, useShadow);
         }
 
         if (scaled)
