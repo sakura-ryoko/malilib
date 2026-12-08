@@ -461,7 +461,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
                 int index = textFields.indexOf(wrapper);
                 int direction = InputUtils.isShiftDown() ? -1 : 1;
                 int nextIndex = (index + direction) % textFields.size();
-                if (nextIndex == -1) nextIndex += textFields.size();
+                if (nextIndex == -1) nextIndex = textFields.size() -1;
                 this.setFocusedWidget(textFields.get(nextIndex));
             }
         }
