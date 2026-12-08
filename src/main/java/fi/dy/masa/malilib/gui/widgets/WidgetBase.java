@@ -148,6 +148,17 @@ public abstract class WidgetBase
         return false;
     }
 
+
+    public boolean onKeyReleased(KeyEvent input)
+    {
+        return this.onKeyReleasedImpl(input);
+    }
+
+	private boolean onKeyReleasedImpl(KeyEvent input)
+    {
+		return false;
+	}
+
     public boolean onCharTyped(CharacterEvent input)
     {
         return this.onCharTypedImpl(input);

@@ -326,6 +326,17 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     }
 
     @Override
+    public boolean keyReleased(@NotNull KeyEvent input) {
+
+        if (this.onKeyReleased(input))
+        {
+            return true;
+        }
+
+        return super.keyReleased(input);
+    }
+
+    @Override
     public boolean charTyped(@NotNull CharacterEvent input)
     {
         // This is an ugly fix for the issue that the key press from the hotkey that
