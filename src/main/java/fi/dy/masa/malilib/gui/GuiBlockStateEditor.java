@@ -140,7 +140,7 @@ public class GuiBlockStateEditor extends GuiDialogSplitBase
 		this.textFieldBlockName.textField().setCursorPosition(oldWidget.getCursorPosition());
 		this.textFieldBlockName.textField().setHighlightPos(oldWidget.getCursorPosition());
 //		this.textFieldBlockName.setHighlightPos(oldWidget.highl);
-		this.focusedWidget = this.textFieldBlockName;
+		this.setFocusedWidget(this.textFieldBlockName);
 	}
 
 	private void addBlockName(int x, int y)

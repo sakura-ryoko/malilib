@@ -67,6 +67,7 @@ public class TextFieldWrapper<T extends GuiTextFieldGeneric> extends WidgetBase
 		return this.textField.isFocused();
 	}
 
+	@Override
 	public void setFocused(boolean isFocused)
 	{
 		this.textField.setFocused(isFocused);

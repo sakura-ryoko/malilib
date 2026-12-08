@@ -120,7 +120,7 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
                             this.widgetSearchBar.setSearchBoxFocused(false);
                         }
 
-                        this.focusedWidget = widget;
+                        this.setFocusedWidget(widget);
                         return widget.onMouseClicked(click, doubleClick);
                     }
                 }

@@ -20,6 +20,7 @@ public abstract class WidgetBase
     protected int y;
     protected int width;
     protected int height;
+    protected boolean focused;
 
     public WidgetBase(int x, int y, int width, int height)
     {
@@ -140,7 +141,11 @@ public abstract class WidgetBase
 
     public boolean onKeyTyped(KeyEvent input)
     {
-        return this.onKeyTypedImpl(input);
+        if (this.isFocused())
+        {
+            return this.onKeyTypedImpl(input);
+        }
+        return false;
     }
 
     protected boolean onKeyTypedImpl(KeyEvent input)
@@ -159,7 +164,7 @@ public abstract class WidgetBase
 		return false;
 	}
 
-    public boolean onCharTyped(CharacterEvent input)
+	public boolean onCharTyped(CharacterEvent input)
     {
         return this.onCharTypedImpl(input);
     }
@@ -232,4 +237,35 @@ public abstract class WidgetBase
             this.guiContext = ctx;
         }
     }
+
+    public void setFocused(boolean newFocus)
+    {
+        if (this.focused != newFocus)
+        {
+            this.focused = newFocus;
+            if (newFocus)
+            {
+                this.onFocus();
+            }
+            else
+            {
+                this.onUnfocus();
+            }
+        }
+    }
+
+    public void onFocus()
+    {
+
+    }
+
+    public void onUnfocus()
+    {
+
+    }
+
+	public boolean isFocused()
+    {
+		return this.focused;
+	}
 }
