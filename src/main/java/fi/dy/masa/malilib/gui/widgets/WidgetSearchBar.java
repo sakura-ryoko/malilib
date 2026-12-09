@@ -136,6 +136,20 @@ public class WidgetSearchBar extends WidgetBase
     }
 
     @Override
+    public boolean onMouseDragged(MouseButtonEvent click, double dragXAmount, double dragYAmount)
+    {
+        if (this.isFocused() && this.searchOpen)
+        {
+            if (this.searchBox.mouseDragged(click, dragXAmount, dragYAmount))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
     public void render(GuiContext ctx, boolean selected)
     {
         super.render(ctx, selected);
