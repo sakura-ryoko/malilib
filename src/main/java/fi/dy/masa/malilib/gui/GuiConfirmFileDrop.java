@@ -127,12 +127,12 @@ public class GuiConfirmFileDrop<T extends WidgetFileBrowserBase.FileFilter> exte
         ctx.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight, 0xF0000000, COLOR_HORIZONTAL_BAR);
 
         // Draw the title
-        this.drawStringWithShadow(ctx, this.getTitleString(), this.dialogLeft + 10, this.dialogTop + 4, COLOR_WHITE);
+        ctx.drawStringWithShadow(this.getTitleString(), this.dialogLeft + 10, this.dialogTop + 4, COLOR_WHITE);
         int y = this.dialogTop + 20;
 
         for (String text : this.messageLines)
         {
-            this.drawString(ctx, text, this.dialogLeft + 10, y, this.textColor);
+            ctx.drawString(text, this.dialogLeft + 10, y, this.textColor);
             y += this.fontHeight + 1;
         }
 

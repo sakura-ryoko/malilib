@@ -18,7 +18,7 @@ public abstract class MixinMinecraft_offlineDeveloperMode
 	@Inject(method = "<init>", at = @At("HEAD"))
 	private static void malilib_enableOfflineMode(GameConfig gameConfig, CallbackInfo ci)
 	{
-		if (MaLiLibReference.DEBUG_MODE && MaLiLibReference.RUNNING_IN_IDE && !gameConfig.game.offlineDeveloperMode)
+		if (MaLiLibReference.RUNNING_IN_IDE && !gameConfig.game.offlineDeveloperMode)
 		{
 			gameConfig.game.offlineDeveloperMode = true;
 		}

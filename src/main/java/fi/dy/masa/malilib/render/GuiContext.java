@@ -617,6 +617,56 @@ public class GuiContext extends GuiGraphicsExtractor
 	 * ==========================================================================================>>>
 	 */
 
+	public int lineHeight()
+	{
+		return this.fontRenderer().lineHeight;
+	}
+
+	public int getStringWidth(final String str)
+	{
+		return this.fontRenderer().width(str);
+	}
+
+	public int getStringWidth(final Component text)
+	{
+		return this.fontRenderer().width(text);
+	}
+
+	public int getStringWidth(final FormattedCharSequence text)
+	{
+		return this.fontRenderer().width(text);
+	}
+
+	public void drawString(@Nullable final String str, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, true);
+	}
+
+	public void drawString(@Nullable final String str, final int x, final int y, final int color, final boolean shadow)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, shadow);
+	}
+
+	public void drawString(final FormattedCharSequence str, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, true);
+	}
+
+	public void drawString(final FormattedCharSequence str, final int x, final int y, final int color, final boolean shadow)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, shadow);
+	}
+
+	public void drawString(final Component str, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, true);
+	}
+
+	public void drawString(final Component str, final int x, final int y, final int color, final boolean shadow)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, shadow);
+	}
+
 	public void drawString(final Font font, @Nullable final String str, final int x, final int y, final int color)
 	{
 		this.text(font, str, x, y, color, true);
@@ -647,6 +697,51 @@ public class GuiContext extends GuiGraphicsExtractor
 		this.text(font, str, x, y, color, shadow);
 	}
 
+	public void drawStringWithShadow(final String str, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), str, x, y, color, true);
+	}
+
+	public void drawStringWithShadow(final Component text, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), text, x, y, color, true);
+	}
+
+	public void drawStringWithShadow(final FormattedCharSequence text, final int x, final int y, final int color)
+	{
+		this.text(this.fontRenderer(), text, x, y, color, true);
+	}
+
+	public void drawStringWithShadow(final Font font, final String str, final int x, final int y, final int color)
+	{
+		this.text(font, str, x, y, color, true);
+	}
+
+	public void drawStringWithShadow(final Font font, final Component text, final int x, final int y, final int color)
+	{
+		this.text(font, text, x, y, color, true);
+	}
+
+	public void drawStringWithShadow(final Font font, final FormattedCharSequence text, final int x, final int y, final int color)
+	{
+		this.text(font, text, x, y, color, true);
+	}
+
+	public void drawCenteredString(final String str, final int x, final int y, final int color)
+	{
+		this.centeredText(this.fontRenderer(), str, x, y, color);
+	}
+
+	public void drawCenteredString(final Component text, final int x, final int y, final int color)
+	{
+		this.centeredText(this.fontRenderer(), text, x, y, color);
+	}
+
+	public void drawCenteredString(final FormattedCharSequence text, final int x, final int y, final int color)
+	{
+		this.centeredText(this.fontRenderer(), text, x, y, color);
+	}
+
 	public void drawCenteredString(final Font font, final String str, final int x, final int y, final int color)
 	{
 		this.centeredText(font, str, x, y, color);
@@ -667,9 +762,44 @@ public class GuiContext extends GuiGraphicsExtractor
 		this.item(stack, x, y);
 	}
 
+	public void renderItemDecorations(final ItemStack stack, final int x, final int y)
+	{
+		this.itemDecorations(this.fontRenderer(), stack, x, y);
+	}
+
 	public void renderItemDecorations(final Font font, final ItemStack stack, final int x, final int y)
 	{
 		this.itemDecorations(font, stack, x, y);
+	}
+
+	public void renderTooltip(final Component text, final int xo, final int yo)
+	{
+		this.setTooltipForNextFrame(this.fontRenderer(), text, xo, yo, null);
+	}
+
+	public void renderTooltip(final Component text, final int xo, final int yo, @Nullable final Identifier style)
+	{
+		this.setTooltipForNextFrame(this.fontRenderer(), text, xo, yo, style);
+	}
+
+	public void renderTooltip(final List<Component> lines, final int xo, final int yo)
+	{
+		this.setComponentTooltipForNextFrame(this.fontRenderer(), lines, xo, yo, null);
+	}
+
+	public void renderTooltip(final List<Component> lines, final int xo, final int yo, @Nullable final Identifier style)
+	{
+		this.setComponentTooltipForNextFrame(this.fontRenderer(), lines, xo, yo, style);
+	}
+
+	public void renderTooltip(final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, @Nullable final Identifier style)
+	{
+		this.tooltip(this.fontRenderer(), lines, xo, yo, positioner, style, 0);
+	}
+
+	public void renderTooltip(final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, @Nullable final Identifier style, int extraSpace)
+	{
+		this.tooltip(this.fontRenderer(), lines, xo, yo, positioner, style, extraSpace);
 	}
 
 	public void renderTooltip(final Font font, final Component text, final int xo, final int yo)

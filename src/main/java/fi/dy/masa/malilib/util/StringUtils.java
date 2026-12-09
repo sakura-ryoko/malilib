@@ -896,7 +896,7 @@ public class StringUtils
     @Deprecated
     public static void drawString(GuiContext ctx, int x, int y, int color, String text)
     {
-	    ctx.drawString(ctx.fontRenderer(), text, x, y, color, false);
+	    ctx.drawString(text, x, y, color, false);
     }
 
     /**

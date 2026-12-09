@@ -135,7 +135,7 @@ public class GuiTableEdit extends GuiListBase<TableRow, WidgetTableEditEntry, Wi
 	@Override
 	protected void drawTitle(GuiContext ctx)
 	{
-		this.drawStringWithShadow(ctx, this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
+		ctx.drawStringWithShadow(this.title, this.dialogLeft + 10, this.dialogTop + 6, COLOR_WHITE);
 
 		for (int i = 0; i < this.config.getLabels().size(); i++)
 		{
@@ -155,14 +155,14 @@ public class GuiTableEdit extends GuiListBase<TableRow, WidgetTableEditEntry, Wi
 				x = x + i * ((dialogWidth - 130) / this.config.getTypes().size()) + 2;
 			}
 
-			this.drawStringWithShadow(ctx, label.label(), x, this.dialogTop + 25, COLOR_WHITE);
-            int labelWidth = ctx.fontRenderer().width(label.label());
+			ctx.drawStringWithShadow(label.label(), x, this.dialogTop + 25, COLOR_WHITE);
+            int labelWidth = ctx.getStringWidth(label.label());
 
             final int leniency = 2;
             int minLabelX = x - leniency;
             int maxLabelX = x + labelWidth + leniency;
             int minLabelY = this.dialogTop + 25 - leniency;
-            int maxLabelY = minLabelY + ctx.fontRenderer().lineHeight + leniency;
+            int maxLabelY = minLabelY + ctx.lineHeight() + leniency;
 
             if (label.comment().isEmpty() == false && (ctx.mouseX() >= minLabelX && ctx.mouseX() <= maxLabelX && ctx.mouseY() >= minLabelY && ctx.mouseY() <= maxLabelY))
             {
