@@ -392,6 +392,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
                     {
                         this.setFocusedWidget(widget);
                     }
+
                     // Don't call super if the button press got handled
                     handled = true;
                 }
@@ -787,7 +788,8 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 
     public void setFocusedWidget(WidgetBase widget)
     {
-        if (this.focusedWidget != widget) {
+        if (this.focusedWidget != widget)
+        {
             if (this.focusedWidget != null)
             {
                 this.focusedWidget.setFocused(false);
