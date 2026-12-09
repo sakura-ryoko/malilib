@@ -326,8 +326,8 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     }
 
     @Override
-    public boolean keyReleased(@NotNull KeyEvent input) {
-
+    public boolean keyReleased(@NotNull KeyEvent input)
+    {
         if (this.onKeyReleased(input))
         {
             return true;
@@ -785,7 +785,8 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         }
     }
 
-    public void setFocusedWidget(WidgetBase widget) {
+    public void setFocusedWidget(WidgetBase widget)
+    {
         if (this.focusedWidget != null)
         {
             this.focusedWidget.setFocused(false);
@@ -799,11 +800,13 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         }
     }
 
-    public @Nullable WidgetBase getFocusedWidget() {
+    public @Nullable WidgetBase getFocusedWidget()
+    {
         return this.focusedWidget;
     }
 
-    public void clearFocusedWidget() {
+    public void clearFocusedWidget()
+    {
         this.setFocusedWidget(null);
     }
 
