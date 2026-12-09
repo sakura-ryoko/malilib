@@ -156,7 +156,11 @@ public abstract class WidgetBase
 
     public boolean onKeyReleased(KeyEvent input)
     {
-        return this.onKeyReleasedImpl(input);
+        if (this.isFocused())
+        {
+            return this.onKeyReleasedImpl(input);
+        }
+        return false;
     }
 
 	private boolean onKeyReleasedImpl(KeyEvent input)
