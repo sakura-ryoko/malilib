@@ -17,6 +17,7 @@ import fi.dy.masa.malilib.util.input.ScanCodes;
 public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TYPE>> extends GuiBase
 {
     protected final List<TYPE> listContents = new ArrayList<>();
+    protected final List<WIDGET> activeListWidgets = new ArrayList<>();
     protected final GuiScrollBar scrollBar = new GuiScrollBar();
     protected final Set<TYPE> selectedEntries = new HashSet<>();
     protected final int posX;
@@ -120,7 +121,7 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
                             this.widgetSearchBar.setSearchBoxFocused(false);
                         }
 
-                        this.focusedWidget = widget;
+                        this.setFocusedWidget(widget);
                         return widget.onMouseClicked(click, doubleClick);
                     }
                 }
@@ -175,6 +176,8 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
 
             if (this.widgetSearchBar.onMouseClickedImpl(click, doubleClick))
             {
+                this.setFocusedWidget(this.widgetSearchBar);
+
                 // Toggled the search bar on or off
                 if (this.widgetSearchBar.isSearchOpen() != searchOpenPre)
                 {
@@ -473,7 +476,13 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
 
     protected void reCreateListEntryWidgets()
     {
-        this.clearWidgets();
+        this.widgets.removeAll(this.activeListWidgets);
+	    if (this.activeListWidgets.contains(this.focusedWidget))
+        {
+            this.clearFocusedWidget();
+        }
+        this.activeListWidgets.clear();
+
         this.maxVisibleBrowserEntries = 0;
 
         final int numEntries = this.listContents.size();
@@ -486,7 +495,7 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
 
         if (widget != null)
         {
-            this.addWidget(widget);
+            this.activeListWidgets.add(this.addWidget(widget));
             //this.maxVisibleBrowserEntries++;
 
             usedHeight += widget.getHeight();
@@ -502,7 +511,7 @@ public abstract class WidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TY
                 break;
             }
 
-            this.addWidget(widget);
+            this.activeListWidgets.add(this.addWidget(widget));
             this.maxVisibleBrowserEntries++;
 
             usedHeight += widget.getHeight();

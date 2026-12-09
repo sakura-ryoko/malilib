@@ -40,6 +40,7 @@ public class TextFieldMultiLineWrapper<T extends GuiTextFieldMultiLine> extends 
 		return this.textField.isFocused();
 	}
 
+	@Override
 	public void setFocused(boolean isFocused)
 	{
 		this.textField.setFocused(isFocused);

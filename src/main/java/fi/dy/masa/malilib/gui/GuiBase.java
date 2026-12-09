@@ -326,6 +326,17 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     }
 
     @Override
+    public boolean keyReleased(@NotNull KeyEvent input)
+    {
+        if (this.onKeyReleased(input))
+        {
+            return true;
+        }
+
+        return super.keyReleased(input);
+    }
+
+    @Override
     public boolean charTyped(@NotNull CharacterEvent input)
     {
         // This is an ugly fix for the issue that the key press from the hotkey that
@@ -379,8 +390,9 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
                 {
                     if (widget.isMouseOver((int) click.x(), (int) click.y()) && this.widgets.contains(widget))
                     {
-                        this.focusedWidget = widget;
+                        this.setFocusedWidget(widget);
                     }
+
                     // Don't call super if the button press got handled
                     handled = true;
                 }
@@ -389,7 +401,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 
         if (handled == false)
         {
-            this.focusedWidget = null;
+            this.clearFocusedWidget();
         }
 
         return handled;
@@ -484,6 +496,20 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         }
 
         return handled;
+    }
+
+    public boolean onKeyReleased(KeyEvent input)
+    {
+	    for (WidgetBase widget : this.widgets.stream().toList())
+        {
+		    if (widget.onKeyReleased(input))
+            {
+			    // Don't call super if the button press got handled
+			    return true;
+		    }
+	    }
+
+	    return false;
     }
 
     public boolean onCharTyped(CharacterEvent input)
@@ -620,7 +646,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
 
             if (widget == this.focusedWidget)
             {
-                this.focusedWidget = null;
+                this.clearFocusedWidget();
             }
             return true;
         }
@@ -637,7 +663,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     protected void clearWidgets()
     {
         this.widgets.clear();
-        this.focusedWidget = null;
+        this.clearFocusedWidget();
     }
 
     /**
@@ -758,6 +784,34 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         {
             this.focusedWidget.postRenderHovered(ctx, false);
         }
+    }
+
+    public void setFocusedWidget(WidgetBase widget)
+    {
+        if (this.focusedWidget != widget)
+        {
+            if (this.focusedWidget != null)
+            {
+                this.focusedWidget.setFocused(false);
+            }
+
+            this.focusedWidget = widget;
+
+            if (this.focusedWidget != null)
+            {
+                this.focusedWidget.setFocused(true);
+            }
+        }
+    }
+
+    public @Nullable WidgetBase getFocusedWidget()
+    {
+        return this.focusedWidget;
+    }
+
+    public void clearFocusedWidget()
+    {
+        this.setFocusedWidget(null);
     }
 
     public static boolean isMouseOver(int mouseX, int mouseY, int x, int y, int width, int height)
