@@ -745,7 +745,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
             return;
         }
 
-        if (this.focusedWidget != null  && this.focusedWidget.isMouseOver(ctx.mouseX(), ctx.mouseY()))
+        if (this.focusedWidget != null)
         {
             this.focusedWidget.render(ctx, true);
             this.focusedWidget.postRenderHovered(ctx, true);
