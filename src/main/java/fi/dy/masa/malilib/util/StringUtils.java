@@ -579,8 +579,33 @@ public class StringUtils
         return name != null ? name : defaultStr;
     }
 
+    /**
+     * Returns the current world or server name, sanitized into a safe file name segment.
+     * Note: the raw (un-sanitized) name can be obtained via {@link #getRawWorldOrServerName()}.
+     * Any consumer that builds a file name/path out of this should still use
+     * {@link #getStorageFileName(boolean, String, String, String)} (or
+     * {@link FileNameUtils#sanitizeFileNameSegment(String, String)}), so that the
+     * name stays safe after any extra parts have been appended to it.
+     */
     @Nullable
     public static String getWorldOrServerName()
+    {
+        return FileNameUtils.sanitizeFileNameSegment(getRawWorldOrServerName(), "world");
+    }
+
+    /**
+     * Returns the current world or server name <b>without</b> any sanitizing.
+     *
+     * <p>DANGER: a multiplayer server address is a user supplied string which may contain
+     * any character, including the ones that are illegal in file names ("?", "&", "=", "/",
+     * ":", "|" ...). For example the address
+     * {@code spbr.114514.me?_id=spbr23} would produce
+     * {@code spbr.114514.me?_id=spbr23_dim_minecraft_overworld.json}, which throws an
+     * {@link java.nio.file.InvalidPathException} on Windows and crashes the game.
+     * Always run the result through a sanitizer before using it as a file name.</p>
+     */
+    @Nullable
+    public static String getRawWorldOrServerName()
     {
         Minecraft mc = Minecraft.getInstance();
 
@@ -592,57 +617,115 @@ public class StringUtils
             {
                 // This used to be just MinecraftServer::getLevelName().
                 // Getting the name would now require an @Accessor for MinecraftServer.field_23784
-                String name = server.getWorldData().getLevelName();
-                // this was breaking non-US Locale file names
-                //return FileUtils.generateSimpleSafeFileName(name);
-                return FileNameUtils.generateSafeFileName(name);
+                return server.getWorldData().getLevelName();
             }
         }
         else
         {
-            if (mc.getCurrentServer() != null && mc.getCurrentServer().isRealm())
-            {
-                if (MaLiLibConfigs.Generic.REALMS_COMMON_CONFIG.getBooleanValue())
-                {
-                    return "realms";
-                }
-                else
-                {
-                    ClientPacketListener handler = mc.getConnection();
-                    Connection connection = handler != null ? handler.getConnection() : null;
-
-                    if (connection != null)
-                    {
-                        return "realms_" + stringifyAddress(connection.getRemoteAddress());
-                    }
-                }
-            }
-
-            ServerData server = mc.getCurrentServer();
-
-            if (server != null)
-            {
-                return server.ip.replace(':', '_');
-            }
-
-            return "multiplayer_fallback";
+            return getMultiplayerWorldOrServerName();
         }
 
         return null;
     }
 
     /**
+     * Returns the raw name of the currently connected multiplayer server, or the
+     * fallback name if there is no server info available (yet).
+     */
+    public static String getMultiplayerWorldOrServerName()
+    {
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc.getCurrentServer() != null && mc.getCurrentServer().isRealm())
+        {
+            if (MaLiLibConfigs.Generic.REALMS_COMMON_CONFIG.getBooleanValue())
+            {
+                return "realms";
+            }
+            else
+            {
+                ClientPacketListener handler = mc.getConnection();
+                Connection connection = handler != null ? handler.getConnection() : null;
+
+                if (connection != null)
+                {
+                    return "realms_" + stringifyAddress(connection.getRemoteAddress());
+                }
+            }
+        }
+
+        ServerData server = mc.getCurrentServer();
+
+        if (server != null)
+        {
+            // Note: this still contains the "?" query string and any other character
+            // that the server address may contain; it must be sanitized by the caller!
+            return server.ip.replace(':', '_');
+        }
+
+        return "multiplayer_fallback";
+    }
+
+    /**
      * Returns a file name based on the current server or world name.
      * If <b>globalData</b> is false, the name will also include the current dimension ID.
+     *
+     * <p>The returned name is guaranteed to be a safe, single path segment on all the
+     * platforms that Minecraft supports, even if the server address contains characters
+     * that are illegal in file names (ie. {@code spbr.114514.me?_id=spbr23}).</p>
+     *
      * @param globalData ()
      * @param prefix ()
-     * @param suffix ()
+     * @param suffix the file extension, including the dot (ie. ".json")
      * @param defaultName the default file name, if getting a per-server/world name fails
-     * @return ()
+     * @return a sanitized file name, with the suffix appended exactly once
      */
     public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName)
     {
-        String name = getWorldOrServerName();
+        String dimensionId = null;
+
+        if (globalData == false)
+        {
+            Level world = Minecraft.getInstance().level;
+
+            if (world != null)
+            {
+                dimensionId = WorldUtils.getDimensionId(world);
+            }
+        }
+
+        return FileNameUtils.composeStorageFileName(getWorldOrServerName(), globalData, dimensionId,
+                                                    prefix, suffix, defaultName);
+    }
+
+    /**
+     * The <b>legacy</b> (pre-sanitizing) file name layout. This is only meant for migrating
+     * the already existing data files over to the new, safe file names, see
+     * {@link #getStorageFileName(boolean, String, String, String)}.
+     *
+     * <p>Notes about the legacy layout that this method reproduces faithfully:</p>
+     * <ul>
+     *     <li>the server address/dimension id were used as-is, including any illegal characters</li>
+     *     <li>if no world/server name was available, the suffix was appended twice
+     *         (ie. {@code minihud_default.json.json})</li>
+     * </ul>
+     *
+     * @return the file name that the previous version of the code would have used
+     */
+    public static String getLegacyStorageFileName(boolean globalData, String prefix, String suffix, String defaultName)
+    {
+        Minecraft mc = Minecraft.getInstance();
+        String name;
+
+        if (mc.hasSingleplayerServer())
+        {
+            IntegratedServer server = mc.getSingleplayerServer();
+            name = server != null ? FileNameUtils.generateSafeFileName(server.getWorldData().getLevelName()) : null;
+        }
+        else
+        {
+            name = getMultiplayerWorldOrServerName();
+        }
 
         if (name != null)
         {
@@ -650,14 +733,12 @@ public class StringUtils
             {
                 return prefix + name + suffix;
             }
-            else
-            {
-                Level world = Minecraft.getInstance().level;
 
-                if (world != null)
-                {
-                    return prefix + name + "_dim_" + WorldUtils.getDimensionId(world) + suffix;
-                }
+            Level world = Minecraft.getInstance().level;
+
+            if (world != null)
+            {
+                return prefix + name + "_dim_" + WorldUtils.getDimensionId(world) + suffix;
             }
         }
         else
