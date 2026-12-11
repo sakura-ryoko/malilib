@@ -85,7 +85,7 @@ public class WidgetSearchBar extends WidgetBase
     }
 
     @Override
-    protected boolean onKeyTypedImpl(KeyEvent input)
+    public boolean onKeyTyped(KeyEvent input)
     {
         if (this.searchOpen)
         {
@@ -147,6 +147,13 @@ public class WidgetSearchBar extends WidgetBase
         }
 
         return false;
+    }
+
+    @Override
+    public void setFocused(boolean newFocus)
+	{
+        this.searchBox.setFocused(newFocus);
+        super.setFocused(newFocus);
     }
 
     @Override
