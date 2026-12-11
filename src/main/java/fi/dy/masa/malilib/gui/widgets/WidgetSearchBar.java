@@ -150,7 +150,8 @@ public class WidgetSearchBar extends WidgetBase
     }
 
     @Override
-    public void setFocused(boolean newFocus) {
+    public void setFocused(boolean newFocus)
+	{
         this.searchBox.setFocused(newFocus);
         super.setFocused(newFocus);
     }
