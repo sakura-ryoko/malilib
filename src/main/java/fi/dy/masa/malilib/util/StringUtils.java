@@ -622,7 +622,11 @@ public class StringUtils
 
             if (server != null)
             {
-                return server.ip.replace(':', '_');
+                try
+                {
+                    return FileNameUtils.sanitizeServerAddress(server.ip).replace(':', '_');
+                }
+                catch (Exception _) {}
             }
 
             return "multiplayer_fallback";

@@ -3,6 +3,7 @@ package fi.dy.masa.malilib.util;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import com.google.common.collect.ImmutableSet;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +16,8 @@ public class FileNameUtils
     public static final SimpleDateFormat DATE_TIME_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
     public static final ImmutableSet<@NotNull Character> ILLEGAL_CHARACTERS = ImmutableSet.of('/', '\n', '\r', '\t', '\0', '\f', '`', '?', '*', '\\', '<', '>', '|', '\"', ':');
     public static final String REGEX_SANITIZE = "[\\\\/:*?\"<>|]|\\p{C}|\\p{M}";
+    public static final String REGEX_ADDRESS_SANITIZE = "[/?#].*|[^a-zA-Z0-9.\\-:\\[\\]]";
+    public static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile("^(?:\\[[0-9a-fA-F:]+\\]|[a-zA-Z0-9.-]+)(?::\\d{1,5})?$");
 
     /**
      * Checks if the given filename contains characters or strings that would be invalid in file names.
@@ -115,5 +118,26 @@ public class FileNameUtils
 
         // Some weird reserved windows keywords apparently... FFS >_>
         return sb.toString().replaceAll("COM", "").replaceAll("PRN", "");
+    }
+
+    /**
+     * Sanitize a server address via a simple Regex pattern.
+     * This is meant to only accept a "hostname[:port]" or "IPv4/v6[:port]" format.
+     */
+    public static String sanitizeServerAddress(String address) throws IllegalArgumentException
+    {
+        if (address == null || address.isEmpty())
+        {
+            throw new IllegalArgumentException();
+        }
+
+        String result = address.replaceAll(REGEX_ADDRESS_SANITIZE, "");
+
+        if (!VALID_ADDRESS_PATTERN.matcher(result).matches())
+        {
+            throw new IllegalArgumentException();
+        }
+
+        return result;
     }
 }
