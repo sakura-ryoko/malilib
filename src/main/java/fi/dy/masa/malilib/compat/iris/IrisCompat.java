@@ -12,6 +12,7 @@ import fi.dy.masa.malilib.render.MaLiLibPipelines;
 public class IrisCompat
 {
 	private static boolean isIrisLoaded = false;
+	private static boolean pipelinesRegistered = false;
 	private static String irisVersion = "";
 
 	public static void register()
@@ -23,6 +24,7 @@ public class IrisCompat
 		}
 
 		MaLiLib.LOGGER.info("Iris: [{}]", isIrisLoaded ? irisVersion : "N/F");
+		registerPipelines();
 	}
 
 	public static boolean hasIris()
@@ -60,7 +62,7 @@ public class IrisCompat
 
 	public static void registerPipelines()
 	{
-		if (hasIris())
+		if (hasIris() && !pipelinesRegistered && MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_NO_DEPTH_GRAYSCALE != null)
 		{
 			MaLiLib.LOGGER.info("Assigning MaLiLib Pipelines to Iris Programs:");
 
@@ -138,6 +140,7 @@ public class IrisCompat
 			IrisApi.getInstance().assignPipeline(MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_GRAYSCALE, IrisProgram.BASIC);
 			IrisApi.getInstance().assignPipeline(MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_NO_DEPTH, IrisProgram.BASIC);
 			IrisApi.getInstance().assignPipeline(MaLiLibPipelines.TEXT_LIGHTMAP_TRANSLUCENT_OFFSET_NO_DEPTH_GRAYSCALE, IrisProgram.BASIC);
+			pipelinesRegistered = true;
 		}
 	}
 }
