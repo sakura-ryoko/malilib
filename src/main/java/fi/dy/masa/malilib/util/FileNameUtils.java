@@ -124,7 +124,7 @@ public class FileNameUtils
      * Sanitize a server address via a simple Regex pattern.
      * This is meant to only accept a "hostname[:port]" or "IPv4/v6[:port]" format.
      */
-    public static String sanitizeServerAddress(String address) throws IllegalArgumentException
+    public static String sanitizeServerAddress(String address, boolean validate) throws IllegalArgumentException
     {
         if (address == null || address.isEmpty())
         {
@@ -133,7 +133,7 @@ public class FileNameUtils
 
         String result = address.replaceAll(REGEX_ADDRESS_SANITIZE, "");
 
-        if (!VALID_ADDRESS_PATTERN.matcher(result).matches())
+        if (validate && !VALID_ADDRESS_PATTERN.matcher(result).matches())
         {
             throw new IllegalArgumentException();
         }
