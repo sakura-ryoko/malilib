@@ -226,7 +226,7 @@ public class GuiUtils
             if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
 
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_LEFT ? -1 : 1;
-            if (InputUtils.isShiftDown()) {amount *= 8; }
+            if (InputUtils.isShiftDown()) { amount *= 8; }
             if (InputUtils.isAltDown())   { amount *= 4; }
 
             this.modifier.modifyValue(this.type, amount);

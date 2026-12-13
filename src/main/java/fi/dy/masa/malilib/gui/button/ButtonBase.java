@@ -17,6 +17,7 @@ import fi.dy.masa.malilib.interfaces.IHoverable;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.InputUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public abstract class ButtonBase extends WidgetBase implements IHoverable
 {
@@ -84,11 +85,13 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
         if (this.actionListener != null)
         {
             boolean handled = this.actionListener.handleAction(this, click.input());
+
             if (handled)
             {
                 this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
+
             return false;
         }
         else
@@ -96,6 +99,28 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
             this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
+    }
+
+    @Override
+    public boolean onMouseScrolledImpl(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+    {
+        int mouseButton = verticalAmount < ScanCodes.OFFSET_MOUSE_LEFT ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+//        return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
+
+        if (this.actionListener != null)
+        {
+            boolean handled = this.actionListener.handleAction(this, mouseButton);
+
+            if (handled)
+            {
+                this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+                return true;
+            }
+
+            return false;
+        }
+
+        return super.onMouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
