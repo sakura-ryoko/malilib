@@ -54,10 +54,7 @@ import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -2171,23 +2168,50 @@ public class RenderUtils
 
 			InventoryOverlayType type = InventoryOverlay.getInventoryType(stackIn);
 			InventoryOverlay.InventoryProperties props = InventoryOverlay.getInventoryPropsTemp(type, items.size());
+            Set<Integer> lockedSlots = new HashSet<>();
 
 			int screenWidth = GuiUtils.getScaledWindowWidth();
 			int screenHeight = GuiUtils.getScaledWindowHeight();
 			int height = props.height + 18;
 			int x = MathUtils.clamp(baseX + 8, 0, screenWidth - props.width);
 			int y = MathUtils.clamp(baseY - height, 0, screenHeight - height);
+            int color;
 
-			int color = CommonColors.WHITE;
+            if (stackIn.getItem() instanceof BlockItem && ((BlockItem) stackIn.getItem()).getBlock() instanceof ShulkerBoxBlock)
+            {
+                color = setShulkerboxBackgroundTintColor((ShulkerBoxBlock) ((BlockItem) stackIn.getItem()).getBlock(), useBgColors);
+            }
+            else if (stackIn.getItem() instanceof BundleItem)
+            {
+                color = setBundleBackgroundTintColor(stackIn, useBgColors);
+            }
+            else
+            {
+                color = CommonColors.WHITE;
+            }
+
+            Container inv = InventoryUtils.getAsInventory(items);
 
 			Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
 			matrix4fStack.pushMatrix();
 			matrix4fStack.translate(0, 0, 500);
 
-			InventoryOverlay.renderInventoryBackground(ctx, type, x, y, props.slotsPerRow, items.size(), color);
+            InventoryOverlay.renderInventoryBackground(ctx, type, x, y, props.slotsPerRow, props.totalSlots, color);
 
-			Container inv = InventoryUtils.getAsInventory(items);
-			InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1);
+            if (type == InventoryOverlayType.BREWING_STAND)
+            {
+                InventoryOverlay.renderBrewerBackgroundSlots(ctx, inv, x, y);
+            }
+
+            if (type == InventoryOverlayType.CRAFTER && !data.isEmpty())
+            {
+                lockedSlots = DataBlockUtils.getDisabledSlots(data);
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1, lockedSlots);
+            }
+            else
+            {
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1);
+            }
 
 			matrix4fStack.popMatrix();
 		}
@@ -2226,23 +2250,50 @@ public class RenderUtils
 
 			InventoryOverlayType type = InventoryOverlay.getInventoryType(stackIn);
 			InventoryOverlay.InventoryProperties props = InventoryOverlay.getInventoryPropsTemp(type, items.size());
+            Set<Integer> lockedSlots = new HashSet<>();
 
 			int screenWidth = GuiUtils.getScaledWindowWidth();
 			int screenHeight = GuiUtils.getScaledWindowHeight();
 			int height = props.height + 18;
 			int x = MathUtils.clamp(baseX + 8, 0, screenWidth - props.width);
 			int y = MathUtils.clamp(baseY - height, 0, screenHeight - height);
+            int color;
 
-			int color = CommonColors.WHITE;
+            if (stackIn.getItem() instanceof BlockItem && ((BlockItem) stackIn.getItem()).getBlock() instanceof ShulkerBoxBlock)
+            {
+                color = setShulkerboxBackgroundTintColor((ShulkerBoxBlock) ((BlockItem) stackIn.getItem()).getBlock(), useBgColors);
+            }
+            else if (stackIn.getItem() instanceof BundleItem)
+            {
+                color = setBundleBackgroundTintColor(stackIn, useBgColors);
+            }
+            else
+            {
+                color = CommonColors.WHITE;
+            }
+
+            Container inv = InventoryUtils.getAsInventory(items);
 
 			Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
 			matrix4fStack.pushMatrix();
 			matrix4fStack.translate(0, 0, 500);
 
-			InventoryOverlay.renderInventoryBackground(ctx, type, x, y, props.slotsPerRow, items.size(), color);
+            InventoryOverlay.renderInventoryBackground(ctx, type, x, y, props.slotsPerRow, props.totalSlots, color);
 
-			Container inv = InventoryUtils.getAsInventory(items);
-			InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1);
+            if (type == InventoryOverlayType.BREWING_STAND)
+            {
+                InventoryOverlay.renderBrewerBackgroundSlots(ctx, inv, x, y);
+            }
+
+            if (type == InventoryOverlayType.CRAFTER && !data.isEmpty())
+            {
+                lockedSlots = DataBlockUtils.getDisabledSlots(data);
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1, lockedSlots);
+            }
+            else
+            {
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1);
+            }
 
 			matrix4fStack.popMatrix();
 		}
