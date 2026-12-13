@@ -780,7 +780,7 @@ public class InventoryUtils
             // item (DecoratedPot, ItemEntity)
             ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM));
             NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+            items.set(0, entry);
 
             return items;
         }
@@ -789,7 +789,7 @@ public class InventoryUtils
             // Item (ItemFrame)
             ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.ITEM_2));
             NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+            items.set(0, entry);
 
             return items;
         }
@@ -798,7 +798,7 @@ public class InventoryUtils
             // Book (Lectern)
             ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.BOOK));
             NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+            items.set(0, entry);
 
             return items;
         }
@@ -807,7 +807,7 @@ public class InventoryUtils
             // RecordItem (Jukebox)
             ItemStack entry = fromNbtOrEmpty(registry, nbt.get(NbtKeys.RECORD));
             NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-            items.addFirst(entry);
+            items.set(0, entry);
 
             return items;
         }
@@ -925,7 +925,7 @@ public class InventoryUtils
 			// item (DecoratedPot, ItemEntity)
 			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM));
 			NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-			items.addFirst(entry);
+			items.set(0, entry);
 
 			return items;
 		}
@@ -934,7 +934,7 @@ public class InventoryUtils
 			// Item (ItemFrame)
 			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.ITEM_2));
 			NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-			items.addFirst(entry);
+            items.set(0, entry);
 
 			return items;
 		}
@@ -943,7 +943,7 @@ public class InventoryUtils
 			// Book (Lectern)
 			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.BOOK));
 			NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-			items.addFirst(entry);
+            items.set(0, entry);
 
 			return items;
 		}
@@ -952,7 +952,7 @@ public class InventoryUtils
 			// RecordItem (Jukebox)
 			ItemStack entry = fromDataOrEmpty(registry, data.getCompound(NbtKeys.RECORD));
 			NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-			items.addFirst(entry);
+            items.set(0, entry);
 
 			return items;
 		}
