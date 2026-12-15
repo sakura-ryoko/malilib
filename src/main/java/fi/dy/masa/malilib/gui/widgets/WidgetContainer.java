@@ -36,8 +36,7 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
     }
 
     @Nullable
-    @SuppressWarnings("unchecked")
-    protected <T extends WidgetLabel> T addLabel(int x, int y, int width, int height, int textColor, String... lines)
+    protected WidgetLabel addLabel(int x, int y, int width, int height, int textColor, String... lines)
     {
         if (lines != null && lines.length >= 1)
         {
@@ -49,7 +48,7 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
                 }
             }
 
-            return (T) this.addWidget(new WidgetLabel(x, y, width, height, textColor, lines));
+            return this.addWidget(new WidgetLabel(x, y, width, height, textColor, lines));
         }
 
         return null;

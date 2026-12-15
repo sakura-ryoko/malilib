@@ -5,6 +5,9 @@ import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
+import fi.dy.masa.malilib.util.input.KeyCodes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.input.MouseButtonEvent;
@@ -111,7 +114,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
 //        int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
 //        return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
 
-        if (this.scrollToClick && this.actionListener != null)
+        if (this.actionListener != null)
         {
             boolean handled = this.actionListener.handleScroll(this, mouseX, mouseY, horizontalAmount, verticalAmount);
 
@@ -122,6 +125,11 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
             }
 
             return false;
+        }
+        else if (this.scrollToClick)
+        {
+            int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+            return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
         }
 
         return super.onMouseScrolledImpl(mouseX, mouseY, horizontalAmount, verticalAmount);
