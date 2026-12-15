@@ -171,7 +171,8 @@ public class GuiTestFileBrowser extends GuiListBase<WidgetFileBrowserBase.Direct
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
+			if (this.gui.getListWidget() == null) { return false; }
 
 			WidgetFileBrowserBase.DirectoryEntry entry = this.gui.getListWidget().getLastSelectedEntry();
 
@@ -183,14 +184,11 @@ public class GuiTestFileBrowser extends GuiListBase<WidgetFileBrowserBase.Direct
 	//					MaLiLib.LOGGER.error("DELETE-CD: [{}]", target.toAbsolutePath());
 					FileDeleter deleter = new FileDeleter(target, this.gui.getListWidget(), true);
 					GuiBase.openGui(new GuiConfirmAction(180, "malilib.gui.title.delete_confirm", deleter, this.gui, "malilib.message.delete_confirm", target.getFileName().toString()));
+
+					return true;
 				}
 			}
-			else if (entry.type() == WidgetFileBrowserBase.DirectoryEntryType.INVALID)
-			{
-				// Ignored
-				return true;
-			}
-			else
+			else if (entry.type() != WidgetFileBrowserBase.DirectoryEntryType.INVALID)
 			{
 				Path target = entry.getFullPath();
 
@@ -212,9 +210,11 @@ public class GuiTestFileBrowser extends GuiListBase<WidgetFileBrowserBase.Direct
 					FileDeleter deleter = new FileDeleter(target, this.gui.getListWidget(), true);
 					GuiBase.openGui(new GuiConfirmAction(180, "malilib.gui.title.delete_confirm", deleter, this.gui, "malilib.message.delete_confirm", target.getFileName().toString()));
 				}
+
+				return true;
 			}
 
-			return true;
+			return false;
 		}
 	}
 

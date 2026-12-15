@@ -134,6 +134,7 @@ public class GuiUtils
         {
             String hover = StringUtils.translate("malilib.gui.button.hover.plus_minus_tip");
             ButtonGeneric button = new ButtonGeneric(x, y, MaLiLibIcons.BTN_PLUSMINUS_16, hover);
+            button.setScrollToClick(true);
             gui.addButton(button, new ButtonListenerCoordinateInput(type, modifier));
         }
     }
@@ -229,8 +230,14 @@ public class GuiUtils
             if (InputUtils.isShiftDown()) { amount *= 8; }
             if (InputUtils.isAltDown())   { amount *= 4; }
 
-            this.modifier.modifyValue(this.type, amount);
-            return true;
+            return this.modifier.modifyValue(this.type, amount);
+        }
+
+        @Override
+        public boolean handleScroll(ButtonBase button, double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+        {
+            int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+            return this.handleAction(button, mouseButton);
         }
 
         public enum Type

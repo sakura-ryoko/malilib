@@ -134,6 +134,7 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
         LayerMode layerMode = layerRange.getLayerMode();
         ButtonListenerChangeValue listener = new ButtonListenerChangeValue(layerMode, layerRange, isSecondValue, this);
         ButtonGeneric button = new ButtonGeneric(x, y + 2, icon);
+		button.setScrollToClick(true);
         this.addButton(button, listener);
     }
 
@@ -143,21 +144,39 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
+			if ((mouseButton < ScanCodes.OFFSET_MOUSE_LEFT || mouseButton > ScanCodes.OFFSET_MOUSE_RIGHT)) { return false; }
+
 			if (this.type == Type.MODE)
 			{
-				this.layerRange.setLayerMode((LayerMode) this.layerRange.getLayerMode().cycle(mouseButton == ScanCodes.OFFSET_MOUSE_LEFT));
+				// Reset with Middle click
+				if (mouseButton == ScanCodes.OFFSET_MOUSE_MIDDLE)
+				{
+					this.layerRange.setLayerMode(LayerMode.ALL);
+				}
+				else
+				{
+					this.layerRange.setLayerMode((LayerMode) this.layerRange.getLayerMode().cycle(mouseButton == ScanCodes.OFFSET_MOUSE_LEFT));
+				}
 			}
 			else if (this.type == Type.AXIS)
 			{
-				Direction.Axis axis = this.layerRange.getAxis();
-				int next = mouseButton == ScanCodes.OFFSET_MOUSE_LEFT ? ((axis.ordinal() + 1) % 3) : (axis.ordinal() == 0 ? 2 : axis.ordinal() - 1);
-				axis = Direction.Axis.values()[next % 3];
-				this.layerRange.setAxis(axis);
+				// Reset with Middle click
+				if (mouseButton == ScanCodes.OFFSET_MOUSE_MIDDLE)
+				{
+					this.layerRange.setAxis(Direction.Axis.Y);
+					this.parent().textField1.setValue(String.valueOf(this.layerRange.getCurrentLayerValue(false)));
+				}
+				else
+				{
+					Direction.Axis axis = this.layerRange.getAxis();
+					int next = mouseButton == ScanCodes.OFFSET_MOUSE_LEFT ? ((axis.ordinal() + 1) % 3) : (axis.ordinal() == 0 ? 2 : axis.ordinal() - 1);
+					axis = Direction.Axis.values()[next % 3];
+					this.layerRange.setAxis(axis);
+				}
 			}
 			else if (this.type == Type.SET_HERE && this.parent.mc.player != null)
 			{
-				if (mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) return false;
+				if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 				this.layerRange.setToPosition(EntityUtils.getCameraEntity());
 			}
 
@@ -199,7 +218,7 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
+			if (!(mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT)) { return false; }
 			int change = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
 			if (InputUtils.isShiftDown())
@@ -230,6 +249,13 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
 
 			this.parent.updateTextFieldValues(this.layerRange);
 			return true;
+		}
+
+		@Override
+		public boolean handleScroll(ButtonBase button, double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+		{
+			int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+			return this.handleAction(button, mouseButton);
 		}
 	}
 

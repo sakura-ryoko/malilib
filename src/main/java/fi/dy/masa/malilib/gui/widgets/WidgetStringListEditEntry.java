@@ -240,30 +240,29 @@ public class WidgetStringListEditEntry extends WidgetConfigOptionBase<String>
         }
     }
 
-	private record ListenerResetConfig(ButtonGeneric buttonReset,
-	                                   WidgetStringListEditEntry parent) implements IButtonActionHandler
+	private record ListenerResetConfig(ButtonGeneric buttonReset, WidgetStringListEditEntry parent) implements IButtonActionHandler
 	{
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.parent.textField != null)
 			{
 				this.parent.textField.textField().setValue(this.parent.defaultValue);
 				this.buttonReset.setEnabled(!this.parent.textField.textField().getValue().equals(this.parent.defaultValue));
 			}
+
             return true;
 		}
 	}
 
-	private record ListenerListActions(ButtonType type,
-	                                   WidgetStringListEditEntry parent) implements IButtonActionHandler
+	private record ListenerListActions(ButtonType type, WidgetStringListEditEntry parent) implements IButtonActionHandler
 	{
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type == ButtonType.ADD)
 			{
@@ -277,6 +276,7 @@ public class WidgetStringListEditEntry extends WidgetConfigOptionBase<String>
 			{
 				this.parent.moveEntry(this.type == ButtonType.MOVE_DOWN);
 			}
+
             return true;
 		}
 	}

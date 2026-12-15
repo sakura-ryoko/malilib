@@ -17,7 +17,7 @@ public record ConfigOptionListenerResetConfig(IConfigResettable config, @Nullabl
 	@Override
 	public boolean handleAction(ButtonBase button, int mouseButton)
 	{
-		if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+		if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 		this.config.resetToDefault();
 		this.buttonReset.setEnabled(this.config.isModified());
@@ -31,6 +31,7 @@ public record ConfigOptionListenerResetConfig(IConfigResettable config, @Nullabl
 		{
 			this.dirtyListener.handleAction(button, mouseButton);
 		}
+
 		return true;
 	}
 

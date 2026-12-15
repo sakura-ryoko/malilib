@@ -627,7 +627,7 @@ public class WidgetTableEditEntry extends WidgetConfigOptionBase<TableRow>
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type == ButtonType.ADD)
 			{

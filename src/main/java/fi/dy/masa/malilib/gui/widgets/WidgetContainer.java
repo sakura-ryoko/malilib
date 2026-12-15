@@ -26,19 +26,18 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
     protected <T extends WidgetBase> T addWidget(T widget)
     {
         this.subWidgets.add(widget);
-
         return widget;
     }
 
-    protected <T extends ButtonBase> T addButton(T button, IButtonActionHandler listener)
+    protected <T extends ButtonBase> T addButton(T button, @Nullable IButtonActionHandler listener)
     {
         button.setActionListener(listener);
-        this.addWidget(button);
-
-        return button;
+        return this.addWidget(button);
     }
 
-    protected void addLabel(int x, int y, int width, int height, int textColor, String... lines)
+    @Nullable
+    @SuppressWarnings("unchecked")
+    protected <T extends WidgetLabel> T addLabel(int x, int y, int width, int height, int textColor, String... lines)
     {
         if (lines != null && lines.length >= 1)
         {
@@ -50,9 +49,10 @@ public abstract class WidgetContainer extends WidgetBase implements IHoverable
                 }
             }
 
-            WidgetLabel label = new WidgetLabel(x, y, width, height, textColor, lines);
-            this.addWidget(label);
+            return (T) this.addWidget(new WidgetLabel(x, y, width, height, textColor, lines));
         }
+
+        return null;
     }
 
     @Override

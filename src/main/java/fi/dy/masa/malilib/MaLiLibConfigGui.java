@@ -180,7 +180,7 @@ public class MaLiLibConfigGui extends GuiConfigsBase implements IConfigGuiAllTab
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
             MaLiLibConfigGui.tab = this.tab;
 
             this.parent.reCreateListWidget(); // apply the new config width
@@ -188,6 +188,7 @@ public class MaLiLibConfigGui extends GuiConfigsBase implements IConfigGuiAllTab
             {
                 this.parent.getListWidget().resetScrollbarPosition();
             }
+
             this.parent.initGui();
             return true;
         }

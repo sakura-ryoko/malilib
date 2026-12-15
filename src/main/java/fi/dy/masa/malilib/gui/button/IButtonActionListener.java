@@ -1,7 +1,8 @@
 package fi.dy.masa.malilib.gui.button;
 
 /**
- * Migrate to {@link IButtonActionHandler} instead
+ * Please migrate to {@link IButtonActionHandler} instead;
+ * @implSpec return true if the action was handled; false if not
  */
 @Deprecated
 public interface IButtonActionListener extends IButtonActionHandler

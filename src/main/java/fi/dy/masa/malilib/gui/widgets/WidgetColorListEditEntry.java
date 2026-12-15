@@ -259,7 +259,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.parent.textField != null)
 			{
@@ -279,7 +279,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type == ButtonType.ADD)
 			{
@@ -293,6 +293,7 @@ public class WidgetColorListEditEntry extends WidgetConfigOptionBase<Color4f>
 			{
 				this.parent.moveEntry(this.type == ButtonType.MOVE_DOWN);
 			}
+
             return true;
 		}
 	}

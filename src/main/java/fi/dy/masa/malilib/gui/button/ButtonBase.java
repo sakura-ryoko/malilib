@@ -8,18 +8,14 @@ import com.google.common.collect.ImmutableList;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetBase;
 import fi.dy.masa.malilib.interfaces.IHoverable;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.InputUtils;
-import fi.dy.masa.malilib.util.input.KeyCodes;
-import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public abstract class ButtonBase extends WidgetBase implements IHoverable
 {
@@ -34,6 +30,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
     protected boolean visible = true;
     protected boolean hovered;
     protected boolean hoverInfoRequiresShift;
+    protected boolean scrollToClick;
     @Nullable protected IButtonActionHandler actionListener;
 
     public ButtonBase(int x, int y, int width, int height)
@@ -76,6 +73,11 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
         this.displayString = text;
     }
 
+    public void setScrollToClick(boolean enabled)
+    {
+        this.scrollToClick = enabled;
+    }
+
     public boolean isMouseOver()
     {
         return this.hovered;
@@ -90,7 +92,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
 
             if (handled)
             {
-                this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+                GuiBase.playMouseClick();
                 return true;
             }
 
@@ -98,7 +100,7 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
         }
         else
         {
-            this.mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+            GuiBase.playMouseClick();
             return true;
         }
     }
@@ -106,8 +108,23 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
     @Override
     public boolean onMouseScrolledImpl(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
     {
-        int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
-        return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
+//        int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+//        return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
+
+        if (this.scrollToClick && this.actionListener != null)
+        {
+            boolean handled = this.actionListener.handleScroll(this, mouseX, mouseY, horizontalAmount, verticalAmount);
+
+            if (handled)
+            {
+                GuiBase.playMouseClick();
+                return true;
+            }
+
+            return false;
+        }
+
+        return super.onMouseScrolledImpl(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override

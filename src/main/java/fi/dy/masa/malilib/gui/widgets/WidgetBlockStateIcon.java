@@ -49,6 +49,7 @@ public class WidgetBlockStateIcon extends WidgetBase
 	protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
 	{
 		GuiBlockStateEditor gui = new GuiBlockStateEditor(this.config, this.config.getName(), null, GuiUtils.getCurrentScreen());
+		GuiBase.playMouseClick();
 		GuiBase.openGui(gui);
 		return true;
 	}

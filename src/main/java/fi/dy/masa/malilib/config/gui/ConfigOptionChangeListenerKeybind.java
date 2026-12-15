@@ -23,13 +23,11 @@ public class ConfigOptionChangeListenerKeybind implements IButtonActionHandler
     @Override
     public boolean handleAction(ButtonBase button, int mouseButton)
     {
-        if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+        if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
         this.keybind.resetToDefault();
         this.updateButtons();
-        this.host.getButtonPressListener().handleAction(button, mouseButton);
-
-        return true;
+        return this.host.getButtonPressListener().handleAction(button, mouseButton);
     }
 
     public void updateButtons()

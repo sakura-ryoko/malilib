@@ -152,7 +152,7 @@ public class GuiTestTextFields extends GuiBase
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type() == ButtonType.SINGLE_TEXT)
 			{
@@ -160,6 +160,7 @@ public class GuiTestTextFields extends GuiBase
 				                                         "malilib.gui.title.test_single_text_editor",
 				                                         this.gui().string1.get(), this.gui,
 				                                         new SingleFeedbackListener(this.gui)));
+				return true;
 			}
 			else if (this.type() == ButtonType.DUAL_TEXT)
 			{
@@ -168,6 +169,7 @@ public class GuiTestTextFields extends GuiBase
 				                                             this.gui().string1.get(), this.gui().string2.get(),
 				                                             this.gui,
 				                                             new DualFeedbackListener(this.gui)));
+				return true;
 			}
 			else if (this.type() == ButtonType.MULTI_LINE)
 			{
@@ -175,6 +177,7 @@ public class GuiTestTextFields extends GuiBase
 				                                                  "malilib.gui.title.test_multi_line_text_editor",
 				                                                  this.gui().string1.get(), this.gui,
 				                                                  new SingleFeedbackListener(this.gui)));
+				return true;
 			}
 			else if (this.type() == ButtonType.STACKED_MULTI_LINE)
 			{
@@ -183,28 +186,34 @@ public class GuiTestTextFields extends GuiBase
 				                                                         this.gui().string1.get(), this.gui().string2.get(),
 				                                                         this.gui,
 				                                                         new DualFeedbackListener(this.gui)));
+				return true;
 			}
 			else if (this.type() == ButtonType.OK)
 			{
 				if (!Objects.equals(this.gui().string1.get(), this.gui().defaultString1))
 				{
 					this.gui().displayFieldResults(1);
+					return true;
 				}
 				if (!Objects.equals(this.gui().string2.get(), this.gui().defaultString2))
 				{
 					this.gui().displayFieldResults(2);
+					return true;
 				}
 				if (!Objects.equals(this.gui().string3.get(), this.gui().defaultString3))
 				{
 					this.gui().displayFieldResults(3);
+					return true;
 				}
 				if (!Objects.equals(this.gui().string4.get(), this.gui().defaultString4))
 				{
 					this.gui().displayFieldResults(4);
+					return true;
 				}
 				if (!Objects.equals(this.gui().string5.get(), this.gui().defaultString5))
 				{
 					this.gui().displayFieldResults(5);
+					return true;
 				}
 			}
 			else if (this.type() == ButtonType.RESET)
@@ -217,9 +226,11 @@ public class GuiTestTextFields extends GuiBase
 				this.gui().defaultField.setValue(this.gui().defaultString4);
 				this.gui().string5 = () -> this.gui().defaultString5;
 				this.gui().longField.setValue(this.gui().defaultString5);
+
+				return true;
 			}
 
-			return true;
+			return false;
 		}
 	}
 

@@ -494,7 +494,7 @@ public class WidgetConfigOption extends WidgetConfigOptionBase<ConfigOptionWrapp
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			this.config.toggleUseSlider();
 
@@ -504,6 +504,7 @@ public class WidgetConfigOption extends WidgetConfigOptionBase<ConfigOptionWrapp
 			{
 				((GuiBase) gui).initGui();
 			}
+
 			return true;
 		}
 	}
@@ -512,11 +513,10 @@ public class WidgetConfigOption extends WidgetConfigOptionBase<ConfigOptionWrapp
 	                                           ConfigButtonKeybind hotkeyButton, ButtonGeneric resetButton,
 	                                           IKeybindConfigGui host) implements IButtonActionHandler
 	{
-
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			this.config.resetToDefault();
 			this.host.getButtonPressListener().handleAction(button, mouseButton);

@@ -82,7 +82,7 @@ public class GuiStringListSelection extends GuiListBase<String, WidgetStringList
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+			if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type == Type.OK && this.parent.getListWidget() != null)
 			{
@@ -103,7 +103,7 @@ public class GuiStringListSelection extends GuiListBase<String, WidgetStringList
 
 			private final String translationKey;
 
-			private Type(String translationKey)
+			Type(String translationKey)
 			{
 				this.translationKey = translationKey;
 			}

@@ -87,6 +87,7 @@ public abstract class GuiTextInputStackedMultiLineBase extends GuiDialogBase
         x += this.createButton(x, y, ButtonType.OK) + 2;
         x += this.createButton(x, y, ButtonType.RESET) + 2;
         this.createButton(x, y, ButtonType.CANCEL);
+        this.mc.textInputManager().startTextInput(this.textField1);
     }
 
     @Override
@@ -274,7 +275,7 @@ public abstract class GuiTextInputStackedMultiLineBase extends GuiDialogBase
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
             if (this.type == ButtonType.OK)
             {
@@ -282,11 +283,13 @@ public abstract class GuiTextInputStackedMultiLineBase extends GuiDialogBase
                 if (this.gui.applyValues(this.gui.textField1.getValue(), this.gui.textField2.getValue()))
                 {
                     GuiBase.openGui(this.gui.getParent());
+                    return true;
                 }
             }
             else if (this.type == ButtonType.CANCEL)
             {
                 GuiBase.openGui(this.gui.getParent());
+                return true;
             }
             else if (this.type == ButtonType.RESET)
             {
@@ -294,8 +297,10 @@ public abstract class GuiTextInputStackedMultiLineBase extends GuiDialogBase
                 this.gui.textField2.setValue(this.gui.originalText2);
                 this.gui.textField1.setFocused(true);
                 this.gui.selectedBox = 1;
+                return true;
             }
-            return true;
+
+            return false;
         }
     }
 

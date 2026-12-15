@@ -78,6 +78,7 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
         x += this.createButton(x, y, ButtonType.OK) + 2;
         x += this.createButton(x, y, ButtonType.RESET) + 2;
         this.createButton(x, y, ButtonType.CANCEL);
+        this.mc.textInputManager().startTextInput(this.textField);
     }
 
     @Override
@@ -215,7 +216,7 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
             if (this.type == ButtonType.OK)
             {
@@ -223,19 +224,22 @@ public abstract class GuiTextInputMultiLineBase extends GuiDialogBase
                 if (this.gui.applyValue(this.gui.textField.getValue()))
                 {
                     GuiBase.openGui(this.gui.getParent());
+                    return true;
                 }
             }
             else if (this.type == ButtonType.CANCEL)
             {
                 GuiBase.openGui(this.gui.getParent());
+                return true;
             }
             else if (this.type == ButtonType.RESET)
             {
                 this.gui.textField.setValue(this.gui.originalText);
                 this.gui.textField.setFocused(true);
+                return true;
             }
 
-            return true;
+            return false;
         }
     }
 

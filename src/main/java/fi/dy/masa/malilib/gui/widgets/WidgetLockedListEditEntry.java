@@ -219,27 +219,30 @@ public class WidgetLockedListEditEntry extends WidgetConfigOptionBase<String>
         return false;
     }
 
-	private record ListenerResetConfig(ButtonGeneric buttonReset,
-	                                   WidgetLockedListEditEntry parent) implements IButtonActionHandler
+	private record ListenerResetConfig(ButtonGeneric buttonReset, WidgetLockedListEditEntry parent) implements IButtonActionHandler
 	{
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
-			this.parent.textField.textField().setValue(this.parent.defaultValue.getDisplayName());
-			this.buttonReset.setEnabled(this.parent.textField.textField().getValue().equals(this.parent.defaultValue.getStringValue()) == false && this.parent.textField.textField().getValue().equals(this.parent.defaultValue.getDisplayName()) == false);
-            return true;
+            if (this.parent.textField != null)
+            {
+                this.parent.textField.textField().setValue(this.parent.defaultValue.getDisplayName());
+                this.buttonReset.setEnabled(this.parent.textField.textField().getValue().equals(this.parent.defaultValue.getStringValue()) == false && this.parent.textField.textField().getValue().equals(this.parent.defaultValue.getDisplayName()) == false);
+                return true;
+            }
+
+            return false;
 		}
 	}
 
-	private record ListenerListActions(ButtonType type,
-	                                   WidgetLockedListEditEntry parent) implements IButtonActionHandler
+	private record ListenerListActions(ButtonType type, WidgetLockedListEditEntry parent) implements IButtonActionHandler
 	{
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			this.parent.moveEntry(this.type == ButtonType.MOVE_DOWN);
             return true;

@@ -29,6 +29,7 @@ public class ConfigOptionChangeListenerButton implements IButtonActionHandler
             // Call the dirty listener to know if the configs should be saved when the GUI is closed
             this.dirtyListener.handleAction(button, mouseButton);
         }
+
         return true;
     }
 }

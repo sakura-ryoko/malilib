@@ -11,7 +11,7 @@ public class ButtonPressDirtyListenerSimple implements IButtonActionHandler
     @Override
     public boolean handleAction(ButtonBase button, int mouseButton)
     {
-        if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+        if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
         this.dirty = true;
         return true;
     }

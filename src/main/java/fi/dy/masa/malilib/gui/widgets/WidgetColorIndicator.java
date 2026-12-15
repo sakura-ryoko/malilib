@@ -2,6 +2,7 @@ package fi.dy.masa.malilib.gui.widgets;
 
 import java.util.function.IntConsumer;
 import net.minecraft.client.input.MouseButtonEvent;
+
 import com.google.common.collect.ImmutableList;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,6 +39,7 @@ public class WidgetColorIndicator extends WidgetBase
     protected boolean onMouseClickedImpl(MouseButtonEvent click, boolean doubleClick)
     {
         GuiColorEditorHSV gui = new GuiColorEditorHSV(this.config, null, GuiUtils.getCurrentScreen());
+        GuiBase.playMouseClick();
         GuiBase.openGui(gui);
         return true;
     }

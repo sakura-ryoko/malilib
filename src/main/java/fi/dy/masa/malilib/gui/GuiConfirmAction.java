@@ -155,7 +155,7 @@ public class GuiConfirmAction extends GuiDialogBase implements ICompletionListen
 		@Override
 		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) return false;
+            if (mouseButton != ScanCodes.OFFSET_MOUSE_LEFT) { return false; }
 
 			if (this.type == ButtonType.OK)
 			{

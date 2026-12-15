@@ -959,4 +959,64 @@ public class LayerRange
         range.fromJson(obj);
         return range;
     }
+
+    @Override
+    public String toString()
+    {
+        return "LayerRange{"
+                + "layerMode=" + this.layerMode.getStringValue()
+                + ", axis=" + this.axis.getName()
+                + ", followPlayer=" + this.followPlayer
+                + ", layerSingle=" + this.layerSingle
+                + ", layerAbove=" + this.layerAbove
+                + ", layerBelow=" + this.layerBelow
+                + ", layerRangeMin=" + this.layerRangeMin
+                + ", layerRangeMax=" + this.layerRangeMax
+                + ", hotkeyRangeMin=" + this.hotkeyRangeMin
+                + ", hotkeyRangeMax=" + this.hotkeyRangeMax
+                + ", playerFollowOffset=" + this.playerFollowOffset
+                + ", hotkeyRangeMin=" + this.hotkeyRangeMin
+                + ", hotkeyRangeMax=" + this.hotkeyRangeMax
+                + '}';
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) { return true; }
+        if (o == null || getClass() != o.getClass()) { return false; }
+        LayerRange that = (LayerRange) o;
+
+        if (this.layerMode != that.layerMode) { return false; }
+        if (this.axis != that.axis) { return false; }
+        if (this.followPlayer != that.followPlayer) { return false; }
+        if (this.layerSingle != that.layerSingle) { return false; }
+        if (this.layerAbove != that.layerAbove) { return false; }
+        if (this.layerBelow != that.layerBelow) { return false; }
+        if (this.layerRangeMin != that.layerRangeMin) { return false; }
+        if (this.layerRangeMax != that.layerRangeMax) { return false; }
+        if (this.hotkeyRangeMin != that.hotkeyRangeMin) { return false; }
+        if (this.hotkeyRangeMax != that.hotkeyRangeMax) { return false; }
+
+        return this.playerFollowOffset == that.playerFollowOffset;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        int result = this.layerMode != null ? this.layerMode.hashCode() : 0;
+
+        result = 31 * result + (this.axis != null ? this.axis.hashCode() : 0);
+        result = 31 * result + Boolean.hashCode(this.followPlayer);
+        result = 31 * result + this.layerSingle;
+        result = 31 * result + this.layerAbove;
+        result = 31 * result + this.layerBelow;
+        result = 31 * result + this.layerRangeMin;
+        result = 31 * result + this.layerRangeMax;
+        result = 31 * result + Boolean.hashCode(this.hotkeyRangeMin);
+        result = 31 * result + Boolean.hashCode(this.hotkeyRangeMax);
+        result = 31 * result + this.playerFollowOffset;
+
+        return result;
+    }
 }

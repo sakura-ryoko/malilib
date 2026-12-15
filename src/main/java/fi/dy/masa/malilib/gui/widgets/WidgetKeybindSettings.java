@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import fi.dy.masa.malilib.interfaces.IHoverable;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
+
 import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiKeybindSettings;
@@ -55,6 +56,8 @@ public class WidgetKeybindSettings extends WidgetBase implements IHoverable
                 GuiBase.openGui(new GuiKeybindSettings(this.keybind, this.keybindName, null, GuiUtils.getCurrentScreen()));
             }
 
+            GuiBase.playMouseClick();
+
             return true;
         }
         // Reset the settings to defaults on right click
@@ -62,6 +65,8 @@ public class WidgetKeybindSettings extends WidgetBase implements IHoverable
         {
             this.keybind.resetSettingsToDefaults();
             this.widgetList.refreshEntries();
+            GuiBase.playMouseClick();
+
             return true;
         }
 

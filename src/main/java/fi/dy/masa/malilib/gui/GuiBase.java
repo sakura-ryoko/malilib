@@ -18,9 +18,11 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
@@ -578,10 +580,10 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
         this.messageRenderer.drawMessages(ctx, this.width / 2, this.height / 2);
     }
 
-    public <T extends ButtonBase> T addButton(T button, IButtonActionHandler listener)
+    public <T extends ButtonBase> T addButton(T button, @Nullable IButtonActionHandler listener)
     {
         button.setActionListener(listener);
-        return addWidget(button);
+        return this.addWidget(button);
     }
 
     /**
@@ -648,6 +650,7 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
             {
                 this.clearFocusedWidget();
             }
+
             return true;
         }
 
@@ -860,6 +863,14 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
     public static void openGui(Screen gui)
     {
         Minecraft.getInstance().gui.setScreen(gui);
+    }
+
+    /**
+     * Plays the audible "Mouse Click" sound when an action is handled
+     */
+    public static void playMouseClick()
+    {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     /**
