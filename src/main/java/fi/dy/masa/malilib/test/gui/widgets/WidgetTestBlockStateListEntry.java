@@ -133,7 +133,7 @@ public class WidgetTestBlockStateListEntry extends WidgetListEntrySortable<GuiTe
             y += 3;
             ctx.drawRect(x1, y, iconSize, iconSize, 0x20FFFFFF); // light background for the item
             // scale: 0.625f ?
-            ctx.renderModel(x1, y, iconSize, this.entry.state(), 0.75f, 0.0F);
+            ctx.renderModel(x1, y + 2, iconSize, this.entry.state(), 0.75f, 0.0F);
             y += 3;
         }
 

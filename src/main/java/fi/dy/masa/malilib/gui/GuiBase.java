@@ -798,11 +798,19 @@ public abstract class GuiBase extends Screen implements IMessageConsumer, IStrin
                 this.focusedWidget.setFocused(false);
             }
 
-            this.focusedWidget = widget;
-
-            if (this.focusedWidget != null)
+            // Don't set a widget as focused if it's been removed from the widgets
+            if (this.widgets.contains(widget))
             {
-                this.focusedWidget.setFocused(true);
+                this.focusedWidget = widget;
+
+                if (this.focusedWidget != null)
+                {
+                    this.focusedWidget.setFocused(true);
+                }
+            }
+            else
+            {
+                this.focusedWidget = null;
             }
         }
     }

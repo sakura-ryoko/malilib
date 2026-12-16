@@ -116,6 +116,12 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
 
         if (this.actionListener != null)
         {
+            if (this.scrollToClick)
+            {
+                int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+                return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
+            }
+
             boolean handled = this.actionListener.handleScroll(this, mouseX, mouseY, horizontalAmount, verticalAmount);
 
             if (handled)
@@ -125,11 +131,6 @@ public abstract class ButtonBase extends WidgetBase implements IHoverable
             }
 
             return false;
-        }
-        else if (this.scrollToClick)
-        {
-            int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
-            return this.onMouseClickedImpl(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, KeyCodes.KMOD_NONE)), false);
         }
 
         return super.onMouseScrolledImpl(mouseX, mouseY, horizontalAmount, verticalAmount);
