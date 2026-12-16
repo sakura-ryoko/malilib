@@ -462,6 +462,38 @@ public class InventoryUtils
         return null;
     }
 
+    @SuppressWarnings("deprecation")
+    public static @Nullable Pair<BlockPos, BlockState> getAdjacentPosition(Level world, BlockPos pos)
+    {
+        boolean isLoaded = world.hasChunkAt(pos);
+        if (!isLoaded) { return null; }
+        BlockState state = world.getBlockState(pos);
+        Pair<BlockPos, BlockState> barrelAdj = getCarpetTISLargeBarrel(world, pos, state);
+
+        if (barrelAdj != null)
+        {
+            return barrelAdj;
+        }
+        else if (state.getBlock() instanceof ChestBlock)
+        {
+            ChestType type = state.getValue(ChestBlock.TYPE);
+
+            if (type != ChestType.SINGLE)
+            {
+                BlockPos posAdj = pos.relative(ChestBlock.getConnectedDirection(state));
+                boolean isLoadedAdj = world.hasChunkAt(posAdj);
+
+                if (isLoadedAdj)
+                {
+                    BlockState stateAdj = world.getBlockState(posAdj);
+                    return Pair.of(posAdj, stateAdj);
+                }
+            }
+        }
+
+        return null;
+    }
+
 	/**
 	 * Attempt to support the Carpet-TIS Large Barrel.
 	 * @param world -

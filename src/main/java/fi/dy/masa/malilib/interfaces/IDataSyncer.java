@@ -49,6 +49,7 @@ import fi.dy.masa.malilib.util.data.DataEntityUtils;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataCache;
+import fi.dy.masa.malilib.util.data_syncer.EntityDataEntry;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataPairEntry;
 import fi.dy.masa.malilib.util.data_syncer.EntityDataRequestTracker;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
@@ -350,6 +351,13 @@ public interface IDataSyncer
 					if ((now - pair.time()) > this.getRefreshTime())
 					{
 						this.getRequestTracker().schedulePendingBlockEntity(pos);
+
+						Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+						if (adjPair != null)
+						{
+							this.getRequestTracker().schedulePendingBlockEntity(adjPair.getLeft());
+						}
 					}
 				}
 
@@ -357,12 +365,12 @@ public interface IDataSyncer
 				{
 					if (this.isOnLocalServerThread())
 					{
-						return this.refreshBlockEntityFromWorld(sl, pos);
+						return this.refreshBlockEntityFromWorld(sl, pos);       // Checks for an adjacent pos
 					}
 					else if ((now - pair.time()) > this.getRefreshTime() && !this.getRequestTracker().hasPendingLocalBlockEntity(pos))
 					{
 						this.getRequestTracker().setPendingLocalBlockEntityRequest(pos, true);
-						this.requestBlockEntityFromLocalServer(Minecraft.getInstance(), world, pos);
+						this.requestBlockEntityFromLocalServer(Minecraft.getInstance(), world, pos);        // Checks for an adjacent pos
 					}
 				}
 
@@ -390,16 +398,23 @@ public interface IDataSyncer
 				if (!this.hasSingleplayerServer() && (this.isEnabled() || this.isBackupEnabled()))
 				{
 					this.getRequestTracker().schedulePendingBlockEntity(pos);
+
+					Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+					if (adjPair != null)
+					{
+						this.getRequestTracker().schedulePendingBlockEntity(adjPair.getLeft());
+					}
 				}
 
 				if (world instanceof ServerLevel sl && this.isOnLocalServerThread())
 				{
-					return this.refreshBlockEntityFromWorld(sl, pos);
+					return this.refreshBlockEntityFromWorld(sl, pos);       // Checks for an adjacent pos
 				}
 				else if (this.hasSingleplayerServer() && !this.getRequestTracker().hasPendingLocalBlockEntity(pos))
 				{
 					this.getRequestTracker().setPendingLocalBlockEntityRequest(pos, true);
-					this.requestBlockEntityFromLocalServer(Minecraft.getInstance(), world, pos);
+					this.requestBlockEntityFromLocalServer(Minecraft.getInstance(), world, pos);        // Checks for an adjacent pos
 				}
 
 				return this.refreshBlockEntityFromWorld(this.getClientWorld(), pos);
@@ -425,6 +440,21 @@ public interface IDataSyncer
 
 			if (be != null)
 			{
+				Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+				if (adjPair != null)
+				{
+					BlockEntity adjBe = world.getChunkAt(adjPair.getLeft()).getBlockEntity(adjPair.getLeft());
+
+					if (adjBe != null)
+					{
+						CompoundData adjData = DataConverterNbt.fromVanillaCompound(adjBe.saveWithFullMetadata(world.registryAccess()));
+
+						this.getCache().removeFromCache(adjPair.getLeft());
+						this.getCache().addToCache(adjPair.getLeft(), adjBe, adjData);
+					}
+				}
+
 				CompoundData data = DataConverterNbt.fromVanillaCompound(be.saveWithFullMetadata(world.registryAccess()));
 				Pair<BlockEntity, CompoundData> pair = Pair.of(be, data);
 
@@ -458,6 +488,21 @@ public interface IDataSyncer
 				                                   if (pair != null && !pair.getRight().isEmpty())
 				                                   {
 					                                   CompoundData data = pair.getRight();
+					                                   Pair<BlockPos, BlockState> adjPair = InventoryUtils.getAdjacentPosition(world, pos);
+
+													   if (adjPair != null)
+													   {
+														   EntityDataEntry adjEntry = this.getCache().getBlockEntityDataEntryFromCache(adjPair.getLeft());
+														   final long now = System.currentTimeMillis();
+
+														   if (adjEntry != null && !adjEntry.data().isEmpty() &&
+															   (now - adjEntry.time()) < this.getCacheTimeout())
+														   {
+															   this.getRequestTracker().removeScheduledBlockEntity(adjPair.getLeft());
+															   this.getRequestTracker().setPendingLocalBlockEntityRequest(adjPair.getLeft(), false);
+														   }
+													   }
+
 					                                   mc.execute(() -> this.handleBlockEntityData(pos, data));
 				                                   }
 			                                   });

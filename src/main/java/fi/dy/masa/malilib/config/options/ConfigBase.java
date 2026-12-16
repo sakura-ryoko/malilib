@@ -129,7 +129,11 @@ public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, 
         return this.commentComponent;
     }
 
+    /**
+     * @deprecated Please utilize 'apply()'
+     */
     @SuppressWarnings("unchecked")
+    @Deprecated
     public T translatedName(String translatedName)
     {
         this.printConfigElementDebug(this.type, "translatedName", this.translatedName, translatedName);

@@ -91,6 +91,12 @@ public class ConfigColor extends ConfigBase<ConfigColor> implements IConfigColor
     }
 
     @Override
+    public Color4f getDefaultColor()
+    {
+        return this.defaultValue;
+    }
+
+    @Override
     public ConfigColor translatedName(String translatedName)
     {
         return super.translatedName(translatedName);

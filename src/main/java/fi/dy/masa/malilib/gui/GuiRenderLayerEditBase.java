@@ -134,7 +134,6 @@ public abstract class GuiRenderLayerEditBase extends GuiBase
         LayerMode layerMode = layerRange.getLayerMode();
         ButtonListenerChangeValue listener = new ButtonListenerChangeValue(layerMode, layerRange, isSecondValue, this);
         ButtonGeneric button = new ButtonGeneric(x, y + 2, icon);
-		button.setScrollToClick(true);
         this.addButton(button, listener);
     }
 

@@ -134,7 +134,6 @@ public class GuiUtils
         {
             String hover = StringUtils.translate("malilib.gui.button.hover.plus_minus_tip");
             ButtonGeneric button = new ButtonGeneric(x, y, MaLiLibIcons.BTN_PLUSMINUS_16, hover);
-            button.setScrollToClick(true);
             gui.addButton(button, new ButtonListenerCoordinateInput(type, modifier));
         }
     }
