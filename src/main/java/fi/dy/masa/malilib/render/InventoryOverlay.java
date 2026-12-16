@@ -1356,7 +1356,8 @@ public class InventoryOverlay
 
 	public static void renderHoveredStack(GuiContext ctx, double mouseX, double mouseY)
 	{
-		if (hoveredStack != null)
+		if (ctx.mc().gui.screen() instanceof InventoryOverlayScreen &&
+			hoveredStack != null)
 		{
 			var stack = hoveredStack.copy();
 			hoveredStack = null;
