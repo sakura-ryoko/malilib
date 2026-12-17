@@ -24,7 +24,7 @@ public enum Schema implements IEnumCodecProvider
     // TODO --> Add Schema Versions to this as versions get released
     // Minecraft Data Versions
     SCHEMA_FUTURE       (9999, "FUTURE"),
-	SCHEMA_26_4_1_RC4   (5140, "26.4-rc-4"),
+	SCHEMA_26_4_1       (5141, "26.4.1"),
     SCHEMA_26_4         (5136, "26.4"),
     SCHEMA_26_4_PR2     (5132, "26.4-pre-2"),
     SCHEMA_26_4_SS8     (5128, "26.4-snapshot-8"),
