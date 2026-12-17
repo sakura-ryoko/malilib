@@ -223,9 +223,9 @@ public class GuiUtils
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if ((mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT) == false) return false;
+            if (!(mouseButton == ScanCodes.OFFSET_MOUSE_LEFT || mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT)) { return false; }
 
-            int amount = mouseButton == ScanCodes.OFFSET_MOUSE_LEFT ? -1 : 1;
+            int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
             if (InputUtils.isShiftDown()) { amount *= 8; }
             if (InputUtils.isAltDown())   { amount *= 4; }
 
