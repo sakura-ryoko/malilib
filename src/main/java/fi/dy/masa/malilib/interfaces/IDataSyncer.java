@@ -793,6 +793,18 @@ public interface IDataSyncer
 								stateAdj.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE &&
 								stateAdj.getValue(BlockStateProperties.HORIZONTAL_FACING) == facing)
 						{
+							// Refresh the other half as well when its cached data is stale.
+							ClientLevel client = this.getClientWorld();
+							if (world instanceof ServerLevel &&
+							    client != null && client.dimension() == world.dimension() &&
+							    client.hasChunkAt(pos) && client.hasChunkAt(posAdj) &&
+							    stateAdj.getValue(BlockStateProperties.CHEST_TYPE) == type.getOpposite() &&
+							    (System.currentTimeMillis() - pairAdj.time()) > this.getRefreshTime() &&
+							    !this.getRequestTracker().hasPendingLocalBlockEntity(posAdj))
+							{
+							    this.requestBlockEntity(world, posAdj);
+							}
+							
 							shouldCombine = true;
 							Container inv1 = null;
 							Container inv2 = null;
