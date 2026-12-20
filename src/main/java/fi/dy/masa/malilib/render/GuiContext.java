@@ -67,6 +67,7 @@ public class GuiContext extends GuiGraphicsExtractor
 		this.deferredTooltip = from.deferredTooltip;
 		this.hoveredTextStyle = from.hoveredTextStyle;
 		this.preeditOverlay = from.preeditOverlay;
+		this.mouseSuppressed = from.mouseSuppressed;
 		this.pose.set(from.pose);
 	}
 
@@ -95,18 +96,6 @@ public class GuiContext extends GuiGraphicsExtractor
 	public Minecraft mc()
 	{
 		return Minecraft.getInstance();
-	}
-
-	@Override
-	public int mouseX()
-	{
-		return this.mouseX;
-	}
-
-	@Override
-	public int mouseY()
-	{
-		return this.mouseY;
 	}
 
 	public Font fontRenderer()
