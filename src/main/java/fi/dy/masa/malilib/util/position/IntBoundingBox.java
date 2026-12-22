@@ -157,16 +157,24 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
         return new IntArrayData(new int[]{this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ});
     }
 
+    public boolean isEmpty()
+    {
+        return this.equals(ORIGIN);
+    }
+
     public JsonArray toJson()
     {
         JsonArray arr = new JsonArray();
 
-        arr.add(new JsonPrimitive(this.minX));
-        arr.add(new JsonPrimitive(this.minY));
-        arr.add(new JsonPrimitive(this.minZ));
-        arr.add(new JsonPrimitive(this.maxX));
-        arr.add(new JsonPrimitive(this.maxY));
-        arr.add(new JsonPrimitive(this.maxZ));
+        if (!this.isEmpty())
+        {
+            arr.add(new JsonPrimitive(this.minX));
+            arr.add(new JsonPrimitive(this.minY));
+            arr.add(new JsonPrimitive(this.minZ));
+            arr.add(new JsonPrimitive(this.maxX));
+            arr.add(new JsonPrimitive(this.maxY));
+            arr.add(new JsonPrimitive(this.maxZ));
+        }
 
         return arr;
     }
@@ -211,6 +219,18 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
         }
 
         return null;
+    }
+
+    public static IntBoundingBox fromJsonOrEmpty(JsonArray arr)
+    {
+        IntBoundingBox result = fromJson(arr);
+
+        if (result != null)
+        {
+            return result;
+        }
+
+        return ORIGIN;
     }
 
     public static IntBoundingBox fromVanillaBox(BoundingBox box)

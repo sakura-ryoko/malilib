@@ -117,4 +117,9 @@ public class Vec2d
     {
         return "Vec2d:{x=" + this.x + ", y=" + this.y + "}";
     }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
+    }
 }
