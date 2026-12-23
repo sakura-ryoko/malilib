@@ -18,13 +18,11 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
-import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
+import net.minecraft.client.renderer.state.gui.*;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -93,14 +91,43 @@ public class GuiContext extends GuiGraphicsExtractor
         return this.guiGraphics;
     }
 
+	/**
+	 * Get the Internal GuiRenderState
+	 */
+	public GuiRenderState state()
+	{
+		return this.guiRenderState;
+	}
+
 	public Minecraft mc()
 	{
 		return Minecraft.getInstance();
 	}
 
+	public TextureManager tex()
+	{
+		return this.mc().getTextureManager();
+	}
+
+	/**
+	 * Simple wrapper to obtain the "raw" mouse positions without the "mouseSuppressed" state
+	 */
+	public int rawMouseX()
+	{
+		return this.mouseX;
+	}
+
+	/**
+	 * Simple wrapper to obtain the "raw" mouse positions without the "mouseSuppressed" state
+	 */
+	public int rawMouseY()
+	{
+		return this.mouseY;
+	}
+
 	public Font fontRenderer()
 	{
-		return Minecraft.getInstance().font;
+		return this.mc().font;
 	}
 
 	/**
@@ -110,8 +137,8 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public Pair<GpuTextureView, GpuSampler> bindTexture(@Nullable Identifier id)
 	{
-		if (id == null) return null;
-		TextureHandle tex = this.mc().getTextureManager().getTexture(id);
+		if (id == null) { return null; }
+		TextureHandle tex = this.tex().getTexture(id);
 
 		if (tex != null && tex instanceof TextureResources res)
 		{
@@ -132,14 +159,13 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public List<Component> itemTooltips(ItemStack stack)
 	{
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null) return List.of();
-		Item.TooltipContext ctx = Item.TooltipContext.of(WorldUtils.getBestWorld(mc));
+		if (this.mc().level == null || this.mc().player == null) { return List.of(); }
+		Item.TooltipContext ctx = Item.TooltipContext.of(WorldUtils.getBestWorld(this.mc()));
 		TooltipDisplay displayComp = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		List<Component> list = new ArrayList<>();
 
 		list.add(stack.getStyledHoverName());
-		stack.addDetailsToTooltip(ctx, displayComp, mc.player, mc.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL, list::add);
+		stack.addDetailsToTooltip(ctx, displayComp, this.mc().player, this.mc().options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL, list::add);
 
 		return list;
 	}
@@ -265,58 +291,58 @@ public class GuiContext extends GuiGraphicsExtractor
 	{
 		Pair<GpuTextureView, GpuSampler> pair = this.bindTexture(texture);
 		if (pair == null) return TextureSetup.noTexture();
-		return setupTexture(pair);
+		return this.setupTexture(pair);
 	}
 
 	public void drawOutlinedBox(int x, int y, int width, int height, int colorBg, int colorBorder)
 	{
 		// Draw the background
-		drawRect(x, y, width, height, colorBg);
+		this.drawRect(x, y, width, height, colorBg);
 
 		// Draw the fgBorder
-		drawOutline(x - 1, y - 1, width + 2, height + 2, colorBorder);
+		this.drawOutline(x - 1, y - 1, width + 2, height + 2, colorBorder);
 	}
 
 	public void drawOutlinedBox(int x, int y, int width, int height, float scale, int colorBg, int colorBorder)
 	{
 		// Draw the background
-		drawRect(x, y, width, height, colorBg, scale);
+		this.drawRect(x, y, width, height, colorBg, scale);
 
 		// Draw the fgBorder
-		drawOutline(x - 1, y - 1, width + 2, height + 2, scale, colorBorder);
+		this.drawOutline(x - 1, y - 1, width + 2, height + 2, scale, colorBorder);
 	}
 
 	public void drawOutline(int x, int y, int width, int height, int colorBorder)
 	{
-		drawOutline(x, y, width, height, 1, colorBorder);
+		this.drawOutline(x, y, width, height, 1, colorBorder);
 	}
 
 	public void drawOutline(int x, int y, int width, int height, float scale, int colorBorder)
 	{
-		drawOutline(x, y, width, height, scale, 1, colorBorder);
+		this.drawOutline(x, y, width, height, scale, 1, colorBorder);
 	}
 
 	@SuppressWarnings("SuspiciousNameCombination")
     public void drawOutline(int x, int y, int width, int height, int borderWidth, int colorBorder)
 	{
-		drawRect(x, y, borderWidth, height, colorBorder); // left edge
-		drawRect(x + width - borderWidth, y, borderWidth, height, colorBorder); // right edge
-		drawRect(x + borderWidth, y, width - 2 * borderWidth, borderWidth, colorBorder); // top edge
-		drawRect(x + borderWidth, y + height - borderWidth, width - 2 * borderWidth, borderWidth, colorBorder); // bottom edge
+		this.drawRect(x, y, borderWidth, height, colorBorder); // left edge
+		this.drawRect(x + width - borderWidth, y, borderWidth, height, colorBorder); // right edge
+		this.drawRect(x + borderWidth, y, width - 2 * borderWidth, borderWidth, colorBorder); // top edge
+		this.drawRect(x + borderWidth, y + height - borderWidth, width - 2 * borderWidth, borderWidth, colorBorder); // bottom edge
 	}
 
 	@SuppressWarnings("SuspiciousNameCombination")
 	public void drawOutline(int x, int y, int width, int height, float scale, int borderWidth, int colorBorder)
 	{
-		drawRect(x, y, borderWidth, height, colorBorder, scale); // left edge
-		drawRect(x + width - borderWidth, y, borderWidth, height, colorBorder, scale); // right edge
-		drawRect(x + borderWidth, y, width - 2 * borderWidth, borderWidth, colorBorder, scale); // top edge
-		drawRect(x + borderWidth, y + height - borderWidth, width - 2 * borderWidth, borderWidth, colorBorder, scale); // bottom edge
+		this.drawRect(x, y, borderWidth, height, colorBorder, scale); // left edge
+		this.drawRect(x + width - borderWidth, y, borderWidth, height, colorBorder, scale); // right edge
+		this.drawRect(x + borderWidth, y, width - 2 * borderWidth, borderWidth, colorBorder, scale); // top edge
+		this.drawRect(x + borderWidth, y + height - borderWidth, width - 2 * borderWidth, borderWidth, colorBorder, scale); // bottom edge
 	}
 	
 	public void drawRect(int x, int y, int width, int height, int color)
 	{
-		drawRect(x, y, width, height, color, 1.0f);
+		this.drawRect(x, y, width, height, color, 1.0f);
 	}
 	
 	public void drawRect(int x, int y, int width, int height, int color, float scale)
@@ -334,7 +360,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawTexturedRect(Identifier texture, int x, int y, int u, int v, int width, int height)
 	{
-		drawTexturedRect(texture, x, y, u, v, width, height, -1);
+		this.drawTexturedRect(texture, x, y, u, v, width, height, -1);
 	}
 
 	public void drawTexturedRect(Identifier texture, int x, int y, int u, int v, int width, int height, int argb)
@@ -365,7 +391,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public void drawTexturedRectBatched(@Nonnull Pair<GpuTextureView, GpuSampler> pair, int x, int y, int u, int v, int width, int height)
 	{
-		drawTexturedRectBatched(pair, x, y, u, v, width, height, -1);
+		this.drawTexturedRectBatched(pair, x, y, u, v, width, height, -1);
 	}
 
 	/**
@@ -435,7 +461,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public void drawCenteredString(int x, int y, int color, String text)
 	{
-		this.centeredText(mc().font, text, x, y, color);
+		this.centeredText(this.mc().font, text, x, y, color);
 	}
 
 	/**
@@ -443,7 +469,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public void drawHorizontalLine(int x, int y, int width, int color)
 	{
-		drawRect(x, y, width, 1, color);
+		this.drawRect(x, y, width, 1, color);
 	}
 
 	/**
@@ -451,7 +477,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public void drawVerticalLine(int x, int y, int height, int color)
 	{
-		drawRect(x, y, 1, height, color);
+		this.drawRect(x, y, 1, height, color);
 	}
 
 	/**
@@ -461,8 +487,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	{
 		if (texture != null)
 		{
-			TextureAtlasSprite sprite = mc().getAtlasManager().getAtlasOrThrow(atlas).getSprite(texture);
-
+			TextureAtlasSprite sprite = this.mc().getAtlasManager().getAtlasOrThrow(atlas).getSprite(texture);
             this.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, -1);
         }
 	}
@@ -473,12 +498,11 @@ public class GuiContext extends GuiGraphicsExtractor
 	public void renderText(int x, int y, int color, String text)
 	{
 		String[] parts = text.split("\\\\n");
-		Font textRenderer = mc().font;
 
 		for (String line : parts)
 		{
-			this.text(textRenderer, line, x, y, color, true);
-			y += textRenderer.lineHeight + 1;
+			this.text(this.fontRenderer(), line, x, y, color, false);
+			y += this.lineHeight() + 1;
 		}
 	}
 
@@ -487,7 +511,7 @@ public class GuiContext extends GuiGraphicsExtractor
 	 */
 	public void renderText(int x, int y, int color, Component text)
 	{
-		this.text(mc().font, text, x, y, color, true);
+		this.text(this.fontRenderer(), text, x, y, color, false);
 	}
 
 	/**
@@ -497,12 +521,10 @@ public class GuiContext extends GuiGraphicsExtractor
 	{
 		if (lines.isEmpty() == false)
 		{
-			Font textRenderer = mc().font;
-
 			for (String line : lines)
 			{
-				this.text(textRenderer, line, x, y, color, false);
-				y += textRenderer.lineHeight + 2;
+				this.text(this.fontRenderer(), line, x, y, color, false);
+				y += this.lineHeight() + 2;
 			}
 		}
 	}
@@ -515,9 +537,10 @@ public class GuiContext extends GuiGraphicsExtractor
 								 boolean useBackground, boolean useShadow,
 								 List<String> lines)
 	{
-		return RenderUtils.renderText(this, xOff, yOff, scale,
-				textColor, bgColor, alignment, useBackground,
-				useShadow, lines);
+		return RenderUtils.renderText(this,
+		                              xOff, yOff, scale,
+		                              textColor, bgColor, alignment, useBackground,
+		                              useShadow, lines);
 	}
 
 	/**
@@ -529,9 +552,10 @@ public class GuiContext extends GuiGraphicsExtractor
 								 boolean useBackground, boolean useShadow, boolean useStatusShift,
 								 List<String> lines)
 	{
-		return RenderUtils.renderText(this, xOff, yOff, scale,
-				textColor, bgColor, alignment, useBackground,
-				useShadow, useStatusShift, lines);
+		return RenderUtils.renderText(this,
+		                              xOff, yOff, scale,
+		                              textColor, bgColor, alignment, useBackground,
+		                              useShadow, useStatusShift, lines);
 	}
 
 	/**
@@ -542,10 +566,11 @@ public class GuiContext extends GuiGraphicsExtractor
 								 boolean useBackground, boolean useShadow,
 								 Component text)
 	{
-		return RenderUtils.renderText(this, xOff, yOff, scale,
-				textColor, bgColor, alignment,
-				useBackground, useShadow, true,
-				text);
+		return RenderUtils.renderText(this,
+		                              xOff, yOff, scale,
+		                              textColor, bgColor, alignment,
+		                              useBackground, useShadow, true,
+		                              text);
 	}
 
 	/**
@@ -556,10 +581,11 @@ public class GuiContext extends GuiGraphicsExtractor
 						  boolean useBackground, boolean useShadow, boolean useStatusShift, 
 						  Component text)
 	{
-		return RenderUtils.renderText(this, xOff, yOff, scale,
-				textColor, bgColor, alignment,
-				useBackground, useShadow, useStatusShift,
-				text);
+		return RenderUtils.renderText(this,
+		                              xOff, yOff, scale,
+		                              textColor, bgColor, alignment,
+		                              useBackground, useShadow, useStatusShift,
+		                              text);
 	}
 
 	public void renderModel(int x, int y, BlockState state)
@@ -628,7 +654,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(@Nullable final String str, final int x, final int y, final int color)
 	{
-		this.text(this.fontRenderer(), str, x, y, color, true);
+		this.text(this.fontRenderer(), str, x, y, color, false);
 	}
 
 	public void drawString(@Nullable final String str, final int x, final int y, final int color, final boolean shadow)
@@ -638,7 +664,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(final FormattedCharSequence str, final int x, final int y, final int color)
 	{
-		this.text(this.fontRenderer(), str, x, y, color, true);
+		this.text(this.fontRenderer(), str, x, y, color, false);
 	}
 
 	public void drawString(final FormattedCharSequence str, final int x, final int y, final int color, final boolean shadow)
@@ -648,7 +674,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(final Component str, final int x, final int y, final int color)
 	{
-		this.text(this.fontRenderer(), str, x, y, color, true);
+		this.text(this.fontRenderer(), str, x, y, color, false);
 	}
 
 	public void drawString(final Component str, final int x, final int y, final int color, final boolean shadow)
@@ -658,7 +684,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(final Font font, @Nullable final String str, final int x, final int y, final int color)
 	{
-		this.text(font, str, x, y, color, true);
+		this.text(font, str, x, y, color, false);
 	}
 
 	public void drawString(final Font font, @Nullable final String str, final int x, final int y, final int color, final boolean shadow)
@@ -668,7 +694,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(final Font font, final FormattedCharSequence str, final int x, final int y, final int color)
 	{
-		this.text(font, str, x, y, color, true);
+		this.text(font, str, x, y, color, false);
 	}
 
 	public void drawString(final Font font, final FormattedCharSequence str, final int x, final int y, final int color, final boolean shadow)
@@ -678,7 +704,7 @@ public class GuiContext extends GuiGraphicsExtractor
 
 	public void drawString(final Font font, final Component str, final int x, final int y, final int color)
 	{
-		this.text(font, str, x, y, color, true);
+		this.text(font, str, x, y, color, false);
 	}
 
 	public void drawString(final Font font, final Component str, final int x, final int y, final int color, final boolean shadow)
