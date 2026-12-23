@@ -35,6 +35,12 @@ public class FileUtils
         return getConfigDirectory();
     }
 
+    @Deprecated
+    public static File getConfigDirectoryAsFile()
+    {
+        return getConfigDirectory().toFile();
+    }
+
     /**
      * @deprecated Please migrate to using 'getMinecraftDirectory' again
      */
@@ -42,6 +48,12 @@ public class FileUtils
     public static Path getMinecraftDirectoryAsPath()
     {
         return getMinecraftDirectory();
+    }
+
+    @Deprecated
+    public static File getMinecraftDirectoryAsFile()
+    {
+        return getMinecraftDirectory().toFile();
     }
 
     public static Path getConfigDirectory()
@@ -93,21 +105,31 @@ public class FileUtils
         return createDirectoriesIfMissing(dir, MaLiLib.LOGGER::warn);
     }
 
-    public static boolean createDirectoriesIfMissing(Path dir,
-                                                     @Nullable Consumer<String> messageConsumer)
+    public static boolean createDirectoriesIfMissing(Path dir, @Nullable Consumer<String> messageConsumer)
     {
-        try
+        if (!Files.isDirectory(dir))
         {
-            if (Files.isDirectory(dir) == false)
+            try
             {
                 Files.createDirectories(dir);
             }
+            catch (Exception e)
+            {
+                if (messageConsumer != null)
+                {
+                    messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_directory",
+                                                                 dir.toAbsolutePath()));
+                }
+
+                return false;
+            }
         }
-        catch (Exception e)
+
+        if (!Files.isWritable(dir))
         {
             if (messageConsumer != null)
             {
-                messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_directory",
+                messageConsumer.accept(StringUtils.translate("malilib.message.error.failed_to_create_writeable_directory",
                                                              dir.toAbsolutePath()));
             }
 
@@ -120,6 +142,21 @@ public class FileUtils
         }
 
         return Files.isDirectory(dir);
+    }
+
+    public static boolean createDirectoriesIfMissingOrInvalid(Path dir)
+    {
+        return createDirectoriesIfMissingOrInvalid(dir, MaLiLib.LOGGER::warn);
+    }
+
+    public static boolean createDirectoriesIfMissingOrInvalid(Path dir, @Nullable Consumer<String> messageConsumer)
+    {
+        if (Files.exists(dir) && !Files.isDirectory(dir))
+        {
+            delete(dir, messageConsumer);
+        }
+
+        return createDirectoriesIfMissing(dir, messageConsumer);
     }
 
     public static boolean createFile(Path file)
@@ -138,7 +175,7 @@ public class FileUtils
                 MaLiLib.LOGGER.warn("createFile: '{}'", file.toAbsolutePath().toString());
             }
 
-            return true;
+            return Files.isRegularFile(file);
         }
         catch (Exception e)
         {
@@ -185,7 +222,7 @@ public class FileUtils
                 MaLiLib.LOGGER.warn("copy: '{}' -> '{}'", srcFile.toAbsolutePath().toString(), dstFile.toAbsolutePath().toString());
             }
 
-            return true;
+            return Files.exists(dstFile);
         }
         catch (Exception e)
         {
@@ -228,7 +265,7 @@ public class FileUtils
                 MaLiLib.LOGGER.warn("move: '{}' -> '{}'", srcFile.toAbsolutePath().toString(), dstFile.toAbsolutePath().toString());
             }
 
-            return true;
+            return Files.exists(dstFile);
         }
         catch (Exception e)
         {
@@ -254,7 +291,7 @@ public class FileUtils
                 MaLiLib.LOGGER.warn("delete: '{}'", file.toAbsolutePath().toString());
             }
 
-            return true;
+            return !Files.exists(file);
         }
         catch (Exception e)
         {
@@ -262,6 +299,21 @@ public class FileUtils
                                                          file.toAbsolutePath()));
             return false;
         }
+    }
+
+    public static boolean deleteIfExists(Path file)
+    {
+        return deleteIfExists(file, MaLiLib.LOGGER::warn);
+    }
+
+    public static boolean deleteIfExists(Path file, Consumer<String> messageConsumer)
+    {
+        if (Files.exists(file))
+        {
+            return delete(file, messageConsumer);
+        }
+
+        return !Files.exists(file);
     }
 
     /*
