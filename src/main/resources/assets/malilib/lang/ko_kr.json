@@ -426,6 +426,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "파일 복사 실패\n  §e'%s'§r\nto\n  §e'%s'§r\n%s",
     "malilib.message.error.failed_to_create_directory": "디렉터리 생성 실패\n  §e'%s'§r",
     "malilib.message.error.failed_to_create_file": "파일 생성 실패\n  §e'%s'§r",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "파일 삭제 실패\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file_is_dir": "삭제 불가\n  §e'%s'§r\n이것은 디렉터리입니다.",
     "malilib.message.error.failed_to_move_file": "파일 이동 실패\n  §e'%s'§r\nto\n  §e'%s'§r",

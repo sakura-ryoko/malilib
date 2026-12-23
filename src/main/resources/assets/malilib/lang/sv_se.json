@@ -426,6 +426,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "Kunde inte kopiera filen\n  §e'%s'§r\ntill\n  §e'%s'§r\n%s",
     "malilib.message.error.failed_to_create_directory": "Kunde inte skapa katalogen\n  §e'%s'§r",
     "malilib.message.error.failed_to_create_file": "Kunde inte skapa filen\n  §e'%s'§r",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "Kunde inte ta bort filen\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file_is_dir": "Kommer inte att ta bort\n  §e'%s'§r\neftersom det är en katalog",
     "malilib.message.error.failed_to_move_file": "Kunde inte flytta filen\n  §e'%s'§r\ntill\n  §e'%s'§r",

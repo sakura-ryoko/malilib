@@ -426,6 +426,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "文件复制失败\n从：§e'%s'§r\n到：§e'%s'§r\n%s",
     "malilib.message.error.failed_to_create_directory": "目录创建失败\n  §e'%s'§r",
     "malilib.message.error.failed_to_create_file": "文件创建失败\n  §e'%s'§r",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "文件删除失败\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file_is_dir": "无法删除\n  §e'%s'§r\n因为这是一个目录",
     "malilib.message.error.failed_to_move_file": "文件移动失败\n从：§e'%s'§r\n到：§e'%s'§r",
