@@ -423,6 +423,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "複製檔案失敗\n  §e'%s'§r\n到\n  §e'%s'§r",
     "malilib.message.error.failed_to_create_directory": "建立目錄失敗\n  §e'%s'§r",
     "malilib.message.error.failed_to_create_file": "Failed to create file\n  §e'%s'§r",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "刪除檔案失敗\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file_is_dir": "不會刪除\n  §e'%s'§r\n因為它是目錄",
     "malilib.message.error.failed_to_move_file": "移動檔案失敗\n  §e'%s'§r\n到\n  §e'%s'§r",

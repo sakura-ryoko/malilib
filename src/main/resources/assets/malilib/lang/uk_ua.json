@@ -423,6 +423,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "Не вдалося скопіювати файл\n  §e«%s»§r\nу\n  §e«%s»§r\n%s.",
     "malilib.message.error.failed_to_create_directory": "Не вдалося створити каталог\n §e«%s»§r.",
     "malilib.message.error.failed_to_create_file": "Не вдалося створити файл\n  §e«%s»§r.",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "Не вдалося видалити\n §e«%s»§r.",
     "malilib.message.error.failed_to_delete_file_is_dir": "Не буде видалено\n §e«%s»§r\na, оскільки це каталог.",
     "malilib.message.error.failed_to_move_file": "Не вдалося перемістити файл\n §e«%s»§r\nдо\n §e«%s»§r.",

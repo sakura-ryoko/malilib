@@ -423,6 +423,7 @@
     "malilib.message.error.failed_to_copy_file_with_message": "弗能鈔案\n  §e「%s」§r\n至\n  §e「%s」§r\n%s",
     "malilib.message.error.failed_to_create_directory": "立目錄未成\n  §e「%s」§r",
     "malilib.message.error.failed_to_create_file": "立案未成\n  §e「%s」§r",
+    "malilib.message.error.failed_to_create_writeable_directory": "Failed to create writable directory\n  §e'%s'§r",
     "malilib.message.error.failed_to_delete_file": "除案未成\n  §e「%s」§r",
     "malilib.message.error.failed_to_delete_file_is_dir": "弗將刪\n  §e「%s」§r\n此乃綱目",
     "malilib.message.error.failed_to_move_file": "弗能移案\n  §e「%s」§r\n至\n  §e「%s」§r",
