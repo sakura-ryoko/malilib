@@ -14,11 +14,13 @@
         "entity.IMixinAbstractNautilus",
         "entity.IMixinMerchantEntity",
         "entity.IMixinPiglinEntity",
+        "entity.IMixinPillager",
         "entity.IMixinPlayerEntity",
         "entity.MixinAbstractHorse",
         "entity.MixinAbstractNautilus",
         "entity.MixinEntity",
         "entity.MixinPiglin",
+        "entity.MixinPillager",
         "entity.MixinSimpleContainer",
         "hud.IMixinDebugHudProfile",
         "item.IMixinCompoundContainer",
@@ -75,6 +77,7 @@
         "test.MixinMinecraft_testSelector"
     ],
     "server": [],
+    "mixinPriority": 900,
     "injectors": {
         "defaultRequire": 1
     }

@@ -19,6 +19,7 @@ public class TestHotkeys
 	public static final ConfigHotkey    TEST_CONFIG_HOTKEY              = new ConfigHotkey("testHotkey", "", "Test Hotkey").apply(HOTKEYS_KEY);
 	public static final ConfigHotkey    TEST_INVENTORY_OVERLAY_TOGGLE   = new ConfigHotkey("testInventoryOverlayToggle", "BUTTON_3", OVERLAY_TOGGLE).apply(HOTKEYS_KEY);
 	public static final ConfigHotkey    TEST_GUI_KEYBIND                = new ConfigHotkey("testGuiKeybind", "").apply(HOTKEYS_KEY);
+	public static final ConfigHotkey    TEST_GUI_BLOCK_LIST             = new ConfigHotkey("testGuiBlockList", "").apply(HOTKEYS_KEY);
 	public static final ConfigHotkey    TEST_GUI_EDITOR_KEYBIND         = new ConfigHotkey("testGuiEditorKeybind", "").apply(HOTKEYS_KEY);
 	public static final ConfigHotkey    TEST_GUI_FILE_BROWSER_KEYBIND   = new ConfigHotkey("testGuiFileBrowserKeybind", "", KeybindSettings.RELEASE_EXCLUSIVE).apply(HOTKEYS_KEY);
 	public static final ConfigHotkey    TEST_RUN_DATETIME_TEST          = new ConfigHotkey("testRunDateTimeTest", "").apply(HOTKEYS_KEY);
@@ -27,6 +28,7 @@ public class TestHotkeys
 			TEST_CONFIG_HOTKEY,
 			TEST_INVENTORY_OVERLAY_TOGGLE,
 			TEST_GUI_KEYBIND,
+			TEST_GUI_BLOCK_LIST,
 			TEST_GUI_EDITOR_KEYBIND,
 			TEST_GUI_FILE_BROWSER_KEYBIND,
 			TEST_RUN_DATETIME_TEST

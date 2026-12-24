@@ -91,4 +91,9 @@ public record Vec3f(float x, float y, float z)
     {
         return "Vec3f{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
+    }
 }

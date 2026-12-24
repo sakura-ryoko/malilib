@@ -104,4 +104,10 @@ public class Vec2i
     {
         return "Vec2i{x=" + this.x + ", y=" + this.y + "}";
     }
+
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
+    }
 }

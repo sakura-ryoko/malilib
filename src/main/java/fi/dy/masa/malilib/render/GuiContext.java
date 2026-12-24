@@ -16,10 +16,13 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.*;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -270,5 +273,31 @@ public class GuiContext extends GuiGraphics
 		Pair<GpuTextureView, GpuSampler> pair = this.bindTexture(texture);
 		if (pair == null) return TextureSetup.noTexture();
 		return setupTexture(pair);
+	}
+
+	/**
+	 * ==========================================================================================>>>
+	 * WRAPPERS FOR PORTABILITY
+	 * ==========================================================================================>>>
+	 */
+
+	public int lineHeight()
+	{
+		return this.fontRenderer().lineHeight;
+	}
+
+	public int getStringWidth(final String str)
+	{
+		return this.fontRenderer().width(str);
+	}
+
+	public int getStringWidth(final Component text)
+	{
+		return this.fontRenderer().width(text);
+	}
+
+	public int getStringWidth(final FormattedCharSequence text)
+	{
+		return this.fontRenderer().width(text);
 	}
 }

@@ -17,7 +17,7 @@ public class GuiTestBlockStateList extends GuiListBase<GuiTestBlockStateList.Ent
         implements ISelectionListener<GuiTestBlockStateList.Entry>
 {
     private final List<Block> blocks;
-    public final int iconSize = 64;
+    public final int iconSize = 32;
 
     public GuiTestBlockStateList()
     {
