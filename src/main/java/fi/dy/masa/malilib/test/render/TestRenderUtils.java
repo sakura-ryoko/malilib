@@ -52,7 +52,7 @@ public class TestRenderUtils
 //        }
 //        else
 //        {
-            minY = world != null ? world.getMinY() : -WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+            minY = world != null ? world.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
 //        }
 
         return minY;
