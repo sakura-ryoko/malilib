@@ -1277,6 +1277,19 @@ public class InventoryOverlay
 
 		// Render Over the Item (Checks whether it's enabled)
 		slot.renderForegroundHighlightAt(ctx, x, y);
+
+
+		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		{
+			if (slot.stack().isEmpty())
+			{
+				hoveredStack = null;
+			}
+			else
+			{
+				hoveredStack = slot.stack().copy();
+			}
+		}
 	}
 
 	public static void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color)
