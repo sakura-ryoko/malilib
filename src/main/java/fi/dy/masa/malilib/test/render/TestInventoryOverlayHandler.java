@@ -190,12 +190,12 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 
 		if (trace.getType() == HitResult.Type.BLOCK)
 		{
-			BlockPos pos = ((BlockHitResult) trace).getBlockPos();
+			BlockPos pos = ((BlockHitResult) trace).getBlockPos().immutable();
 			BlockState state = world.getBlockState(pos);
 			Block blockTmp = state.getBlock();
 			BlockEntity be = null;
 
-			MaLiLib.LOGGER.warn("getTarget():1: pos [{}], state [{}]", pos.toShortString(), state.toString());
+			MaLiLib.LOGGER.warn("getTarget():1: pos [{}], state [{}]", pos.toString(), state.toString());
 
 			if (blockTmp instanceof EntityBlock)
 			{
@@ -207,7 +207,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 					be = pair.getLeft();
 				}
 
-				MaLiLib.LOGGER.warn("getTarget():2: pos [{}], be [{}], data [{}]", pos.toShortString(), be != null, data != null);
+				MaLiLib.LOGGER.warn("getTarget():2: pos [{}], be [{}], data [{}]", pos.toString(), be != null, data != null);
 				return this.getTargetInventoryFromBlock(world, pos, be, data);
 			}
 
@@ -246,7 +246,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 		Container inv = this.getDataSyncer().getBlockInventory(world, pos, true);
 
 		BlockEntityType<?> beType = data != null ? DataBlockUtils.getBlockEntityType(data) : null;
-		MaLiLib.LOGGER.error("getTargetInventoryFromBlock() beType: [{}], inv [{}]", beType != null ? beType.getClass().getSimpleName() : "<null>", inv != null ? inv.getContainerSize() : "<null>");
+		MaLiLib.LOGGER.error("getTargetInventoryFromBlock() pos: [{}], beType: [{}], inv [{}]", pos.toString(), beType != null ? beType.getClass().getSimpleName() : "<null>", inv != null ? inv.getContainerSize() : "<null>");
 
 		if ((beType != null && beType.equals(BlockEntityTypes.ENDER_CHEST)) ||
 			be instanceof EnderChestBlockEntity)
@@ -314,7 +314,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 			}
 		}
 
-		MaLiLib.LOGGER.warn("getTargetFromBlock():3: pos [{}], inv [{}], be [{}], data [{}]", pos.toShortString(), inv != null, be != null, data != null ? data.getString("id") : new CompoundData());
+		MaLiLib.LOGGER.warn("getTargetFromBlock():3: pos [{}], inv [{}], be [{}], data [{}]", pos.toString(), inv != null, be != null, data != null ? data.getString("id") : new CompoundData());
 
 		if (be == null)
 		{
@@ -339,8 +339,8 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 		}
 
 		this.context = new InventoryOverlayContext(InventoryOverlay.getBestInventoryType(inv, data), inv,
-		                                              be != null ? be : world.getBlockEntity(pos), null,
-		                                              data, this.getRefreshHandler());
+		                                           be != null ? be : world.getBlockEntity(pos), null,
+		                                           data, this.getRefreshHandler());
 //		dumpContext(this.context);
 
 		return this.context;

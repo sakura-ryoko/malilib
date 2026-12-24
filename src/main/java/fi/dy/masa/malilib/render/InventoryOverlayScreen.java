@@ -188,6 +188,11 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 				color = RenderUtils.setShulkerboxBackgroundTintColor(sbb, this.shulkerBGColors);
 			}
 
+			if (type == InventoryOverlayType.BOOKSHELF && totalSlots < 6)
+			{
+				totalSlots = 6;
+			}
+
 			// Inv Display
 			if (totalSlots > 0 && this.previewData.inv() != null)
 			{

@@ -2,27 +2,32 @@ package fi.dy.masa.malilib.test.gui;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
 import net.minecraft.core.BlockPos;
 
 import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.gui.GuiRenderLayerEditBase;
 import fi.dy.masa.malilib.interfaces.ICoordinateValueModifier;
+import fi.dy.masa.malilib.interfaces.IRangeChangeListener;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
+import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.position.Vec3d;
-import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
 
-public class GuiTestPosEditor extends GuiBase
+public class GuiTestPosEditor extends GuiRenderLayerEditBase
 {
 	private final TestVec3dSupplier vec3dSupplier;
 	private final TestBlockPosSupplier blockPosSupplier;
+	private final LayerRange layerRange;
 
 	public GuiTestPosEditor()
 	{
 		this.title = StringUtils.translate("malilib.gui.title.test_pos_editor");
 		this.vec3dSupplier = new TestVec3dSupplier();
 		this.blockPosSupplier = new TestBlockPosSupplier();
+		this.layerRange = new LayerRange(new LayerRangeEditor(this));
 	}
 
 	@Override
@@ -31,19 +36,39 @@ public class GuiTestPosEditor extends GuiBase
 		super.initGui();
 
 		int x = 10;
-		int y = 20;
+		int y = 10;
 
 		this.createPosEditorElements(x, y);
 	}
 
 	private void createPosEditorElements(int x, int y)
 	{
-		y += 12;
-		GuiUtils.createVec3dInputsVertical(x, y, 120, this.vec3dSupplier.get(), new TestVec3dEditor(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
+		int startX = x;
+		int contentY = y;
+		int xOffset = 12;
+
+		y += 22;
+		this.addLabel(x + xOffset, y, -1, 20, -1, StringUtils.translate("malilib.gui.label.test_pos_editor.vec3d_inputs"));
+		contentY += 44;
+		GuiUtils.createVec3dInputsVertical(x, contentY, 120, this.vec3dSupplier.get(), new TestVec3dEditor(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
 		x += 180;
-		GuiUtils.createBlockPosInputsVertical(x, y, 120, this.blockPosSupplier.get(), new TestBlockPosEditor(this.blockPosSupplier::get, this.blockPosSupplier::set, this), true, this);
+		this.addLabel(x + xOffset, y, -1, 20, -1, StringUtils.translate("malilib.gui.label.test_pos_editor.blockpos_inputs"));
+		GuiUtils.createBlockPosInputsVertical(x, contentY, 120, this.blockPosSupplier.get(), new TestBlockPosEditor(this.blockPosSupplier::get, this.blockPosSupplier::set, this), true, this);
 		x += 180;
-		GuiObfuscatedUtils.createObfuscatedInputsVertical(x, y, 120, new GuiObfuscatedUtils.Vec3dModifier<>(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
+		this.addLabel(x + xOffset, y, -1, 20, -1, StringUtils.translate("malilib.gui.label.test_pos_editor.obfuscated_inputs"));
+		GuiObfuscatedUtils.createObfuscatedInputsVertical(x, contentY, 120, new GuiObfuscatedUtils.Vec3dModifier<>(this.vec3dSupplier::get, this.vec3dSupplier::set, this), true, this);
+		contentY += 54;
+
+		// Layer Editor
+		this.addLabel(startX + xOffset, contentY, -1, 20, -1, StringUtils.translate("malilib.gui.label.test_pos_editor.layer_editor"));
+		contentY += 22;
+		this.createLayerEditControls(startX + 10, contentY, this.getLayerRange());
+	}
+
+	@Override
+	protected LayerRange getLayerRange()
+	{
+		return this.layerRange;
 	}
 
 	public static class TestVec3dSupplier
@@ -169,6 +194,40 @@ public class GuiTestPosEditor extends GuiBase
 			catch (Exception ignore) {}
 
 			return false;
+		}
+	}
+
+	public static class LayerRangeEditor implements IRangeChangeListener
+	{
+		private final GuiTestPosEditor gui;
+
+		public LayerRangeEditor(GuiTestPosEditor gui)
+		{
+			this.gui = gui;
+		}
+
+		@Override
+		public void updateAll()
+		{
+			MaLiLib.LOGGER.warn("LayerRangeEditor: updateAll(): [{}]", this.gui.layerRange.toString());
+		}
+
+		@Override
+		public void updateBetweenX(int minX, int maxX)
+		{
+			MaLiLib.LOGGER.warn("LayerRangeEditor: updateBetweenX({}, {}): [{}]", minX, maxX, this.gui.layerRange.toString());
+		}
+
+		@Override
+		public void updateBetweenY(int minY, int maxY)
+		{
+			MaLiLib.LOGGER.warn("LayerRangeEditor: updateBetweenY({}, {}): [{}]", minY, maxY, this.gui.layerRange.toString());
+		}
+
+		@Override
+		public void updateBetweenZ(int minZ, int maxZ)
+		{
+			MaLiLib.LOGGER.warn("LayerRangeEditor: updateBetweenZ({}, {}): [{}]", minZ, maxZ, this.gui.layerRange.toString());
 		}
 	}
 }

@@ -46,7 +46,7 @@ public record FileOpener(@Nonnull Path jail)
 			return;
 		}
 
-		if (MaLiLibReference.USE_VANILLA_OPEN)
+		if (MaLiLibReference.IS_SANDBOXED)
 		{
 			try
 			{

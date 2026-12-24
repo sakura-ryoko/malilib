@@ -1,6 +1,9 @@
 package fi.dy.masa.malilib.util.position;
 
 import java.util.Comparator;
+import javax.annotation.Nullable;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonPrimitive;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
@@ -23,6 +26,7 @@ public class SubChunkPos extends Vec3i
             ).apply(inst, SubChunkPos::new)
     );
     public static final Codec<SubChunkPos> CODEC = VEC3I_CODEC;
+    public static final SubChunkPos ZERO = new SubChunkPos(0, 0, 0);
 
     public SubChunkPos(BlockPos pos)
     {
@@ -55,5 +59,51 @@ public class SubChunkPos extends Vec3i
 
             return Double.compare(dist1, dist2);
         }
+    }
+
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
+    }
+
+    public JsonArray toJson()
+    {
+        JsonArray arr = new JsonArray();
+
+        if (!this.isEmpty())
+        {
+            arr.add(new JsonPrimitive(this.getX()));
+            arr.add(new JsonPrimitive(this.getY()));
+            arr.add(new JsonPrimitive(this.getZ()));
+        }
+
+        return arr;
+    }
+
+    @Nullable
+    public static SubChunkPos fromJson(JsonArray arr)
+    {
+        if (arr != null && arr.size() == 3)
+        {
+            final int x = arr.get(0).getAsInt();
+            final int y = arr.get(1).getAsInt();
+            final int z = arr.get(2).getAsInt();
+
+            return new SubChunkPos(x, y, z);
+        }
+
+        return null;
+    }
+
+    public static SubChunkPos fromJsonOrEmpty(JsonArray arr)
+    {
+        SubChunkPos result = fromJson(arr);
+
+        if (result != null)
+        {
+            return result;
+        }
+
+        return ZERO;
     }
 }

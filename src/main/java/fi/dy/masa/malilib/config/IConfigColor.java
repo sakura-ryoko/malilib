@@ -7,6 +7,8 @@ public interface IConfigColor extends IConfigValue
 {
     Color4f getColor();
 
+    Color4f getDefaultColor();
+
     int getIntegerValue();
 
     int getDefaultIntegerValue();

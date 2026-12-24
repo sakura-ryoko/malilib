@@ -1,6 +1,7 @@
 package fi.dy.masa.malilib.util;
 
 import java.io.File;
+import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.util.*;
@@ -576,12 +577,24 @@ public class StringUtils
     @Nullable
     public static String getWorldOrServerNameOrDefault(String defaultStr)
     {
-        String name = getWorldOrServerName();
+        return getWorldOrServerNameOrDefault(defaultStr, false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerNameOrDefault(String defaultStr, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
         return name != null ? name : defaultStr;
     }
 
     @Nullable
     public static String getWorldOrServerName()
+    {
+        return getWorldOrServerName(false);
+    }
+
+    @Nullable
+    public static String getWorldOrServerName(boolean useSocketAddress)
     {
         Minecraft mc = Minecraft.getInstance();
 
@@ -601,6 +614,9 @@ public class StringUtils
         }
         else
         {
+            ClientPacketListener handler = mc.getConnection();
+            Connection connection = handler != null ? handler.getConnection() : null;
+
             if (mc.getCurrentServer() != null && mc.getCurrentServer().isRealm())
             {
                 if (MaLiLibConfigs.Generic.REALMS_COMMON_CONFIG.getBooleanValue())
@@ -609,9 +625,6 @@ public class StringUtils
                 }
                 else
                 {
-                    ClientPacketListener handler = mc.getConnection();
-                    Connection connection = handler != null ? handler.getConnection() : null;
-
                     if (connection != null)
                     {
                         return "realms_" + stringifyAddress(connection.getRemoteAddress());
@@ -619,11 +632,30 @@ public class StringUtils
                 }
             }
 
+            // This version can stringify Unicode / Chinese character's to their IDN counterparts; but then loses the original name.
+            if (useSocketAddress && connection != null &&
+                connection.getRemoteAddress() instanceof InetSocketAddress inet)
+            {
+                try
+                {
+                    return FileNameUtils.sanitizeServerAddress(inet.getHostString(), true)
+                            + (inet.getPort() == 25565 ? "" : "_" + inet.getPort());
+                }
+                catch (Exception _) {}
+            }
+
             ServerData server = mc.getCurrentServer();
 
             if (server != null)
             {
-                return server.ip.replace(':', '_');
+                try
+                {
+                    // We skip validation in case they are using a Non-Latin character set.
+                    return FileNameUtils.generateSafeFileName(
+                            FileNameUtils.sanitizeServerAddress(server.ip, false).replace(':', '_')
+                    );
+                }
+                catch (Exception _) {}
             }
 
             return "multiplayer_fallback";
@@ -643,7 +675,12 @@ public class StringUtils
      */
     public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName)
     {
-        String name = getWorldOrServerName();
+        return getStorageFileName(globalData, prefix, suffix, defaultName, false);
+    }
+
+    public static String getStorageFileName(boolean globalData, String prefix, String suffix, String defaultName, boolean useSocketAddress)
+    {
+        String name = getWorldOrServerName(useSocketAddress);
 
         if (name != null)
         {
@@ -805,12 +842,8 @@ public class StringUtils
 
     private static String translateWrapper(String translationKey, Object... args)
     {
-//        return I18n.get(translationKey, args);
-        // fixme -- Someone is changing our `%.f` formatters all to `%s` ...
+        // Someone is changing our `%.f` formatters all to `%s` ... It's Mojang!
         final String result = Language.getInstance().getOrDefault(translationKey);
-
-//        System.out.printf("KEY: %s\n", translationKey);
-//        System.out.printf("RESULT: %s\n", result);
 
         try
         {
@@ -837,11 +870,19 @@ public class StringUtils
         return Component.nullToEmpty(translate(translationKey, args));
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableComponent translateable(String translationKey)
     {
         return Component.translatable(translationKey);
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableComponent translateable(String translationKey, Object... args)
     {
         return Component.translatable(translationKey, args);
