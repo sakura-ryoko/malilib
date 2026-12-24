@@ -70,6 +70,8 @@ public abstract class GuiTextDualInputBase extends GuiDialogBase
         x += this.createButton(x, y, ButtonType.OK) + 2;
         x += this.createButton(x, y, ButtonType.RESET) + 2;
         this.createButton(x, y, ButtonType.CANCEL);
+//        this.mc.textInputManager().startTextInput(this.textField1);
+//        this.mc.textInputManager().startTextInput();
     }
 
     protected int createButton(int x, int y, ButtonType type)

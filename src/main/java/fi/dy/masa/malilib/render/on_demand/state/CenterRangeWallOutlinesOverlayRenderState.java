@@ -5,6 +5,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.position.Vec2d;
 import fi.dy.masa.malilib.util.position.Vec3d;
@@ -40,8 +41,8 @@ public class CenterRangeWallOutlinesOverlayRenderState extends BoxWallOutlinesOv
 	{
 		final int cx = (posCenter.getX() >> 4);
 		final int cz = (posCenter.getZ() >> 4);
-		final int minY = level != null ? level.getMinY() : -64;
-		final int maxY = level != null ? level.getMaxY() + 1 : 320;
+		final int minY = level != null ? level.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+		final int maxY = level != null ? level.getMaxY() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
 		BlockPos pos1 = new BlockPos((cx - chunkRange) << 4       , minY, (cz - chunkRange) << 4);
 		BlockPos pos2 = new BlockPos(((cx + chunkRange) << 4) + 15, maxY, ((cz + chunkRange) << 4) + 15);
 

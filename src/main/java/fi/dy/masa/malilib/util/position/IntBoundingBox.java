@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.tag.IntArrayData;
 
 public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
@@ -157,16 +158,24 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
         return new IntArrayData(new int[]{this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ});
     }
 
+    public boolean isEmpty()
+    {
+        return this.equals(ORIGIN);
+    }
+
     public JsonArray toJson()
     {
         JsonArray arr = new JsonArray();
 
-        arr.add(new JsonPrimitive(this.minX));
-        arr.add(new JsonPrimitive(this.minY));
-        arr.add(new JsonPrimitive(this.minZ));
-        arr.add(new JsonPrimitive(this.maxX));
-        arr.add(new JsonPrimitive(this.maxY));
-        arr.add(new JsonPrimitive(this.maxZ));
+        if (!this.isEmpty())
+        {
+            arr.add(new JsonPrimitive(this.minX));
+            arr.add(new JsonPrimitive(this.minY));
+            arr.add(new JsonPrimitive(this.minZ));
+            arr.add(new JsonPrimitive(this.maxX));
+            arr.add(new JsonPrimitive(this.maxY));
+            arr.add(new JsonPrimitive(this.maxZ));
+        }
 
         return arr;
     }
@@ -213,6 +222,18 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
         return null;
     }
 
+    public static IntBoundingBox fromJsonOrEmpty(JsonArray arr)
+    {
+        IntBoundingBox result = fromJson(arr);
+
+        if (result != null)
+        {
+            return result;
+        }
+
+        return ORIGIN;
+    }
+
     public static IntBoundingBox fromVanillaBox(BoundingBox box)
     {
         return createProper(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
@@ -239,8 +260,8 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
     {
         int worldMinH = -30000000;
         int worldMaxH = 30000000;
-        int worldMinY = world != null ? world.getMinY() : -64;
-        int worldMaxY = world != null ? world.getMaxY() : 319;
+        int worldMinY = world != null ? world.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+        int worldMaxY = world != null ? world.getMaxY() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
 
         return new IntBoundingBox(worldMinH, worldMinY, worldMinH, worldMaxH, worldMaxY, worldMaxH);
     }

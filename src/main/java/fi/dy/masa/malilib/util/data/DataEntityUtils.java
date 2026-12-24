@@ -24,14 +24,17 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariant;
 import net.minecraft.world.entity.animal.chicken.ChickenVariant;
 import net.minecraft.world.entity.animal.chicken.ChickenVariants;
+import net.minecraft.world.entity.animal.cow.CowSoundVariant;
 import net.minecraft.world.entity.animal.cow.CowVariant;
 import net.minecraft.world.entity.animal.cow.CowVariants;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.equine.Markings;
 import net.minecraft.world.entity.animal.equine.Variant;
+import net.minecraft.world.entity.animal.feline.CatSoundVariant;
 import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.minecraft.world.entity.animal.feline.CatVariants;
 import net.minecraft.world.entity.animal.fish.Salmon;
@@ -43,12 +46,14 @@ import net.minecraft.world.entity.animal.nautilus.ZombieNautilusVariant;
 import net.minecraft.world.entity.animal.nautilus.ZombieNautilusVariants;
 import net.minecraft.world.entity.animal.panda.Panda;
 import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.animal.pig.PigSoundVariant;
 import net.minecraft.world.entity.animal.pig.PigVariant;
 import net.minecraft.world.entity.animal.pig.PigVariants;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariants;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.food.FoodData;
@@ -579,6 +584,16 @@ public class DataEntityUtils
 		return Pair.of(breedingAge, forcedAge);
 	}
 
+	public static boolean isAgeLocked(@Nonnull CompoundData data)
+	{
+		if (data.contains(NbtKeys.AGE_LOCKED, Constants.NBT.TAG_BYTE))
+		{
+			return data.getBooleanOrDefault(NbtKeys.AGE_LOCKED, false);
+		}
+
+		return false;
+	}
+
 	/**
 	 * Get the Merchant Trade Offer's Object from Data Tag
 	 *
@@ -811,6 +826,27 @@ public class DataEntityUtils
 	}
 
 	/**
+	 * Get a Cat's Sound Type Variant from Data Tag.
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static @Nullable ResourceKey<@NotNull CatSoundVariant> getCatSoundType(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
+	{
+		if (data.contains(NbtKeys.SOUND_VARIANT, Constants.NBT.TAG_STRING))
+		{
+			Holder.Reference<@NotNull CatSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CAT_SOUND_VARIANT).get(Identifier.tryParse(data.getString(NbtKeys.SOUND_VARIANT))).orElse(null);
+
+			if (soundVariant != null)
+			{
+				return soundVariant.key();
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get a Chicken's Variant from Data Tag.
 	 *
 	 * @param data ()
@@ -833,6 +869,27 @@ public class DataEntityUtils
 	}
 
 	/**
+	 * Get a Chicken's Sound Type Variant from Data Tag.
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static @Nullable ResourceKey<@NotNull ChickenSoundVariant> getChickenSoundType(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
+	{
+		if (data.contains(NbtKeys.SOUND_VARIANT, Constants.NBT.TAG_STRING))
+		{
+			Holder.Reference<@NotNull ChickenSoundVariant> soundVariant = registry.lookupOrThrow(Registries.CHICKEN_SOUND_VARIANT).get(Identifier.tryParse(data.getString(NbtKeys.SOUND_VARIANT))).orElse(null);
+
+			if (soundVariant != null)
+			{
+				return soundVariant.key();
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get a Cow's Variant from Data Tag.
 	 *
 	 * @param data ()
@@ -849,6 +906,27 @@ public class DataEntityUtils
 					.resultOrPartial();
 
 			return variant.map(entry -> entry.unwrapKey().orElseThrow()).orElse(CowVariants.DEFAULT);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Get a Cow's Sound Type Variant from Data Tag.
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static @Nullable ResourceKey<@NotNull CowSoundVariant> getCowSoundType(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
+	{
+		if (data.contains(NbtKeys.SOUND_VARIANT, Constants.NBT.TAG_STRING))
+		{
+			Holder.Reference<@NotNull CowSoundVariant> soundVariant = registry.lookupOrThrow(Registries.COW_SOUND_VARIANT).get(Identifier.tryParse(data.getString(NbtKeys.SOUND_VARIANT))).orElse(null);
+
+			if (soundVariant != null)
+			{
+				return soundVariant.key();
+			}
 		}
 
 		return null;
@@ -1130,6 +1208,27 @@ public class DataEntityUtils
 	}
 
 	/**
+	 * Get a Pig's Sound Type Variant from Data Tag.
+	 *
+	 * @param data ()
+	 * @return ()
+	 */
+	public static @Nullable ResourceKey<@NotNull PigSoundVariant> getPigSoundType(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
+	{
+		if (data.contains(NbtKeys.SOUND_VARIANT, Constants.NBT.TAG_STRING))
+		{
+			Holder.Reference<@NotNull PigSoundVariant> soundVariant = registry.lookupOrThrow(Registries.PIG_SOUND_VARIANT).get(Identifier.tryParse(data.getString(NbtKeys.SOUND_VARIANT))).orElse(null);
+
+			if (soundVariant != null)
+			{
+				return soundVariant.key();
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get a Fox's Variant type from Data Tag.
 	 *
 	 * @param data ()
@@ -1300,5 +1399,15 @@ public class DataEntityUtils
 		}
 
 		return Pair.of(level, age);
+	}
+
+	public static EnderDragonPhase<?> getDragonPhase(@Nonnull CompoundData data)
+	{
+		if (data.contains(NbtKeys.DRAGON_PHASE, Constants.NBT.TAG_INT))
+		{
+			return EnderDragonPhase.getById(data.getIntOrDefault(NbtKeys.DRAGON_PHASE, -1));
+		}
+
+		return null;
 	}
 }
