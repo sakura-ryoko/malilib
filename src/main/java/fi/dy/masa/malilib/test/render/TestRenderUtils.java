@@ -14,6 +14,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.util.EntityUtils;
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 
 @ApiStatus.Experimental
@@ -24,7 +25,7 @@ public class TestRenderUtils
         int cx = (worldSpawn.getX() >> 4);
         int cz = (worldSpawn.getZ() >> 4);
         int minY = getMinY(world);
-        int maxY = world != null ? world.getMaxY() + 1 : 320;
+        int maxY = world != null ? world.getMaxY() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
         BlockPos pos1 = new BlockPos( (cx - chunkRange) << 4      , minY,  (cz - chunkRange) << 4);
         BlockPos pos2 = new BlockPos(((cx + chunkRange) << 4) + 15, maxY, ((cz + chunkRange) << 4) + 15);
 
@@ -51,7 +52,7 @@ public class TestRenderUtils
 //        }
 //        else
 //        {
-            minY = world != null ? world.getMinY() : -64;
+            minY = world != null ? world.getMinY() : -WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
 //        }
 
         return minY;

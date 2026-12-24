@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.tag.IntArrayData;
 
 public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
@@ -259,8 +260,8 @@ public record IntBoundingBox(int minX, int minY, int minZ, int maxX, int maxY, i
     {
         int worldMinH = -30000000;
         int worldMaxH = 30000000;
-        int worldMinY = world != null ? world.getMinY() : -64;
-        int worldMaxY = world != null ? world.getMaxY() : 319;
+        int worldMinY = world != null ? world.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+        int worldMaxY = world != null ? world.getMaxY() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
 
         return new IntBoundingBox(worldMinH, worldMinY, worldMinH, worldMaxH, worldMaxY, worldMaxH);
     }

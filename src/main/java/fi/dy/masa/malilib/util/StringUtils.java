@@ -841,12 +841,8 @@ public class StringUtils
 
     private static String translateWrapper(String translationKey, Object... args)
     {
-//        return I18n.get(translationKey, args);
-        // fixme -- Someone is changing our `%.f` formatters all to `%s` ...
+        // Someone is changing our `%.f` formatters all to `%s` ... It's Mojang!
         final String result = Language.getInstance().getOrDefault(translationKey);
-
-//        System.out.printf("KEY: %s\n", translationKey);
-//        System.out.printf("RESULT: %s\n", result);
 
         try
         {
@@ -873,11 +869,19 @@ public class StringUtils
         return Component.nullToEmpty(translate(translationKey, args));
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableComponent translateable(String translationKey)
     {
         return Component.translatable(translationKey);
     }
 
+    /**
+     * Please use "translateAsText()"
+     */
+    @Deprecated
     public static MutableComponent translateable(String translationKey, Object... args)
     {
         return Component.translatable(translationKey, args);

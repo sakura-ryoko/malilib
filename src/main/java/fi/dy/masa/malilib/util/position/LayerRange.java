@@ -889,8 +889,8 @@ public class LayerRange
     {
         int worldMinH = -30000000;
         int worldMaxH =  30000000;
-        int worldMinY = world != null ? world.getMinY() : -64;
-        int worldMaxY = world != null ? world.getMaxY() : 319;
+        int worldMinY = world != null ? world.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+        int worldMaxY = world != null ? world.getMaxY() : WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
         int minX = worldMinH;
         int minY = worldMinY;
         int minZ = worldMinH;

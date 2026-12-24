@@ -119,11 +119,15 @@ public class CachedTagManager
 
         list.add("#"+BlockTags.AIR.location().toString());
         list.add("#"+BlockTags.ANVIL.location().toString());
+        list.add("#"+BlockTags.BANNERS.location().toString());
         list.add("#"+BlockTags.BARS.location().toString());
         list.add("#"+BlockTags.BEDS.location().toString());
-        list.add("#"+BlockTags.BUTTONS.location().toString());
+        list.add("#"+BlockTags.BEEHIVES.location().toString());
+//        list.add("#"+BlockTags.BUTTONS.location().toString());
+        list.add("#"+BlockTags.CAMPFIRES.location().toString());
         list.add("#"+BlockTags.CANDLE_CAKES.location().toString());
         list.add("#"+BlockTags.CANDLES.location().toString());
+//        list.add("#"+BlockTags.CAULDRONS.location().toString());
         list.add("#"+BlockTags.CEILING_HANGING_SIGNS.location().toString());
         list.add("#"+BlockTags.CHAINS.location().toString());
         list.add("#"+BlockTags.CONCRETE.location().toString());
@@ -135,6 +139,7 @@ public class CachedTagManager
         list.add("#"+BlockTags.DOORS.location().toString());
         list.add("#"+BlockTags.FENCE_GATES.location().toString());
         list.add("#"+BlockTags.FENCES.location().toString());
+        list.add("#"+BlockTags.FIRE.location().toString());
         list.add("#"+BlockTags.FLOWER_POTS.location().toString());
         list.add("#"+BlockTags.FLOWERS.location().toString());
         list.add("#"+BlockTags.GLAZED_TERRACOTTA.location().toString());
@@ -143,10 +148,12 @@ public class CachedTagManager
         list.add("#"+BlockTags.LEAVES.location().toString());
         list.add("#"+BlockTags.LIGHTNING_RODS.location().toString());
         list.add("#"+BlockTags.LOGS.location().toString());
+        list.add("#"+BlockTags.NYLIUM.location().toString());
         list.add("#"+BlockTags.PLANKS.location().toString());
         list.add("#"+BlockTags.PRESSURE_PLATES.location().toString());
         list.add("#"+BlockTags.SAND.location().toString());
         list.add("#"+BlockTags.SHULKER_BOXES.location().toString());
+        list.add("#"+BlockTags.SKULLS.location().toString());
         list.add("#"+BlockTags.SLABS.location().toString());
         list.add("#"+BlockTags.STAIRS.location().toString());
         list.add("#"+BlockTags.STANDING_SIGNS.location().toString());
@@ -154,6 +161,7 @@ public class CachedTagManager
         list.add("#"+BlockTags.STONE_BUTTONS.location().toString());
         list.add("#"+BlockTags.TERRACOTTA.location().toString());
         list.add("#"+BlockTags.TRAPDOORS.location().toString());
+        list.add("#"+BlockTags.TURNS_INTO_FARMLAND.location().toString());  // Grass, Dirt, Path
         list.add("#"+BlockTags.WALL_HANGING_SIGNS.location().toString());
         list.add("#"+BlockTags.WALL_SIGNS.location().toString());
         list.add("#"+BlockTags.WALLS.location().toString());

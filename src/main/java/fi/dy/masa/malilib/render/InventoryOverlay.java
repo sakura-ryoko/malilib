@@ -36,6 +36,7 @@ import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
@@ -511,6 +512,10 @@ public class InventoryOverlay
 					return InventoryOverlayType.NAUTILUS;
 				}
 				else if (inventory.malilib$getEntityOwner() instanceof Piglin)
+				{
+					return InventoryOverlayType.VILLAGER;
+				}
+				else if (inventory.malilib$getEntityOwner() instanceof Pillager)
 				{
 					return InventoryOverlayType.VILLAGER;
 				}

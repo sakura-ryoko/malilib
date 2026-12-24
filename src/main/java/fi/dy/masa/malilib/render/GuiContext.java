@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.config.HudAlignment;
+import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.render.element.MaLiLibBasicRectGuiElement;
 import fi.dy.masa.malilib.render.element.MaLiLibGradientRectGuiElement;
 import fi.dy.masa.malilib.render.element.MaLiLibTexturedGuiElement;
@@ -586,6 +588,19 @@ public class GuiContext extends GuiGraphicsExtractor
 		                              textColor, bgColor, alignment,
 		                              useBackground, useShadow, useStatusShift,
 		                              text);
+	}
+
+	public int renderMessage(int x, int y, int textColor, Message message)
+	{
+		String format = message.getFormatCode();
+
+		for (String text : message.getMessageLines())
+		{
+			this.drawString(this.fontRenderer(), format + text + GuiBase.TXT_RST, x, y, textColor, false);
+			y += this.lineHeight() + 1;
+		}
+
+		return y + 3;
 	}
 
 	public void renderModel(int x, int y, BlockState state)

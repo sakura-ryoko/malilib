@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import fi.dy.masa.malilib.mixin.entity.IMixinAbstractHorseEntity;
 import fi.dy.masa.malilib.mixin.entity.IMixinAbstractNautilus;
 import fi.dy.masa.malilib.mixin.entity.IMixinPiglinEntity;
+import fi.dy.masa.malilib.mixin.entity.IMixinPillager;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.WorldUtils;
@@ -927,6 +929,10 @@ public interface IDataSyncer
 				else if (entity instanceof Piglin)
 				{
 					inv = ((IMixinPiglinEntity) entity).malilib_getInventory();
+				}
+				else if (entity instanceof Pillager)        // They don't like to pickup anything except a White (Ominous) Banner; but they "technically" have an Inventory
+				{
+					inv = ((IMixinPillager) entity).malilib_getInventory();
 				}
 
 				return inv;

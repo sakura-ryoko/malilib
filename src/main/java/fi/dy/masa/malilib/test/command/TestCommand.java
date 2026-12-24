@@ -8,8 +8,10 @@ import net.minecraft.network.chat.Component;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibFabricData;
 import fi.dy.masa.malilib.compat.carpet.CarpetCompat;
+import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.interfaces.IClientCommandListener;
 import fi.dy.masa.malilib.util.FileNameUtils;
+import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.time.TimeTestExample;
 
@@ -60,6 +62,10 @@ public class TestCommand implements IClientCommandListener
         else if (op.equalsIgnoreCase("addr"))
         {
             return this.validateAddress(mc);
+        }
+        else if (op.equalsIgnoreCase("msg") && args.size() > 2)
+        {
+            return this.sendMessage(args);
         }
 
         return op.equalsIgnoreCase("cancel");
@@ -157,6 +163,29 @@ public class TestCommand implements IClientCommandListener
         this.msg(mc, Component.nullToEmpty("Result (Socket): " + resultC));
         this.msg(mc, Component.nullToEmpty("Result (Regular): " + resultD));
 
+        return true;
+    }
+
+    private boolean sendMessage(List<String> msg)
+    {
+        StringBuilder builder = new StringBuilder();
+
+        for (int i = 0; i < msg.size(); i++)
+        {
+            if (i >= 2)
+            {
+                String entry = msg.get(i);
+
+                if (!builder.isEmpty())
+                {
+                    builder.append(' ');
+                }
+
+                builder.append(entry);
+            }
+        }
+
+        InfoUtils.showGuiAndInGameMessage(Message.MessageType.WARNING, builder.toString());
         return true;
     }
 }

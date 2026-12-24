@@ -89,13 +89,27 @@ public class EquipmentUtils
 		if (stack == null || stack.isEmpty()) return false;
 
 		return  stack.getItem() instanceof ProjectileWeaponItem ||
-				isTrident(stack);
+				isTrident(stack) ||
+				isBow(stack) ||
+				isCrossbow(stack);
 	}
 
 	public static boolean isTrident(ItemStack stack)
 	{
 		if (stack == null || stack.isEmpty()) return false;
 		return stack.getItem() instanceof TridentItem;
+	}
+
+	public static boolean isBow(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return stack.getItem() instanceof BowItem;
+	}
+
+	public static boolean isCrossbow(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return stack.getItem() instanceof CrossbowItem;
 	}
 
 	public static boolean isAnyTool(ItemStack stack)
@@ -272,6 +286,12 @@ public class EquipmentUtils
 	{
 		if (stack == null || stack.isEmpty()) return false;
 		return stack.getItem() instanceof ShieldItem;
+	}
+
+	public static boolean isElytra(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return stack.is(Items.ELYTRA);
 	}
 
 	public static boolean isHumanoidArmor(ItemStack stack)
@@ -531,6 +551,26 @@ public class EquipmentUtils
 		return getEnchantmentLevel(stack, Enchantments.LUNGE) > 0;
 	}
 
+	public static boolean hasInfinity(ItemStack stack)
+	{
+		return getEnchantmentLevel(stack, Enchantments.INFINITY) > 0;
+	}
+
+	public static boolean hasMultishot(ItemStack stack)
+	{
+		return getEnchantmentLevel(stack, Enchantments.MULTISHOT) > 0;
+	}
+
+	public static boolean hasLoyalty(ItemStack stack)
+	{
+		return getEnchantmentLevel(stack, Enchantments.LOYALTY) > 0;
+	}
+
+	public static boolean hasRiptide(ItemStack stack)
+	{
+		return getEnchantmentLevel(stack, Enchantments.RIPTIDE) > 0;
+	}
+
 	public static boolean isSilkAxe(ItemStack stack)
 	{
 		if (stack == null || stack.isEmpty()) return false;
@@ -565,5 +605,47 @@ public class EquipmentUtils
 	{
 		if (stack == null || stack.isEmpty()) return false;
 		return isPickAxe(stack) && hasFortune(stack);
+	}
+
+	public static boolean isInfinityBow(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return isBow(stack) && hasInfinity(stack);
+	}
+
+	public static boolean isMendingBow(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return isBow(stack) && hasMending(stack);
+	}
+
+	public static boolean isMultishotCrossbow(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return isCrossbow(stack) && hasMultishot(stack);
+	}
+
+	public static boolean isLoyaltyTrident(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return isTrident(stack) && hasLoyalty(stack);
+	}
+
+	public static boolean isRiptideTrident(ItemStack stack)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return isTrident(stack) && hasRiptide(stack);
+	}
+
+	public static boolean isGlider(ItemStack stack)
+	{
+		return isGlider(stack, EquipmentSlot.CHEST);
+	}
+
+	public static boolean isGlider(ItemStack stack, @Nullable EquipmentSlot slot)
+	{
+		if (stack == null || stack.isEmpty()) return false;
+		return  (isElytra(stack) || stack.has(DataComponents.GLIDER)) &&
+				(slot == null || matchArmorSlot(stack, slot));      // Null = ANY Slot
 	}
 }

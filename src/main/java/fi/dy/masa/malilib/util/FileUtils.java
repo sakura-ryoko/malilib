@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import fi.dy.masa.malilib.MaLiLib;
 import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.value.FileWriteType;
+import fi.dy.masa.malilib.gui.Message;
 
 /**
  * File has been merged with Post-Rewrite FileUtils
@@ -316,7 +317,6 @@ public class FileUtils
         return !Files.exists(file);
     }
 
-    /*
     public static boolean copyFileWithMessage(Path oldFile, Path newDir, String newName)
     {
         String originalFileName = oldFile.getFileName().toString();
@@ -333,7 +333,8 @@ public class FileUtils
 
     public static boolean copyFileWithMessage(Path oldFile, Path newFile)
     {
-        return copy(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+//        return copy(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+        return copy(oldFile, newFile, false, m -> InfoUtils.showGuiAndInGameMessage(Message.MessageType.ERROR, m));
     }
 
     public static boolean moveFileWithMessage(Path oldFile, Path newDir, String newName)
@@ -352,9 +353,9 @@ public class FileUtils
 
     public static boolean moveFileWithMessage(Path oldFile, Path newFile)
     {
-        return move(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+//        return move(oldFile, newFile, false, MessageDispatcher.error(8000)::send);
+        return move(oldFile, newFile, false, m -> InfoUtils.showGuiAndInGameMessage(Message.MessageType.ERROR, m));
     }
-     */
 
     /**
      * Checks that the target directory exists, and the file either doesn't exist,

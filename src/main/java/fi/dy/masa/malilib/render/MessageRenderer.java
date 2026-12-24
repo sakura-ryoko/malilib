@@ -144,7 +144,8 @@ public class MessageRenderer
             for (int i = 0; i < this.messages.size(); ++i)
             {
                 Message message = this.messages.get(i);
-                y = message.renderAt(ctx, x, y, 0xFFFFFFFF);
+//                y = message.renderAt(ctx, x, y, 0xFFFFFFFF);
+                y = ctx.renderMessage(x, y, 0xFFFFFFFF, message);
 
                 if (message.hasExpired(currentTime))
                 {

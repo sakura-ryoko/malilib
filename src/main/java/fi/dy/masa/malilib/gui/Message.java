@@ -20,7 +20,8 @@ public class Message
         this.displayTime = displayTimeMs;
         this.maxLineLength = maxLineLength;
 
-        this.setMessage(StringUtils.translate(message, args));
+        String result = StringUtils.hasTranslation(message) ? StringUtils.translate(message, args) : String.format(message, args);
+        this.setMessage(result);
     }
 
     public boolean hasExpired(long currentTime)
@@ -39,20 +40,24 @@ public class Message
         StringUtils.splitTextToLines(this.messageLines, message, this.maxLineLength);
     }
 
+    public List<String> getMessageLines()
+    {
+        return this.messageLines;
+    }
+
     /**
      * Renders the lines for this message
      * @return the y coordinate of the next message
      */
+    @Deprecated
     public int renderAt(GuiContext ctx, int x, int y, int textColor)
     {
         String format = this.getFormatCode();
 
         for (String text : this.messageLines)
         {
-//            StringUtils.drawString(ctx, x, y, textColor, format + text + GuiBase.TXT_RST);
             ctx.drawString(ctx.fontRenderer(), format + text + GuiBase.TXT_RST, x, y, textColor, false);
-//            y += StringUtils.getFontHeight() + 1;
-            y += ctx.mc().font.lineHeight + 1;
+            y += ctx.lineHeight() + 1;
         }
 
         return y + 3;
