@@ -51,6 +51,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 
+import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
@@ -1116,11 +1118,21 @@ public class InventoryOverlay
 			maxSlots = slots;
 		}
 
+//		if (MaLiLibReference.DEBUG_MODE)
+//		{
+//			MaLiLib.LOGGER.error("renderItemStacks(inv): maxSlots: [{}], inv.size(): [{}], disabledSlots: [{}]", maxSlots, inv.getContainerSize(), disabledSlots.toString());
+//		}
+
 		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
 		{
 			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
 			{
 				ItemStack stack = inv.getItem(slot).copy();
+
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(inv): SLOT[{}]: stack: [{}], hasDisabled: [{}]", slot, stack.toString(), disabledSlots.contains(slot));
+//				}
 
 				if (disabledSlots.contains(slot))
 				{
@@ -1168,11 +1180,21 @@ public class InventoryOverlay
             maxSlots = slots;
         }
 
-        for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
+//	    if (MaLiLibReference.DEBUG_MODE)
+//	    {
+//		    MaLiLib.LOGGER.error("renderItemStacks(items): maxSlots: [{}], items.size(): [{}], disabledSlots: [{}]", maxSlots, items.size(), disabledSlots.toString());
+//	    }
+
+	    for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
         {
             for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
             {
                 ItemStack stack = items.get(slot).copy();
+
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(items): SLOT[{}]: stack: [{}], hasDisabled: [{}]", slot, stack.toString(), disabledSlots.contains(slot));
+//				}
 
                 if (disabledSlots.contains(slot))
                 {
@@ -1214,11 +1236,23 @@ public class InventoryOverlay
 			maxSlots = slots;
 		}
 
+//		if (MaLiLibReference.DEBUG_MODE)
+//		{
+//			MaLiLib.LOGGER.error("renderItemStacks(): maxSlots: [{}], items.size(): [{}]", maxSlots, items.size());
+//		}
+
 		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
 		{
 			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
 			{
-				renderBatchedSlotAt(ctx, items.get(slot), x, y);
+				InventoryOverlaySlot entry = items.get(slot);
+
+//				if (MaLiLibReference.DEBUG_MODE)
+//				{
+//					MaLiLib.LOGGER.warn("renderItemStacks(): Slot[{}]; entry: [{}]", slot, entry.toString());
+//				}
+
+				renderBatchedSlotAt(ctx, entry, x, y);
 				x += 18;
 			}
 

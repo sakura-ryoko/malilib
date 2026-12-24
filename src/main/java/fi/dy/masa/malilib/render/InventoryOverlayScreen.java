@@ -163,13 +163,15 @@ public class InventoryOverlayScreen extends Screen implements Renderable
 				xInv = xCenter + 2;
 				yInv = Math.min(yInv, yCenter - 92);
 			}
-			if (this.previewData.be() instanceof CrafterBlockEntity cbe)
-			{
-				lockedSlots = BlockUtils.getDisabledSlots(cbe);
-			}
-			else if (this.previewData.data() != null && this.previewData.data().contains(NbtKeys.DISABLED_SLOTS, Constants.NBT.TAG_INT_ARRAY))
+
+			// Crafter Locked Slots (Prioritize Tag)
+			if (this.previewData.data() != null && this.previewData.data().contains(NbtKeys.DISABLED_SLOTS, Constants.NBT.TAG_INT_ARRAY))
 			{
 				lockedSlots = DataBlockUtils.getDisabledSlots(this.previewData.data());
+			}
+			else if (this.previewData.be() instanceof CrafterBlockEntity cbe)
+			{
+				lockedSlots = BlockUtils.getDisabledSlots(cbe);
 			}
 
 			if (!armourItems.isEmpty())

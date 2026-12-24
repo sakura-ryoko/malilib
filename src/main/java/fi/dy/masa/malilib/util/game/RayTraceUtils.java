@@ -74,7 +74,7 @@ public class RayTraceUtils
             {
                 bb = entityTmp.getBoundingBox();
                 //HitResult traceTmp = bb.calculateIntercept(eyesPos, lookEndPos);
-                Optional<net.minecraft.world.phys.Vec3> opt = bb.clip(eyesPos, lookEndPos);
+                Optional<Vec3> opt = bb.clip(eyesPos, lookEndPos);
 
                 if (opt.isPresent())
                 {

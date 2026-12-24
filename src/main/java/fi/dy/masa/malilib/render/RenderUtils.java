@@ -58,6 +58,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -2057,6 +2058,11 @@ public class RenderUtils
                 color = CommonColors.WHITE;
             }
 
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("renderShulkerBoxPreview(): item: [{}], data: [{}]", stack.getItemName().getString(), data.toString());
+            }
+
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
             matrix4fStack.translate(0, 0, 500);
@@ -2072,7 +2078,7 @@ public class RenderUtils
             if (type == InventoryOverlayType.CRAFTER && !data.isEmpty())
             {
                 lockedSlots = DataBlockUtils.getDisabledSlots(data);
-                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1, lockedSlots);
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, CrafterBlockEntity.CONTAINER_SIZE, lockedSlots);
             }
             else
             {
@@ -2119,6 +2125,11 @@ public class RenderUtils
             int y = MathUtils.clamp(baseY - height, 0, screenHeight - height);
 
             int color = setBundleBackgroundTintColor(stack, useBgColors);
+
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("renderBundlePreview(): item: [{}], inv.size: [{}]", stack.getItemName().getString(), inv.getContainerSize());
+            }
 
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
@@ -2192,7 +2203,12 @@ public class RenderUtils
 
             Container inv = InventoryUtils.getAsInventory(items);
 
-			Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("renderNbtItemsPreview(): type: [{}], data: [{}]", type.name(), data.toString());
+            }
+
+            Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
 			matrix4fStack.pushMatrix();
 			matrix4fStack.translate(0, 0, 500);
 
@@ -2206,7 +2222,7 @@ public class RenderUtils
             if (type == InventoryOverlayType.CRAFTER && !data.isEmpty())
             {
                 lockedSlots = DataBlockUtils.getDisabledSlots(data);
-                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1, lockedSlots);
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, CrafterBlockEntity.CONTAINER_SIZE, lockedSlots);
             }
             else
             {
@@ -2274,7 +2290,12 @@ public class RenderUtils
 
             Container inv = InventoryUtils.getAsInventory(items);
 
-			Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+            if (MaLiLibReference.DEBUG_MODE)
+            {
+                MaLiLib.LOGGER.warn("renderDataItemsPreview(): type: [{}], data: [{}]", type.name(), data.toString());
+            }
+
+            Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
 			matrix4fStack.pushMatrix();
 			matrix4fStack.translate(0, 0, 500);
 
@@ -2288,7 +2309,7 @@ public class RenderUtils
             if (type == InventoryOverlayType.CRAFTER && !data.isEmpty())
             {
                 lockedSlots = DataBlockUtils.getDisabledSlots(data);
-                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, -1, lockedSlots);
+                InventoryOverlay.renderInventoryStacks(ctx, type, inv, x + props.slotOffsetX, y + props.slotOffsetY, props.slotsPerRow, 0, CrafterBlockEntity.CONTAINER_SIZE, lockedSlots);
             }
             else
             {
@@ -2407,33 +2428,17 @@ public class RenderUtils
     }
 
 	public static int getVillagerLevelColor(int level)
-	{
-		switch (level)
-		{
-			case 1 ->       // Stone
-			{
-				return 0xFFB3B1AF;
-			}
-			case 2 ->       // Iron
-			{
-				return 0xFFECC1A6;
-			}
-			case 3 ->       // Gold
-			{
-				return 0xFFFDFF76;
-			}
-			case 4 ->       // Emerald
-			{
-				return 0xFF41F384;
-			}
-			case 5 ->       // Diamond
-			{
-				return 0xFFA4FDF0;
-			}
-		}
-
-		return -1;
-	}
+    {
+        return switch (level)
+        {
+            case 1 -> 0xFFB3B1AF;   // Stone
+            case 2 -> 0xFFECC1A6;   // Iron
+            case 3 -> 0xFFFDFF76;   // Gold
+            case 4 -> 0xFF41F384;   // Emerald
+            case 5 -> 0xFFA4FDF0;   // Diamond
+            default -> -1;          // Undefined
+        };
+    }
 
 	public static int getVillagerTypeColor(Holder<VillagerType> type)
 	{

@@ -140,7 +140,7 @@ public interface IInventoryOverlayHandler
 
 			if (type != ChestType.SINGLE)
 			{
-				return this.getDataSyncer().requestBlockEntity(world, pos.relative(ChestBlock.getConnectedDirection(state)));
+				return this.getDataSyncer().requestBlockEntity(world, ChestBlock.getConnectedBlockPos(pos, state).immutable());
 			}
 		}
 

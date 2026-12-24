@@ -29,12 +29,15 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockItemTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TypedEntityData;
@@ -44,9 +47,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
@@ -428,13 +429,13 @@ public class InventoryUtils
 					inv = new CompoundContainer(invRight, invLeft);
 				}
 			}
-            else if (state.getBlock() instanceof ChestBlock && te instanceof ChestBlockEntity)
+            else if (state.hasProperty(ChestBlock.TYPE) && state.hasProperty(ChestBlock.FACING))
             {
                 ChestType type = state.getValue(ChestBlock.TYPE);
 
                 if (type != ChestType.SINGLE)
                 {
-                    BlockPos posAdj = pos.relative(ChestBlock.getConnectedDirection(state));
+                    BlockPos posAdj = ChestBlock.getConnectedBlockPos(pos, state).immutable();
                     boolean isLoadedAdj = world.hasChunkAt(posAdj);
 
                     if (isLoadedAdj)
@@ -474,13 +475,13 @@ public class InventoryUtils
         {
             return barrelAdj;
         }
-        else if (state.getBlock() instanceof ChestBlock)
+        else if (state.hasProperty(ChestBlock.TYPE) && state.hasProperty(ChestBlock.FACING))
         {
             ChestType type = state.getValue(ChestBlock.TYPE);
 
             if (type != ChestType.SINGLE)
             {
-                BlockPos posAdj = pos.relative(ChestBlock.getConnectedDirection(state));
+                BlockPos posAdj = ChestBlock.getConnectedBlockPos(pos, state).immutable();
                 boolean isLoadedAdj = world.hasChunkAt(posAdj);
 
                 if (isLoadedAdj)
@@ -509,10 +510,10 @@ public class InventoryUtils
 		if (MaLiLibConfigs.Generic.ENABLE_LARGE_BARREL_PREVIEW.getBooleanValue() ||
 			(CarpetCompat.isCarpetTisLoaded && checkCarpetTisLargeBarrelRule()))
 		{
-			if (state.getBlock() instanceof BarrelBlock)
+			if (state.getBlock() instanceof BarrelBlock && state.hasProperty(BarrelBlock.FACING))
 			{
 				Direction facing = state.getValue(BarrelBlock.FACING);
-				BlockPos posAdj = pos.relative(facing.getOpposite());
+				BlockPos posAdj = pos.relative(facing.getOpposite()).immutable();
 
 				if (world.hasChunkAt(posAdj))
 				{
@@ -1611,6 +1612,20 @@ public class InventoryUtils
             else
             {
                 slotCount = Math.min(slotCount, 256);
+            }
+
+            // Fix slotCount for obvious items
+            if ((stackIn.is(ItemTags.SHULKER_BOXES) ||
+                stackIn.is(Items.CHEST) || stackIn.is(Items.TRAPPED_CHEST) ||
+                stackIn.is(BlockItemTags.COPPER_CHESTS.item()) ||
+                stackIn.is(Items.BARREL)) &&
+                slotCount < NbtInventory.DEFAULT_SIZE)
+            {
+                slotCount = NbtInventory.DEFAULT_SIZE;
+            }
+            else if (stackIn.is(Items.CRAFTER) && slotCount < CrafterBlockEntity.CONTAINER_SIZE)
+            {
+                slotCount = CrafterBlockEntity.CONTAINER_SIZE;
             }
 
             NonNullList<ItemStack> items = NonNullList.createWithCapacity(slotCount);

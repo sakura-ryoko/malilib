@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -95,6 +96,7 @@ public class EntityDataRegistry
 		return list.getFirst().entry().data();
 	}
 
+	// TODO -- Change to " ScanResult "; and then compare the local cache (Ignored) Timeout
 	public CompoundData scanForEntityData(int entityId, List<String> ignoredIds)
 	{
 		List<ScanResult> list = new ArrayList<>();
@@ -186,16 +188,17 @@ public class EntityDataRegistry
 						isLeftSide = true;
 					}
 				}
-				else if (state.hasProperty(BlockStateProperties.CHEST_TYPE) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+				else if (state.hasProperty(ChestBlock.TYPE) && state.hasProperty(ChestBlock.FACING))
 				{
-					ChestType type = state.getValue(BlockStateProperties.CHEST_TYPE);
+					ChestType type = state.getValue(ChestBlock.TYPE);
 
 					if (type != ChestType.SINGLE)
 					{
-						Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-						Direction offsetDir = type == ChestType.LEFT ? facing.getClockWise() : facing.getCounterClockWise();
-
-						posAdj = pos.relative(offsetDir);
+//						Direction facing = state.getValue(ChestBlock.FACING);
+//						Direction offsetDir = type == ChestType.LEFT ? facing.getClockWise() : facing.getCounterClockWise();
+//
+//						posAdj = pos.relative(offsetDir);
+						posAdj = ChestBlock.getConnectedBlockPos(pos, state);
 						stateAdj = level.getBlockState(posAdj);
 						final BlockPos finalPos = posAdj;
 						this.entityDataCaches.forEach(e -> e.removeFromCache(finalPos));
