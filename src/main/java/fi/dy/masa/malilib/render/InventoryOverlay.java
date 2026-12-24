@@ -1,6 +1,5 @@
 package fi.dy.masa.malilib.render;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,8 +51,6 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 
-import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
@@ -710,6 +707,7 @@ public class InventoryOverlay
 				entityType.equals(EntityTypes.MANGROVE_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.OAK_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.PALE_OAK_CHEST_BOAT) ||
+				entityType.equals(EntityTypes.POPLAR_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.SPRUCE_CHEST_BOAT))
 			{
 				return InventoryOverlayType.FIXED_27;
@@ -1038,7 +1036,7 @@ public class InventoryOverlay
 
 //            LOGGER.debug("renderInventoryStacks: slotsPerRow [{}], startSlot [{}], maxSlots [{}]", slotsPerRow, startSlot, maxSlots);
 
-			renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots);
+			renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, mouseX, mouseY);
 		}
 
 		renderHoveredStack(ctx, mouseX, mouseY);
@@ -1062,17 +1060,17 @@ public class InventoryOverlay
 
 		if (type == InventoryOverlayType.FURNACE && slots.size() >= 3)
 		{
-			renderBatchedSlotAt(ctx, slots.get(0), startX + 8, startY + 8);
-			renderBatchedSlotAt(ctx, slots.get(1), startX + 8, startY + 44);
-			renderBatchedSlotAt(ctx, slots.get(2), startX + 68, startY + 26);
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 8, startY + 8, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 8, startY + 44, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 68, startY + 26, mouseX, mouseY);
 		}
 		else if (type == InventoryOverlayType.BREWING_STAND && slots.size() >= 5)
 		{
-			renderBatchedSlotAt(ctx, slots.get(0), startX + 47, startY + 42);
-			renderBatchedSlotAt(ctx, slots.get(1), startX + 70, startY + 49);
-			renderBatchedSlotAt(ctx, slots.get(2), startX + 93, startY + 42);
-			renderBatchedSlotAt(ctx, slots.get(3), startX + 70, startY +  8);
-			renderBatchedSlotAt(ctx, slots.get(4), startX +  8, startY +  8);
+			renderBatchedSlotAt(ctx, slots.get(0), startX + 47, startY + 42, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(1), startX + 70, startY + 49, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(2), startX + 93, startY + 42, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(3), startX + 70, startY +  8, mouseX, mouseY);
+			renderBatchedSlotAt(ctx, slots.get(4), startX +  8, startY +  8, mouseX, mouseY);
 		}
 		else
 		{
@@ -1081,7 +1079,7 @@ public class InventoryOverlay
 				maxSlots = slots.size();
 			}
 
-			renderItemStacks(ctx, slots, startX, startY, slotsPerRow, startSlot, maxSlots);
+			renderItemStacks(ctx, slots, startX, startY, slotsPerRow, startSlot, maxSlots, mouseX, mouseY);
 		}
 
 		renderHoveredStack(ctx, mouseX, mouseY);
@@ -1124,22 +1122,32 @@ public class InventoryOverlay
 
 	public static void renderItemStacks(GuiContext ctx, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
 	{
-		renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of());
+		renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), 0, 0);
+	}
+
+	public static void renderItemStacks(GuiContext ctx, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, double mouseX, double mouseY)
+	{
+		renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mouseX, mouseY);
+	}
+
+	public static void renderItemStacks(GuiContext ctx, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots)
+	{
+		renderItemStacks(ctx, inv, startX, startY, slotsPerRow, startSlot, maxSlots, disabledSlots, 0, 0);
 	}
 
 	/**
 	 * Renders a Container.  Now supports Lockable Crafter Slots.
 	 *
-	 * @param ctx ()
-	 * @param inv ()
-	 * @param startX ()
-	 * @param startY ()
-	 * @param slotsPerRow ()
-	 * @param startSlot ()
-	 * @param maxSlots ()
-	 * @param disabledSlots  (Locked Crafter Slots as a numbered Set)
+	 * @param ctx           ()
+	 * @param inv           ()
+	 * @param startX        ()
+	 * @param startY        ()
+	 * @param slotsPerRow   ()
+	 * @param startSlot     ()
+	 * @param maxSlots      ()
+	 * @param disabledSlots (Locked Crafter Slots as a numbered Set)
 	 */
-	public static void renderItemStacks(GuiContext ctx, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots)
+	public static void renderItemStacks(GuiContext ctx, Container inv, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, double mouseX, double mouseY)
 	{
 		final int slots = inv.getContainerSize();
 		int x = startX;
@@ -1155,7 +1163,7 @@ public class InventoryOverlay
 //			MaLiLib.LOGGER.error("renderItemStacks(inv): maxSlots: [{}], inv.size(): [{}], disabledSlots: [{}]", maxSlots, inv.getContainerSize(), disabledSlots.toString());
 //		}
 
-		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots;)
+		for (int slot = startSlot, i = 0; slot < slots && i < maxSlots; )
 		{
 			for (int column = 0; column < slotsPerRow && slot < slots && i < maxSlots; ++column, ++slot, ++i)
 			{
@@ -1169,11 +1177,11 @@ public class InventoryOverlay
 				if (disabledSlots.contains(slot))
 				{
 					// Requires -1 offset, because locked texture is 18 x 18.
-					renderLockedSlotAt(ctx, x - 1, y - 1, 1);
+					renderLockedSlotAt(ctx, x - 1, y - 1, 1, mouseX, mouseY);
 				}
 				else if (!stack.isEmpty())
 				{
-					renderStackAt(ctx, stack, x, y, 1);
+					renderStackAt(ctx, stack, x, y, 1, mouseX, mouseY);
 				}
 
 				x += 18;
@@ -1186,10 +1194,15 @@ public class InventoryOverlay
 
     public static void renderItemStacks(GuiContext ctx, NonNullList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
     {
-        renderItemStacks(ctx, items, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of());
+        renderItemStacks(ctx, items, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), 0, 0);
     }
 
-    /**
+	public static void renderItemStacks(GuiContext ctx, NonNullList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, double mouseX, double mouseY)
+	{
+		renderItemStacks(ctx, items, startX, startY, slotsPerRow, startSlot, maxSlots, Set.of(), mouseX, mouseY);
+	}
+
+	/**
      * Renders an ItemList.  Now supports Lockable Crafter Slots.
      *
      * @param ctx ()
@@ -1201,7 +1214,7 @@ public class InventoryOverlay
      * @param maxSlots ()
      * @param disabledSlots  (Locked Crafter Slots as a numbered Set)
      */
-    public static void renderItemStacks(GuiContext ctx, NonNullList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots)
+    public static void renderItemStacks(GuiContext ctx, NonNullList<@NotNull ItemStack> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, Set<Integer> disabledSlots, double mouseX, double mouseY)
     {
         final int slots = items.size();
         int x = startX;
@@ -1231,11 +1244,11 @@ public class InventoryOverlay
                 if (disabledSlots.contains(slot))
                 {
                     // Requires -1 offset, because locked texture is 18 x 18.
-                    renderLockedSlotAt(ctx, x - 1, y - 1, 1, 0, 0);
+                    renderLockedSlotAt(ctx, x - 1, y - 1, 1, mouseX, mouseY);
                 }
                 else if (!stack.isEmpty())
                 {
-                    renderStackAt(ctx, stack, x, y, 1);
+                    renderStackAt(ctx, stack, x, y, 1, mouseX, mouseY);
                 }
 
                 x += 18;
@@ -1257,7 +1270,7 @@ public class InventoryOverlay
 	 * @param startSlot ()
 	 * @param maxSlots ()
 	 */
-	public static void renderItemStacks(GuiContext ctx, ImmutableList<InventoryOverlaySlot> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots)
+	public static void renderItemStacks(GuiContext ctx, ImmutableList<InventoryOverlaySlot> items, int startX, int startY, int slotsPerRow, int startSlot, int maxSlots, double mouseX, double mouseY)
 	{
 		final int slots = items.size();
 		int x = startX;
@@ -1284,7 +1297,7 @@ public class InventoryOverlay
 //					MaLiLib.LOGGER.warn("renderItemStacks(): Slot[{}]; entry: [{}]", slot, entry.toString());
 //				}
 
-				renderBatchedSlotAt(ctx, entry, x, y);
+				renderBatchedSlotAt(ctx, entry, x, y, mouseX, mouseY);
 				x += 18;
 			}
 
@@ -1293,13 +1306,10 @@ public class InventoryOverlay
 		}
 	}
 
-	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y)
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, double mouseX, double mouseY)
 	{
-		renderBatchedSlotAt(ctx, slot, x, y, null);
-	}
+		float scale = 1.0f;
 
-	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, @Nullable Color4f borderColor)
-	{
 		// Render behind the Item (Checks whether it's enabled)
 		slot.renderBackgroundHighlightAt(ctx, x, y);
 
@@ -1314,6 +1324,19 @@ public class InventoryOverlay
 
 		// Render Over the Item (Checks whether it's enabled)
 		slot.renderForegroundHighlightAt(ctx, x, y);
+
+
+		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		{
+			if (slot.stack().isEmpty())
+			{
+				hoveredStack = null;
+			}
+			else
+			{
+				hoveredStack = slot.stack().copy();
+			}
+		}
 	}
 
 	public static void renderHighlightAt(GuiContext ctx, int x, int y, int size, Color4f color)
