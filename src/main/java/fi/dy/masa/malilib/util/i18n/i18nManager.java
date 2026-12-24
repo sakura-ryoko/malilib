@@ -269,17 +269,23 @@ public class i18nManager
 	public String translate(String key, Object... args)
 	{
 		this.ensureLang();
-		final String result = this.lang.getOrDefault(key, key);
 
-		try
+		if (this.hasTranslation(key))
 		{
-			return String.format(Locale.ROOT, result, args);
+			final String result = this.lang.getOrDefault(key, key);
+
+			try
+			{
+				return String.format(Locale.ROOT, result, args);
+			}
+			catch (Exception e)
+			{
+				MaLiLib.LOGGER.warn("i18nOptionManager#translate({}): Formatting exception for key: {}; {}", this.getModId(), key, e.getLocalizedMessage());
+				return "Format Error: " + result;
+			}
 		}
-		catch (Exception e)
-		{
-			MaLiLib.LOGGER.warn("i18nOptionManager#translate({}): Formatting exception for key: {}; {}", this.getModId(), key, e.getLocalizedMessage());
-			return "Format Error: "+result;
-		}
+
+		return "§cERR:§r "+key;
 	}
 
 	public Component translateAsText(String key, Object... args)

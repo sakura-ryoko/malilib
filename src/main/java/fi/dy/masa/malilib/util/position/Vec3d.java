@@ -199,6 +199,11 @@ public class Vec3d
         return result;
     }
 
+    public boolean isEmpty()
+    {
+        return this.equals(ZERO);
+    }
+
     public static Vec3d of(double x, double y, double z)
     {
         return new Vec3d(x, y, z);

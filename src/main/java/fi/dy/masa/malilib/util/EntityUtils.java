@@ -12,20 +12,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
-import net.minecraft.world.entity.animal.chicken.Chicken;
-import net.minecraft.world.entity.animal.chicken.ChickenVariant;
-import net.minecraft.world.entity.animal.chicken.ChickenVariants;
-import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.animal.cow.CowVariant;
-import net.minecraft.world.entity.animal.cow.CowVariants;
-import net.minecraft.world.entity.animal.cow.MushroomCow;
+import net.minecraft.world.entity.animal.chicken.*;
+import net.minecraft.world.entity.animal.cow.*;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.equine.Markings;
 import net.minecraft.world.entity.animal.equine.Variant;
-import net.minecraft.world.entity.animal.feline.Cat;
-import net.minecraft.world.entity.animal.feline.CatVariant;
-import net.minecraft.world.entity.animal.feline.CatVariants;
+import net.minecraft.world.entity.animal.feline.*;
 import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.entity.animal.fox.Fox;
@@ -33,9 +26,7 @@ import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.world.entity.animal.parrot.Parrot;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.animal.pig.PigVariant;
-import net.minecraft.world.entity.animal.pig.PigVariants;
+import net.minecraft.world.entity.animal.pig.*;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.wolf.*;
@@ -110,6 +101,18 @@ public class EntityUtils
     }
 
     /**
+     * Get a Cat's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    public static ResourceKey<@NotNull CatSoundVariant> getCatSoundTypeFromComponents(@Nonnull Cat entity)
+    {
+        Holder<@NotNull CatSoundVariant> entry = entity.get(DataComponents.CAT_SOUND_VARIANT);
+        return entry != null ? entry.unwrapKey().orElse(CatSoundVariants.CLASSIC) : CatSoundVariants.CLASSIC;
+    }
+
+    /**
      * Get a Chicken's Variant type from Components.
      *
      * @param entity ()
@@ -122,6 +125,18 @@ public class EntityUtils
     }
 
     /**
+     * Get a Chicken's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    public static ResourceKey<@NotNull ChickenSoundVariant> getChickenSoundTypeFromComponents(@Nonnull Chicken entity)
+    {
+        Holder<@NotNull ChickenSoundVariant> entry = entity.get(DataComponents.CHICKEN_SOUND_VARIANT);
+        return entry != null ? entry.unwrapKey().orElse(ChickenSoundVariants.CLASSIC) : ChickenSoundVariants.CLASSIC;
+    }
+
+    /**
      * Get a Cow's Variant type from Components.
      *
      * @param entity ()
@@ -131,6 +146,18 @@ public class EntityUtils
     {
         Holder<@NotNull CowVariant> entry = entity.get(DataComponents.COW_VARIANT);
         return entry != null ? entry.unwrapKey().orElse(CowVariants.DEFAULT) : CowVariants.DEFAULT;
+    }
+
+    /**
+     * Get a Cow's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    public static ResourceKey<@NotNull CowSoundVariant> getCowSoundTypeFromComponents(@Nonnull Cow entity)
+    {
+        Holder<@NotNull CowSoundVariant> entry = entity.get(DataComponents.COW_SOUND_VARIANT);
+        return entry != null ? entry.unwrapKey().orElse(CowSoundVariants.CLASSIC) : CowSoundVariants.CLASSIC;
     }
 
     /**
@@ -211,6 +238,18 @@ public class EntityUtils
     }
 
     /**
+     * Get a Pig's Sound Variant from NBT.
+     *
+     * @param entity ()
+     * @return ()
+     */
+    public static ResourceKey<@NotNull PigSoundVariant> getPigSoundTypeFromComponents(@Nonnull Pig entity)
+    {
+        Holder<@NotNull PigSoundVariant> entry = entity.get(DataComponents.PIG_SOUND_VARIANT);
+        return entry != null ? entry.unwrapKey().orElse(PigSoundVariants.CLASSIC) : PigSoundVariants.CLASSIC;
+    }
+
+    /**
      * Get a Rabbit's Variant type from Components.
      *
      * @param entity ()
@@ -264,7 +303,7 @@ public class EntityUtils
     }
 
     /**
-     * Get a Wolves' Sound Variant and Collar Color from NBT.
+     * Get a Wolves' Sound Variant from NBT.
      *
      * @param entity ()
      * @return ()
