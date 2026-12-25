@@ -5,11 +5,10 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.ApiStatus;
-import org.joml.Matrix3x2fStack;
 import com.google.common.collect.ImmutableList;
-import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix3x2fStack;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.block.*;
@@ -42,7 +41,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -50,8 +48,6 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
@@ -2196,12 +2192,20 @@ public class InventoryOverlay
             // Not sure why getBestWorld() is required here,
             // it's also required when connected to a server;
             // or else not be able to see Enchantment tooltips. (>.>)
-            // WorldUtils.getBestWorld(mc)
             List<Text> toolTips = stack.getTooltip(Item.TooltipContext.create(WorldUtils.getBestWorld(mc)), mc.player, mc.options.advancedItemTooltips ? TooltipType.ADVANCED : TooltipType.BASIC);
+            List<Text> toolTips2 = stack.getTooltip(Item.TooltipContext.create(mc.world), mc.player, mc.options.advancedItemTooltips ? TooltipType.ADVANCED : TooltipType.BASIC);
 //            if (MaLiLibReference.DEBUG_MODE)
 //            {
 //                dumpStack(stack, mc, toolTips);
 //            }
+
+            // And why is that not the same across the board?  Stable vs Experimental Lifecycle shenanigans?
+            if (toolTips2.size() > toolTips.size())
+            {
+                toolTips.clear();
+                toolTips.addAll(toolTips2);
+            }
+
             drawContext.drawTooltip(mc.textRenderer,
                                     toolTips,
                                     stack.getTooltipData(), // Bundle/Optional Data

@@ -59,7 +59,6 @@
         "render.IMixinAbstractTexture",
         "render.IMixinBlockRenderManager",
         "render.IMixinBufferBuilder",
-        "render.IMixinDrawContext",
         "render.IMixinGameRenderer",
         "render.MixinDebugRenderer",
         "render.MixinGameRenderer",
