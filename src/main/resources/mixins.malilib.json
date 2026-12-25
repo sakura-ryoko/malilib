@@ -19,6 +19,7 @@
         "entity.MixinAbstractHorseEntity",
         "entity.MixinEntity",
         "entity.MixinPiglinEntity",
+        "entity.MixinPillager",
         "item.IMixinContainerComponent",
         "item.IMixinItem",
         "item.MixinItemStack",
