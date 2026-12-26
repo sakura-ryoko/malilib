@@ -677,9 +677,9 @@ public class NbtEntityUtils
         {
             drowning = nbt.getInt(NbtKeys.DROWNED_CONVERSION, -1);
         }
-        if (nbt.contains(NbtKeys.IN_WATER))
+        if (nbt.contains(NbtKeys.IN_WATER_TIME))
         {
-            inWater = nbt.getInt(NbtKeys.IN_WATER, -1);
+            inWater = nbt.getInt(NbtKeys.IN_WATER_TIME, -1);
         }
 
         return Pair.of(drowning, inWater);

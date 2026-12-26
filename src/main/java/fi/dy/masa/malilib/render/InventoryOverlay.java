@@ -653,6 +653,10 @@ public class InventoryOverlay
         {
             return InventoryRenderType.BOOKSHELF;
         }
+        else if (inv instanceof BeehiveBlockEntity)
+        {
+            return InventoryRenderType.BOOKSHELF;
+        }
         // todo 1.21.10+
 //        else if (inv instanceof ShelfBlockEntity)
 //        {
@@ -753,6 +757,10 @@ public class InventoryOverlay
 		{
 			return InventoryOverlayType.BOOKSHELF;
 		}
+        else if (inv instanceof BeehiveBlockEntity)
+        {
+            return InventoryOverlayType.BOOKSHELF;
+        }
         // todo 1.21.10+
 //		else if (inv instanceof ShelfBlockEntity)
 //		{
@@ -859,6 +867,10 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.BOOKSHELF;
             }
+            else if (block instanceof BeehiveBlock)
+            {
+                return InventoryRenderType.BOOKSHELF;
+            }
             // todo 1.21.10+
 //            else if (block instanceof ShelfBlock)
 //            {
@@ -937,6 +949,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+            else if (block instanceof BeehiveBlock)
+            {
+                return InventoryOverlayType.BOOKSHELF;
+            }
             // todo 1.21.10+
 //			else if (block instanceof ShelfBlock)
 //			{
@@ -1030,6 +1046,10 @@ public class InventoryOverlay
                 return InventoryRenderType.SINGLE_ITEM;
             }
             else if (blockType.equals(BlockEntityType.CHISELED_BOOKSHELF))
+            {
+                return InventoryRenderType.BOOKSHELF;
+            }
+            else if (blockType.equals(BlockEntityType.BEEHIVE))
             {
                 return InventoryRenderType.BOOKSHELF;
             }
@@ -1205,6 +1225,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+            else if (blockType.equals(BlockEntityType.BEEHIVE))
+            {
+                return InventoryOverlayType.BOOKSHELF;
+            }
             // todo 1.21.10+
 //			else if (blockType.equals(BlockEntityType.SHELF))
 //			{
@@ -1240,22 +1264,22 @@ public class InventoryOverlay
 				return InventoryOverlayType.HOPPER;
 			}
 			else if (entityType.equals(EntityType.HORSE) ||
-					entityType.equals(EntityType.DONKEY) ||
-					entityType.equals(EntityType.MULE) ||
-					entityType.equals(EntityType.CAMEL) ||
-					entityType.equals(EntityType.SKELETON_HORSE) ||
-//					entityType.equals(EntityType.CAMEL_HUSK) ||
-					entityType.equals(EntityType.ZOMBIE_HORSE))
+					 entityType.equals(EntityType.DONKEY) ||
+					 entityType.equals(EntityType.MULE) ||
+					 entityType.equals(EntityType.CAMEL) ||
+					 entityType.equals(EntityType.SKELETON_HORSE) ||
+//					 entityType.equals(EntityType.CAMEL_HUSK) ||
+					 entityType.equals(EntityType.ZOMBIE_HORSE))
 			{
 				return InventoryOverlayType.HORSE;
 			}
 			else if (entityType.equals(EntityType.LLAMA) ||
-					entityType.equals(EntityType.TRADER_LLAMA))
+					 entityType.equals(EntityType.TRADER_LLAMA))
 			{
 				return InventoryOverlayType.LLAMA;
 			}
 //			else if (entityType.equals(EntityType.NAUTILUS) ||
-//					entityType.equals(EntityType.ZOMBIE_NAUTILUS))
+//					 entityType.equals(EntityType.ZOMBIE_NAUTILUS))
 //			{
 //				return InventoryOverlayType.NAUTILUS;
 //			}
@@ -1263,6 +1287,11 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.WOLF;
 			}
+			// todo 26.2+
+//			else if (entityType.equals(EntityType.SULFUR_CUBE))
+//			{
+//				return InventoryOverlayType.SULFUR_CUBE;
+//			}
 			else if (entityType.equals(EntityType.HAPPY_GHAST))
 			{
 				return InventoryOverlayType.HAPPY_GHAST;
@@ -1273,11 +1302,11 @@ public class InventoryOverlay
 //				return InventoryOverlayType.COPPER_GOLEM;
 //			}
 			else if (entityType.equals(EntityType.VILLAGER) ||
-					entityType.equals(EntityType.ALLAY) ||
-					entityType.equals(EntityType.PILLAGER) ||
-					entityType.equals(EntityType.PIGLIN) ||
-					entityType.equals(EntityType.WANDERING_TRADER) ||
-					entityType.equals(EntityType.ZOMBIE_VILLAGER))
+					 entityType.equals(EntityType.ALLAY) ||
+					 entityType.equals(EntityType.PILLAGER) ||
+					 entityType.equals(EntityType.PIGLIN) ||
+					 entityType.equals(EntityType.WANDERING_TRADER) ||
+					 entityType.equals(EntityType.ZOMBIE_VILLAGER))
 			{
 				return InventoryOverlayType.VILLAGER;
 			}
@@ -2075,25 +2104,35 @@ public class InventoryOverlay
 
 	public static void renderBatchedSlotAt(DrawContext drawContext, InventoryOverlaySlot slot, int x, int y, MinecraftClient mc, double mouseX, double mouseY)
 	{
-		float scale = 1.0f;
+		renderBatchedSlotAt(drawContext, slot, x, y, 1.0f, mc, mouseX, mouseY);
+	}
+
+	public static void renderBatchedSlotAt(DrawContext drawContext, InventoryOverlaySlot slot, int x, int y, float scale, MinecraftClient mc)
+	{
+		renderBatchedSlotAt(drawContext, slot, x, y, scale, mc, 0, 0);
+	}
+
+	public static void renderBatchedSlotAt(DrawContext drawContext, InventoryOverlaySlot slot, int x, int y, float scale, MinecraftClient mc, double mouseX, double mouseY)
+	{
+		int size = 16;      // slot Size
 
 		// Render behind the Item (Checks whether it's enabled)
-		slot.renderBackgroundHighlightAt(drawContext, x, y);
+		slot.renderBackgroundHighlightAt(drawContext, x, y, (int) (size * scale));
 
 		if (slot.locked())
 		{
-			slot.renderLockedSlotAt(drawContext, x - 1, y - 1);
+			slot.renderLockedSlotAt(drawContext, x - 1, y - 1, scale);
 		}
 		else if (!slot.stack().isEmpty())
 		{
-			slot.renderStackAt(drawContext, x, y, mc);
+			slot.renderStackAt(drawContext, x, y, scale, mc);
 		}
 
 		// Render Over the Item (Checks whether it's enabled)
-		slot.renderForegroundHighlightAt(drawContext, x, y);
+		slot.renderForegroundHighlightAt(drawContext, x, y, (int) (size * scale));
 
 
-		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		if (mouseX >= x && mouseX < x + (size * scale) && mouseY >= y && mouseY < y + (size * scale))
 		{
 			if (slot.stack().isEmpty())
 			{

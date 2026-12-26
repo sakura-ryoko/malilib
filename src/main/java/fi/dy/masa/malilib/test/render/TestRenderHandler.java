@@ -23,6 +23,7 @@ import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.*;
@@ -61,6 +62,8 @@ import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.game.BlockUtils;
 import fi.dy.masa.malilib.util.nbt.NbtBlockUtils;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
@@ -359,6 +362,25 @@ public class TestRenderHandler implements IRenderer
                 profiler.push(MaLiLibReference.MOD_ID + "_bundle_preview");
                 RenderUtils.renderBundlePreview(drawContext, stack, x, y, MaLiLibConfigs.Test.TEST_BUNDLE_PREVIEW_WIDTH.getIntegerValue(), true);
                 profiler.pop();
+            }
+        }
+        else if (stack.getComponents().contains(DataComponentTypes.BLOCK_ENTITY_DATA))
+        {
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && GuiBase.isShiftDown())
+            {
+                NbtComponent teData = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+
+                if (teData != null)
+                {
+                    CompoundData data = DataConverterNbt.fromVanillaCompound(teData.copyNbt());
+
+                    if (InventoryUtils.hasDataItems(data))
+                    {
+                        profiler.push(MaLiLibReference.MOD_ID + "_data_item_preview");
+                        RenderUtils.renderDataItemsPreview(drawContext, stack, data, x, y, true);
+                        profiler.pop();
+                    }
+                }
             }
         }
         else if (stack.isOf(Items.ENDER_CHEST))
