@@ -577,7 +577,7 @@ public class TestInventoryOverlayHandler implements IInventoryOverlayHandler
 			MaLiLib.LOGGER.warn("getTargetFromBlockNew(): rawData: [{}]", data.toString());
 			Inventory inv2 = InventoryUtils.getDataInventory(data, inv != null ? inv.size() : -1, world.getRegistryManager());
 
-			if (inv == null || MaLiLibReference.EXPERIMENTAL_MODE)
+			if ((inv == null || inv.isEmpty()) &&  MaLiLibReference.EXPERIMENTAL_MODE)
 			{
 				inv = inv2;
 			}

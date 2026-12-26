@@ -1,9 +1,6 @@
 package fi.dy.masa.malilib.util;
 
-import java.util.Iterator;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
@@ -20,26 +17,20 @@ import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.entity.CrafterBlockEntity;
+import net.minecraft.block.entity.*;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.command.argument.ItemStringReader;
-import net.minecraft.component.ComponentMap;
-import net.minecraft.component.ComponentType;
-import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.*;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.component.type.ContainerComponent;
+import net.minecraft.component.type.LoreComponent;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.*;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.*;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -51,6 +42,7 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.*;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
@@ -704,8 +696,12 @@ public class InventoryUtils
 		{
 			return true;
 		}
-		else return data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND);
-	}
+		else if (data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND))
+        {
+            return true;
+        }
+        else return data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND);
+    }
 
 	/**
 	 * Returns the list of items currently stored in the given NBT Items[] interface.
@@ -991,6 +987,16 @@ public class InventoryUtils
 
 			return items;
 		}
+        else if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            // Beehives (Bee Spawn Eggs)
+            DefaultedList<ItemStack> items = getEntityStacksFromData(data, registry);
+
+            if (!items.stream().allMatch(ItemStack::isEmpty))
+            {
+                return items;
+            }
+        }
 
 		return DefaultedList.of();
 	}
@@ -1294,6 +1300,16 @@ public class InventoryUtils
 
 			return inv;
 		}
+        else if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            // Beehives (Bee Spawn Eggs)
+            DefaultedList<ItemStack> items = getEntityStacksFromData(data, registry);
+
+            if (!items.stream().allMatch(ItemStack::isEmpty))
+            {
+                return getAsInventory(items);
+            }
+        }
 
 		return null;
 	}
@@ -2576,4 +2592,72 @@ public class InventoryUtils
 
 		return builder.build();
 	}
+
+    public static DefaultedList<ItemStack> getEntityStacksFromData(@Nonnull CompoundData data, @Nonnull DynamicRegistryManager registry)
+    {
+        // Beehive
+        if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            DefaultedList<ItemStack> stacks = DefaultedList.ofSize(6, ItemStack.EMPTY);
+            Optional<List<BeehiveBlockEntity.BeeData>> beeOpt = data.getCodec(NbtKeys.BEES, BeehiveBlockEntity.BeeData.LIST_CODEC);
+            List<BeehiveBlockEntity.BeeData> bees = new ArrayList<>();
+            int count = 0;
+
+            beeOpt.ifPresent(bees::addAll);
+
+            for (BeehiveBlockEntity.BeeData bee : bees)
+            {
+                SpawnEggItem eggOpt = SpawnEggItem.forEntity(bee.entityData().getType());
+
+                if (eggOpt != null)
+                {
+                    ComponentChanges.Builder builder = ComponentChanges.builder();
+                    CompoundData tags = DataConverterNbt.fromVanillaCompound(bee.entityData().copyNbtWithoutId());
+                    Text name = DataEntityUtils.getCustomName(tags, registry);
+                    MergedComponentMap comp = new MergedComponentMap(eggOpt.getComponents());
+                    List<Text> lore = new ArrayList<>();
+
+                    boolean ageLocked = DataEntityUtils.isAgeLocked(tags);
+                    int age = DataEntityUtils.getAge(tags).getLeft();
+                    int hiveTicks = bee.ticksInHive();
+
+                    if (name != null)
+                    {
+                        builder.add(DataComponentTypes.CUSTOM_NAME, name);
+                    }
+
+                    if (age + hiveTicks < 0)
+                    {
+                        lore.add(StringUtils.translateAsText("malilib.gui.tooltip.lore.is_baby"));
+                    }
+
+                    if (ageLocked)
+                    {
+                        lore.add(StringUtils.translateAsText("malilib.gui.tooltip.lore.is_age_locked"));
+                    }
+
+                    if (!lore.isEmpty())
+                    {
+                        builder.add(DataComponentTypes.LORE, new LoreComponent(lore));
+                    }
+
+                    builder.add(DataComponentTypes.ENTITY_DATA, bee.entityData());
+                    comp.applyChanges(builder.build());
+                    stacks.set(count, new ItemStack(eggOpt, 1, comp));
+                    count++;
+                }
+            }
+
+            return stacks;
+        }
+
+        return DefaultedList.of();
+    }
+
+    @Nullable
+    public static ItemStack entityToStackOrNull(Entity entity)
+    {
+        if (entity == null) { return null; }
+        return entity.getPickBlockStack();
+    }
 }
