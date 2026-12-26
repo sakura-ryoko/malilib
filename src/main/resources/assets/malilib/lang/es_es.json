@@ -332,6 +332,8 @@
     "malilib.gui.title.test_stacked_multi_line_text_editor": "Prueba: editor de varias líneas apiladas",
     "malilib.gui.title.test_text_fields": "Prueba: campos de texto",
     "malilib.gui.title.test_widget_list": "Prueba: lista de widgets",
+    "malilib.gui.tooltip.lore.is_age_locked": "§6Age Locked§r",
+    "malilib.gui.tooltip.lore.is_baby": "§dBaby§r",
     "malilib.gui.tooltip.nbt.has_loot_table": "§cContenedor con botín sin abrir§r",
     "malilib.gui.tooltip.nbt.unparsable": "§cObjeto ilegible o no válido§r",
     "malilib.gui.tooltip.nbt.unparsable.id": "§cObjeto ilegible o no válido: '%s'§r",
