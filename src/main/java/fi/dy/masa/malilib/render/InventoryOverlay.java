@@ -795,6 +795,10 @@ public class InventoryOverlay
             {
                 return InventoryRenderType.BOOKSHELF;
             }
+            else if (block instanceof BeehiveBlock)
+            {
+                return InventoryRenderType.BOOKSHELF;
+            }
             else if (block instanceof ShelfBlock)
             {
                 return InventoryRenderType.WALL_SHELF;
