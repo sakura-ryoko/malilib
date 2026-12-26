@@ -16,8 +16,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.*;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -131,11 +129,22 @@ public class GuiContext extends GuiGraphics
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return List.of();
 		Item.TooltipContext ctx = Item.TooltipContext.of(WorldUtils.getBestWorld(mc));
+		Item.TooltipContext ctx2 = Item.TooltipContext.of(mc.level);
 		TooltipDisplay displayComp = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		List<Component> list = new ArrayList<>();
+		List<Component> list2 = new ArrayList<>();
 
 		list.add(stack.getStyledHoverName());
+		list2.add(stack.getStyledHoverName());
 		stack.addDetailsToTooltip(ctx, displayComp, mc.player, mc.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL, list::add);
+		stack.addDetailsToTooltip(ctx2, displayComp, mc.player, mc.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL, list2::add);
+
+		// And why is that not the same across the board?  Stable vs Experimental Lifecycle shenanigans?
+		if (list2.size() > list.size())
+		{
+			list.clear();
+			list.addAll(list2);
+		}
 
 		return list;
 	}
