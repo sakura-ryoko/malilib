@@ -332,6 +332,8 @@
     "malilib.gui.title.test_stacked_multi_line_text_editor": "测试堆叠的多行文本编辑器",
     "malilib.gui.title.test_text_fields": "测试Text Fields",
     "malilib.gui.title.test_widget_list": "测试小部件列表",
+    "malilib.gui.tooltip.lore.is_age_locked": "§6Age Locked§r",
+    "malilib.gui.tooltip.lore.is_baby": "§dBaby§r",
     "malilib.gui.tooltip.nbt.has_loot_table": "§c可搜刮容器§r",
     "malilib.gui.tooltip.nbt.unparsable": "§c无法解析/无效的物品§r",
     "malilib.gui.tooltip.nbt.unparsable.id": "§c无法解析/无效的物品：“%s”§r",

@@ -29,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -51,6 +52,8 @@ import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.ListData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtKeys;
 import fi.dy.masa.malilib.util.time.TickUtils;
@@ -296,6 +299,25 @@ public class TestRenderHandler implements IRenderer
                 profiler.push(MaLiLibReference.MOD_ID + "_shulker_preview");
                 RenderUtils.renderShulkerBoxPreview(ctx, stack, x, y, true);
                 profiler.pop();
+            }
+        }
+        else if (stack.getComponents().has(DataComponents.BLOCK_ENTITY_DATA))
+        {
+            if (MaLiLibConfigs.Test.TEST_CONFIG_BOOLEAN.getBooleanValue() && InputUtils.isShiftDown())
+            {
+                TypedEntityData<?> typeData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+
+                if (typeData != null)
+                {
+                    CompoundData data = DataConverterNbt.fromVanillaCompound(typeData.copyTagWithoutId());
+
+                    if (InventoryUtils.hasDataItems(data))
+                    {
+                        profiler.push(MaLiLibReference.MOD_ID + "_data_item_preview");
+                        RenderUtils.renderDataItemsPreview(ctx, stack, data, x, y, true);
+                        profiler.pop();
+                    }
+                }
             }
         }
         else if (stack.getComponents().has(DataComponents.BUNDLE_CONTENTS) && InventoryUtils.bundleHasItems(stack))
