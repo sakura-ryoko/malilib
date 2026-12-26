@@ -1,9 +1,6 @@
 package fi.dy.masa.malilib.util;
 
-import java.util.Iterator;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
@@ -19,25 +16,23 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.*;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -692,8 +687,12 @@ public class InventoryUtils
 		{
 			return true;
 		}
-		else return data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND);
-	}
+		else if (data.contains(NbtKeys.RECORD, Constants.NBT.TAG_COMPOUND))
+        {
+            return true;
+        }
+        else return data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND);
+    }
 
 	/**
      * Returns the list of items currently stored in the given NBT Items[] interface.
@@ -982,6 +981,16 @@ public class InventoryUtils
 
 			return items;
 		}
+        else if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            // Beehives (Bee Spawn Eggs)
+            NonNullList<ItemStack> items = getEntityStacksFromData(data, registry);
+
+            if (!items.stream().allMatch(ItemStack::isEmpty))
+            {
+                return items;
+            }
+        }
 
 		return NonNullList.create();
 	}
@@ -1287,6 +1296,16 @@ public class InventoryUtils
 
 			return inv;
 		}
+        else if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            // Beehives (Bee Spawn Eggs)
+            NonNullList<ItemStack> items = getEntityStacksFromData(data, registry);
+
+            if (!items.stream().allMatch(ItemStack::isEmpty))
+            {
+                return getAsInventory(items);
+            }
+        }
 
 		return null;
 	}
@@ -2579,4 +2598,72 @@ public class InventoryUtils
 
 		return builder.build();
 	}
+
+    public static NonNullList<ItemStack> getEntityStacksFromData(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
+    {
+        // Beehive
+        if (data.containsList(NbtKeys.BEES, Constants.NBT.TAG_COMPOUND))
+        {
+            NonNullList<ItemStack> stacks = NonNullList.withSize(6, ItemStack.EMPTY);
+            Optional<List<BeehiveBlockEntity.Occupant>> beeOpt = data.getCodec(NbtKeys.BEES, BeehiveBlockEntity.Occupant.LIST_CODEC);
+            List<BeehiveBlockEntity.Occupant> bees = new ArrayList<>();
+            int count = 0;
+
+            beeOpt.ifPresent(bees::addAll);
+
+            for (BeehiveBlockEntity.Occupant bee : bees)
+            {
+                SpawnEggItem eggOpt = SpawnEggItem.byId(bee.entityData().type());
+
+                if (eggOpt != null)
+                {
+                    DataComponentPatch.Builder builder = DataComponentPatch.builder();
+                    CompoundData tags = DataConverterNbt.fromVanillaCompound(bee.entityData().copyTagWithoutId());
+                    Component name = DataEntityUtils.getCustomName(tags, registry);
+                    PatchedDataComponentMap comp = new PatchedDataComponentMap(eggOpt.components());
+                    List<Component> lore = new ArrayList<>();
+
+                    boolean ageLocked = DataEntityUtils.isAgeLocked(tags);
+                    int age = DataEntityUtils.getAge(tags).getLeft();
+                    int hiveTicks = bee.ticksInHive();
+
+                    if (name != null)
+                    {
+                        builder.set(DataComponents.CUSTOM_NAME, name);
+                    }
+
+                    if (age + hiveTicks < 0)
+                    {
+                        lore.add(StringUtils.translateAsText("malilib.gui.tooltip.lore.is_baby"));
+                    }
+
+                    if (ageLocked)
+                    {
+                        lore.add(StringUtils.translateAsText("malilib.gui.tooltip.lore.is_age_locked"));
+                    }
+
+                    if (!lore.isEmpty())
+                    {
+                        builder.set(DataComponents.LORE, new ItemLore(lore));
+                    }
+
+                    builder.set(DataComponents.ENTITY_DATA, bee.entityData());
+                    comp.applyPatch(builder.build());
+                    stacks.set(count, new ItemStack(eggOpt, 1, comp));
+                    count++;
+                }
+            }
+
+            return stacks;
+        }
+
+        return NonNullList.create();
+    }
+
+    @Nullable
+    public static ItemStack entityToStackOrNull(Entity entity)
+    {
+        if (entity == null) { return null; }
+        return entity.getPickResult();
+    }
 }

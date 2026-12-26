@@ -476,6 +476,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			case BeehiveBlockEntity itemStacks ->
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			case ShelfBlockEntity itemStacks ->
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -586,6 +590,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			else if (block instanceof BeehiveBlock)
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			else if (block instanceof ShelfBlock)
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -684,6 +692,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			else if (blockType.equals(BlockEntityType.BEEHIVE))
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			else if (blockType.equals(BlockEntityType.SHELF))
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -718,22 +730,22 @@ public class InventoryOverlay
 				return InventoryOverlayType.HOPPER;
 			}
 			else if (entityType.equals(EntityType.HORSE) ||
-					entityType.equals(EntityType.DONKEY) ||
-					entityType.equals(EntityType.MULE) ||
-					entityType.equals(EntityType.CAMEL) ||
-					entityType.equals(EntityType.SKELETON_HORSE) ||
-					entityType.equals(EntityType.CAMEL_HUSK) ||
-					entityType.equals(EntityType.ZOMBIE_HORSE))
+					 entityType.equals(EntityType.DONKEY) ||
+					 entityType.equals(EntityType.MULE) ||
+					 entityType.equals(EntityType.CAMEL) ||
+					 entityType.equals(EntityType.SKELETON_HORSE) ||
+					 entityType.equals(EntityType.CAMEL_HUSK) ||
+					 entityType.equals(EntityType.ZOMBIE_HORSE))
 			{
 				return InventoryOverlayType.HORSE;
 			}
 			else if (entityType.equals(EntityType.LLAMA) ||
-					entityType.equals(EntityType.TRADER_LLAMA))
+					 entityType.equals(EntityType.TRADER_LLAMA))
 			{
 				return InventoryOverlayType.LLAMA;
 			}
 			else if (entityType.equals(EntityType.NAUTILUS) ||
-					entityType.equals(EntityType.ZOMBIE_NAUTILUS))
+					 entityType.equals(EntityType.ZOMBIE_NAUTILUS))
 			{
 				return InventoryOverlayType.NAUTILUS;
 			}
@@ -741,6 +753,11 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.WOLF;
 			}
+			// todo 26.2+
+//			else if (entityType.equals(EntityType.SULFUR_CUBE))
+//			{
+//				return InventoryOverlayType.SULFUR_CUBE;
+//			}
 			else if (entityType.equals(EntityType.HAPPY_GHAST))
 			{
 				return InventoryOverlayType.HAPPY_GHAST;
@@ -750,11 +767,11 @@ public class InventoryOverlay
 				return InventoryOverlayType.COPPER_GOLEM;
 			}
 			else if (entityType.equals(EntityType.VILLAGER) ||
-					entityType.equals(EntityType.ALLAY) ||
-					entityType.equals(EntityType.PILLAGER) ||
-					entityType.equals(EntityType.PIGLIN) ||
-					entityType.equals(EntityType.WANDERING_TRADER) ||
-					entityType.equals(EntityType.ZOMBIE_VILLAGER))
+					 entityType.equals(EntityType.ALLAY) ||
+					 entityType.equals(EntityType.PILLAGER) ||
+					 entityType.equals(EntityType.PIGLIN) ||
+					 entityType.equals(EntityType.WANDERING_TRADER) ||
+					 entityType.equals(EntityType.ZOMBIE_VILLAGER))
 			{
 				return InventoryOverlayType.VILLAGER;
 			}
@@ -1305,25 +1322,35 @@ public class InventoryOverlay
 
 	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, double mouseX, double mouseY)
 	{
-		float scale = 1.0f;
+		renderBatchedSlotAt(ctx, slot, x, y, 1.0f, mouseX, mouseY);
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, float scale)
+	{
+		renderBatchedSlotAt(ctx, slot, x, y, scale, 0, 0);
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, float scale, double mouseX, double mouseY)
+	{
+		int size = 16;      // slot Size
 
 		// Render behind the Item (Checks whether it's enabled)
-		slot.renderBackgroundHighlightAt(ctx, x, y);
+		slot.renderBackgroundHighlightAt(ctx, x, y, (int) (size * scale));
 
 		if (slot.locked())
 		{
-			slot.renderLockedSlotAt(ctx, x - 1, y - 1);
+			slot.renderLockedSlotAt(ctx, x - 1, y - 1, scale);
 		}
 		else if (!slot.stack().isEmpty())
 		{
-			slot.renderStackAt(ctx, x, y);
+			slot.renderStackAt(ctx, x, y, scale);
 		}
 
 		// Render Over the Item (Checks whether it's enabled)
-		slot.renderForegroundHighlightAt(ctx, x, y);
+		slot.renderForegroundHighlightAt(ctx, x, y, (int) (size * scale));
 
 
-		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		if (mouseX >= x && mouseX < x + (size * scale) && mouseY >= y && mouseY < y + (size * scale))
 		{
 			if (slot.stack().isEmpty())
 			{

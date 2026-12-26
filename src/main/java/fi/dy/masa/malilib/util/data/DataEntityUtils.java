@@ -255,7 +255,7 @@ public class DataEntityUtils
 	 */
 	public static @Nullable Component getCustomName(@Nonnull CompoundData data, @Nonnull RegistryAccess registry)
 	{
-		if (data.contains(NbtKeys.CUSTOM_NAME, Constants.NBT.TAG_COMPOUND))
+		if (data.containsLenient(NbtKeys.CUSTOM_NAME))      // Could be a String or a Compound
 		{
 			return data.getCodec(NbtKeys.CUSTOM_NAME, ComponentSerialization.CODEC, registry.createSerializationContext(DataOps.INSTANCE)).orElse(null);
 		}
@@ -661,9 +661,9 @@ public class DataEntityUtils
 		{
 			drowning = data.getInt(NbtKeys.DROWNED_CONVERSION);
 		}
-		if (data.contains(NbtKeys.IN_WATER, Constants.NBT.TAG_INT))
+		if (data.contains(NbtKeys.IN_WATER_TIME, Constants.NBT.TAG_INT))
 		{
-			inWater = data.getInt(NbtKeys.IN_WATER);
+			inWater = data.getInt(NbtKeys.IN_WATER_TIME);
 		}
 
 		return Pair.of(drowning, inWater);
