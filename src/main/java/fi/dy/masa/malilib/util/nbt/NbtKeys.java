@@ -47,6 +47,7 @@ public class NbtKeys
     public static final String BURN_TIME           = "lit_time_remaining";
     public static final String BURN_TIME_TOTAL     = "lit_total_time";
     public static final String COUNTDOWN           = "countdown";
+    public static final String ENTITY_DATA         = "entity_data";     // Bees, etc
 
     // Entity
     public static final String AGE                 = "Age";

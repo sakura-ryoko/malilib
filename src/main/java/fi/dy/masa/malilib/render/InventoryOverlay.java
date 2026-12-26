@@ -1,6 +1,5 @@
 package fi.dy.masa.malilib.render;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -51,8 +50,6 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 
-import fi.dy.masa.malilib.MaLiLib;
-import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.mixin.item.IMixinContainerComponent;
@@ -477,6 +474,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			case BeehiveBlockEntity itemStacks ->
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			case ShelfBlockEntity itemStacks ->
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -587,6 +588,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			else if (block instanceof BeehiveBlock)
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			else if (block instanceof ShelfBlock)
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -685,6 +690,10 @@ public class InventoryOverlay
 			{
 				return InventoryOverlayType.BOOKSHELF;
 			}
+			else if (blockType.equals(BlockEntityTypes.BEEHIVE))
+			{
+				return InventoryOverlayType.BOOKSHELF;
+			}
 			else if (blockType.equals(BlockEntityTypes.SHELF))
 			{
 				return InventoryOverlayType.WALL_SHELF;
@@ -709,6 +718,7 @@ public class InventoryOverlay
 				entityType.equals(EntityTypes.MANGROVE_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.OAK_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.PALE_OAK_CHEST_BOAT) ||
+				entityType.equals(EntityTypes.POPLAR_CHEST_BOAT) ||
 				entityType.equals(EntityTypes.SPRUCE_CHEST_BOAT))
 			{
 				return InventoryOverlayType.FIXED_27;
@@ -718,22 +728,22 @@ public class InventoryOverlay
 				return InventoryOverlayType.HOPPER;
 			}
 			else if (entityType.equals(EntityTypes.HORSE) ||
-					entityType.equals(EntityTypes.DONKEY) ||
-					entityType.equals(EntityTypes.MULE) ||
-					entityType.equals(EntityTypes.CAMEL) ||
-					entityType.equals(EntityTypes.SKELETON_HORSE) ||
-					entityType.equals(EntityTypes.CAMEL_HUSK) ||
-					entityType.equals(EntityTypes.ZOMBIE_HORSE))
+					 entityType.equals(EntityTypes.DONKEY) ||
+					 entityType.equals(EntityTypes.MULE) ||
+					 entityType.equals(EntityTypes.CAMEL) ||
+					 entityType.equals(EntityTypes.SKELETON_HORSE) ||
+					 entityType.equals(EntityTypes.CAMEL_HUSK) ||
+					 entityType.equals(EntityTypes.ZOMBIE_HORSE))
 			{
 				return InventoryOverlayType.HORSE;
 			}
 			else if (entityType.equals(EntityTypes.LLAMA) ||
-					entityType.equals(EntityTypes.TRADER_LLAMA))
+					 entityType.equals(EntityTypes.TRADER_LLAMA))
 			{
 				return InventoryOverlayType.LLAMA;
 			}
 			else if (entityType.equals(EntityTypes.NAUTILUS) ||
-					entityType.equals(EntityTypes.ZOMBIE_NAUTILUS))
+					 entityType.equals(EntityTypes.ZOMBIE_NAUTILUS))
 			{
 				return InventoryOverlayType.NAUTILUS;
 			}
@@ -754,11 +764,11 @@ public class InventoryOverlay
 				return InventoryOverlayType.COPPER_GOLEM;
 			}
 			else if (entityType.equals(EntityTypes.VILLAGER) ||
-					entityType.equals(EntityTypes.ALLAY) ||
-					entityType.equals(EntityTypes.PILLAGER) ||
-					entityType.equals(EntityTypes.PIGLIN) ||
-					entityType.equals(EntityTypes.WANDERING_TRADER) ||
-					entityType.equals(EntityTypes.ZOMBIE_VILLAGER))
+					 entityType.equals(EntityTypes.ALLAY) ||
+					 entityType.equals(EntityTypes.PILLAGER) ||
+					 entityType.equals(EntityTypes.PIGLIN) ||
+					 entityType.equals(EntityTypes.WANDERING_TRADER) ||
+					 entityType.equals(EntityTypes.ZOMBIE_VILLAGER))
 			{
 				return InventoryOverlayType.VILLAGER;
 			}
@@ -1263,23 +1273,35 @@ public class InventoryOverlay
 
 	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y)
 	{
+		renderBatchedSlotAt(ctx, slot, x, y, 1.0f, ctx.mouseX(), ctx.mouseY());
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, float scale)
+	{
+		renderBatchedSlotAt(ctx, slot, x, y, scale, ctx.mouseX(), ctx.mouseY());
+	}
+
+	public static void renderBatchedSlotAt(GuiContext ctx, InventoryOverlaySlot slot, int x, int y, float scale, double mouseX, double mouseY)
+	{
+		int size = 16;      // slot Size
+
 		// Render behind the Item (Checks whether it's enabled)
-		slot.renderBackgroundHighlightAt(ctx, x, y);
+		slot.renderBackgroundHighlightAt(ctx, x, y, (int) (size * scale));
 
 		if (slot.locked())
 		{
-			slot.renderLockedSlotAt(ctx, x - 1, y - 1);
+			slot.renderLockedSlotAt(ctx, x - 1, y - 1, scale);
 		}
 		else if (!slot.stack().isEmpty())
 		{
-			slot.renderStackAt(ctx, x, y);
+			slot.renderStackAt(ctx, x, y, scale);
 		}
 
 		// Render Over the Item (Checks whether it's enabled)
-		slot.renderForegroundHighlightAt(ctx, x, y);
+		slot.renderForegroundHighlightAt(ctx, x, y, (int) (size * scale));
 
 
-		if (mouseX >= x && mouseX < x + 16 * scale && mouseY >= y && mouseY < y + 16 * scale)
+		if (mouseX >= x && mouseX < x + (size * scale) && mouseY >= y && mouseY < y + (size * scale))
 		{
 			if (slot.stack().isEmpty())
 			{
