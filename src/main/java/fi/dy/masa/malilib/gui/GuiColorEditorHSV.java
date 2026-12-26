@@ -902,36 +902,44 @@ public class GuiColorEditorHSV extends GuiDialogBase
 				{
 					int val = Integer.parseInt(textField.getValue());
 					float[] hsv = this.gui.getCurrentColorHSV();
-					int colorNew = colorOld;
+//					int colorNew = colorOld;
+                    int colorNew;
+                    int alpha = colorOld & 0xFF000000;
 
 					switch (this.type)
 					{
 						case H:
 							val = MathUtils.clamp(val, 0, 360);
 							float h = (float) val / 360f;
-							colorNew = Color.HSBtoRGB(h, hsv[1], hsv[2]);
+//							colorNew = Color.HSBtoRGB(h, hsv[1], hsv[2]);
+                            colorNew = (Color.HSBtoRGB(h, hsv[1], hsv[2]) & 0x00FFFFFF) | alpha;
 							break;
 						case S:
 							val = MathUtils.clamp(val, 0, 100);
 							float s = (float) val / 100f;
-							colorNew = Color.HSBtoRGB(hsv[0], s, hsv[2]);
+//							colorNew = Color.HSBtoRGB(hsv[0], s, hsv[2]);
+                            colorNew = (Color.HSBtoRGB(hsv[0], s, hsv[2]) & 0x00FFFFFF) | alpha;
 							break;
 						case V:
 							val = MathUtils.clamp(val, 0, 100);
 							float v = (float) val / 100f;
-							colorNew = Color.HSBtoRGB(hsv[0], hsv[1], v);
+//							colorNew = Color.HSBtoRGB(hsv[0], hsv[1], v);
+                            colorNew = (Color.HSBtoRGB(hsv[0], hsv[1], v) & 0x00FFFFFF) | alpha;
 							break;
 						case R:
 							val = MathUtils.clamp(val, 0, 255);
-							colorNew = (colorOld & 0x00FFFF) | (val << 16);
+//							colorNew = (colorOld & 0x00FFFF) | (val << 16);
+                            colorNew = (colorOld & 0xFF00FFFF) | (val << 16);
 							break;
 						case G:
 							val = MathUtils.clamp(val, 0, 255);
-							colorNew = (colorOld & 0xFF00FF) | (val << 8);
+//							colorNew = (colorOld & 0xFF00FF) | (val << 8);
+                            colorNew = (colorOld & 0xFFFF00FF) | (val << 8);
 							break;
 						case B:
 							val = MathUtils.clamp(val, 0, 255);
-							colorNew = (colorOld & 0xFFFF00) | val;
+//							colorNew = (colorOld & 0xFFFF00) | val;
+                            colorNew = (colorOld & 0xFFFFFF00) | val;
 							break;
 						case A:
 							val = MathUtils.clamp(val, 0, 255);
