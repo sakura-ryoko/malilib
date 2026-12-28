@@ -77,7 +77,8 @@ public abstract class MixinRenderPipelines
 			    RenderPipeline.builder(MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_STAGE)
 			                  .withLocation(getId("pipeline/position_color/translucent/lequal_depth/offset_2"))
 			                  .withCull(false)
-			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.4f, 0.8f))
+			                  // The slope part is zero when looking at a face head-on, so the constant alone must cover float rounding differences
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.4f, 256f))
 			                  .build();
 
 	    MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3 =
@@ -205,7 +206,8 @@ public abstract class MixinRenderPipelines
 			    RenderPipeline.builder(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_STAGE)
 			                  .withLocation(getId("pipeline/fake_lines/translucent/lequal_depth/offset_2"))
 			                  .withCull(false)
-			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.4f, 0.8f))
+			                  // The slope part is zero when looking at a face head-on, so the constant alone must cover float rounding differences
+			                  .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.4f, 256f))
 			                  .build();
 
 	    MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_3 =
